@@ -36,6 +36,12 @@
 }
 
 @media (max-width: 720px) {
+  .debt-calculator-page #elegso-indicators .elegso-tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .debt-calculator-page #elegso-charges-payments {
     padding: 6px;
   }
