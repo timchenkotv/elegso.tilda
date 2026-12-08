@@ -1,5 +1,5 @@
 /** The shared public design shell. Content sources and ERP stay independent. */
-export const designVersion='20261208-emerald-4';
+export const designVersion='20261208-emerald-5';
 export const contactVersion='20261208-4';
 export const footerContacts='<div class="footer-contacts"><a href="tel:+74958221920">+7 (495) 822-19-20</a><a href="mailto:mail@elegso.ru">mail@elegso.ru</a></div>';
 export const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

@@ -25,9 +25,14 @@ test('shared backgrounds use Themis with separate mobile artwork and tablet foca
   const editorial = read('www/assets/redesign/editorial-theme.css').toString();
   assert.match(reference, /architecture-themis-v1\.webp/);
   assert.match(reference, /architecture-themis-v1-720\.webp/);
+  assert.match(reference, /--themis-focus-y:14%/);
+  assert.match(reference, /\.hero-scene__image\{[^}]*background-position:center var\(--themis-focus-y\)/);
   assert.match(reference, /min-width:768px\) and \(max-width:1023px\).*background-position:80% center/);
   assert.match(reference, /background-position:80% bottom/);
-  assert.match(editorial, /architecture-themis-v1\.webp/);
+  for (const hero of ['cases-hero', 'case-hero', 'ep-hero', 'ep-article-head', 'eo-hero']) {
+    const rule = editorial.match(new RegExp('\\.' + hero + ' \\{[^}]*architecture-themis-v1[^}]*\\}'))?.[0];
+    assert.ok(rule?.includes('80% var(--themis-focus-y) / cover'), hero);
+  }
   assert.doesNotMatch(editorial, /architecture-hero\.webp/);
 });
 

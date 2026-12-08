@@ -1,5 +1,6 @@
 /* The approved «Архитектура стратегии» concept, not a new design direction. */
-:root{--forest:#082f27;--forest-deep:#04251f;--forest-soft:#173e33;--paper:#e9e1d6;--paper-light:#f2ebe2;--ink:#142d26;--wine:#963e2e;--gold:#b8a078;--muted:#6c7368;--line:rgba(53,63,46,.15);--white-line:rgba(213,211,181,.18);--max:1320px;--header:66px}
+/* Artwork landmark: the crown and raised hand are 13–15% from the top. */
+:root{--themis-focus-y:14%;--forest:#082f27;--forest-deep:#04251f;--forest-soft:#173e33;--paper:#e9e1d6;--paper-light:#f2ebe2;--ink:#142d26;--wine:#963e2e;--gold:#b8a078;--muted:#6c7368;--line:rgba(53,63,46,.15);--white-line:rgba(213,211,181,.18);--max:1320px;--header:66px}
 html{scroll-padding-top:90px}
 body{padding:22px 0 0;background:radial-gradient(ellipse at 45% 6%,#385049 0,#183b32 39%,#102b24 80%);color:var(--ink);font-size:16px}
 .preview-note{display:none}
@@ -23,7 +24,7 @@ body{padding:22px 0 0;background:radial-gradient(ellipse at 45% 6%,#385049 0,#18
 .hero{background:#05281f;color:#eeeade;isolation:isolate;border-inline:1px solid rgba(196,203,179,.15)}
 .hero:before{z-index:1;background:linear-gradient(90deg,rgba(0,27,20,.78),rgba(0,26,19,.49) 31%,rgba(0,22,16,.02) 69%);pointer-events:none}
 .hero-scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;perspective:1400px}
-.hero-scene__image{position:absolute;inset:-2%;background-image:url('architecture-themis-v1.webp');background-size:cover;background-position:center;will-change:transform;transform:translate3d(var(--scene-x,0px),var(--scene-y,0px),0) scale(1.035)}
+.hero-scene__image{position:absolute;inset:-2%;background-image:url('architecture-themis-v1.webp');background-size:cover;background-position:center var(--themis-focus-y);will-change:transform;transform:translate3d(var(--scene-x,0px),var(--scene-y,0px),0) scale(1.035)}
 .hero-scene__light,.hero-scene__dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero>.container{position:relative;z-index:2}
 .hero-art{display:none!important}
