@@ -1,2 +1,3 @@
 User-agent: *
-Disallow: /
+# Crawlers must be able to read the preview's site-wide X-Robots-Tag: noindex.
+Allow: /
