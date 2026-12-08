@@ -1,0 +1,21 @@
+{
+  "name": "elegso-leasing-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "refresh:cases": "node scripts/refresh-cases.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
+  }
+}

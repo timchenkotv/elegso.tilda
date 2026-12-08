@@ -1,0 +1,167 @@
+---
+import consentPolicy from '../../../config/site-privacy.json';
+const candidate = String(import.meta.env.PREVIEW_METRIKA_ID || '');
+const counter = /^\d{1,12}$/.test(candidate) && Number(candidate) > 0 && Number(candidate) !== consentPolicy.analytics.counterId ? candidate : '';
+---
+<footer>
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="frame contact-row">
+      <div class="callout">
+        <p class="eyebrow">Связаться с юристом</p>
+        <h2 id="contact-title">Обсудим ваш<br />лизинговый спор</h2>
+        <p class="summary">Расскажите, что произошло и когда ближайший срок. Если удобнее написать, приложите договор и расчёт лизингодателя к письму.</p>
+      </div>
+      <div class="actions">
+        <a href="tel:+74958221920"><span class="action-label">Позвонить</span><strong>+7 (495) 822-19-20</strong><span class="round" aria-hidden="true">↗</span></a>
+        <a href="mailto:mail@elegso.ru"><span class="action-label">Написать</span><strong>mail@elegso.ru</strong><span class="round" aria-hidden="true">↗</span></a>
+        <button type="button" id="copy-mail" hidden>Скопировать почту</button>
+        <span id="copy-status" aria-live="polite" role="status"></span>
+      </div>
+    </div>
+  </section>
+  <div class="frame">
+    <div class="footer-info"><address>ООО «ЮК ЭЛЕГСО»<br />Москва, ул. Бутлерова, 17, БЦ Neo Geo, блок С, офис С01</address>
+      <nav aria-label="Сведения о компании"><a href="https://elegso.ru/contacts/">Контакты и реквизиты</a><a href="https://elegso.ru/documents/">Правовые документы</a><a href="https://law.elegso.ru/">Личный кабинет ↗</a></nav>
+    </div>
+    <div class="smallprint"><span>© {new Date().getFullYear()} ЭЛЕГСО</span>
+      <a href="https://elegso.ru/soglashenie/">Политика обработки данных</a>
+      <button type="button" data-cookie-settings hidden>Настройки cookie</button>
+      <a class="credit" href="https://inelsibi.ru/" rel="nofollow">Разработка · ИНЕЛСИБИ</a>
+    </div>
+  </div>
+</footer>
+
+<aside class="cookies" id="demo-cookies" aria-label="Настройки файлов cookie" data-counter={counter} data-version={consentPolicy.consentVersion} tabindex="-1" hidden>
+  <button class="close" type="button" data-dismiss aria-label="Закрыть уведомление">×</button>
+  <div data-notice>
+    <h2>Файлы cookie</h2>
+    <p>Вы можете выбрать настройки для этого сайта. <a href="https://elegso.ru/cookies/">Подробнее</a></p>
+    <div class="choices"><button type="button" data-choice="yes">Принять</button><button type="button" data-choice="no">Отклонить</button><button class="settings" type="button" data-show>Настроить</button></div>
+  </div>
+  <div data-settings hidden>
+    <h2>Настройки cookie</h2>
+    <p>Технические настройки всегда активны.</p>
+    <label><input type="checkbox" name="analytics" /> Аналитические cookie</label>
+    {counter && <p>Базовый счётчик посещаемости запускается при открытии страницы.</p>}
+    <div class="choices"><button type="button" data-save>Сохранить</button><a href="https://elegso.ru/consent/">Условия согласия</a></div>
+  </div>
+  <p class="warning" role="status" hidden>Браузер не разрешил сохранить выбор.</p>
+</aside>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('#copy-mail')!;
+  const copyStatus = document.querySelector<HTMLElement>('#copy-status')!;
+  const panel = document.querySelector<HTMLElement>('#demo-cookies')!;
+  const settings = panel.querySelector<HTMLElement>('[data-settings]')!;
+  const notice = panel.querySelector<HTMLElement>('[data-notice]')!;
+  const opener = document.querySelector<HTMLButtonElement>('[data-cookie-settings]')!;
+  const check = panel.querySelector<HTMLInputElement>('input')!;
+  const warning = panel.querySelector<HTMLElement>('.warning')!;
+  const key = 'elegso.astro-preview.cookie-preferences';
+  const version = panel.dataset.version;
+  const days = 180;
+  let trigger: HTMLElement | null = null;
+  function load() {
+    try {
+      const choice = JSON.parse(localStorage.getItem(key) || 'null');
+      return choice?.version === version && typeof choice.analytics === 'boolean' && choice.expires > Date.now() ? choice : null;
+    } catch { return null; }
+  }
+  function show(full = false) {
+    check.checked = load()?.analytics === true;
+    settings.hidden = !full;
+    notice.hidden = full;
+    warning.hidden = true;
+    panel.hidden = false;
+  }
+  function hide() {
+    panel.hidden = true;
+    trigger?.focus({preventScroll:true});
+    trigger = null;
+  }
+  function save(allowed: boolean) {
+    try {
+      localStorage.setItem(key, JSON.stringify({version, analytics:allowed, necessary:true, expires: Date.now() + days * 86400000}));
+      hide();
+    } catch { warning.hidden = false; }
+  }
+  opener.hidden = false;
+  opener.addEventListener('click', () => { trigger = opener; show(true); panel.focus({preventScroll:true}); });
+  panel.querySelector('[data-dismiss]')!.addEventListener('click', hide);
+  panel.querySelector('[data-show]')!.addEventListener('click', () => { show(true); check.focus(); });
+  panel.querySelector('[data-save]')!.addEventListener('click', () => save(check.checked));
+  for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-choice]')) button.addEventListener('click', () => save(button.dataset.choice === 'yes'));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) hide(); });
+  window.addEventListener('storage', e => { if (e.key !== key && e.key !== null) return; if (load()) hide(); else show(); });
+  if (!load()) show();
+
+  type Queue = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
+  const globals = window as typeof window & { ym?: Queue };
+  const counter = Number(panel.dataset.counter);
+  if (counter) {
+    if (!globals.ym) {
+      const ym: Queue = (...args: unknown[]) => { (ym.a ||= []).push(args); };
+      ym.l = Date.now();
+      globals.ym = ym;
+    }
+    const loader = document.createElement('script');
+    loader.async = true;
+    loader.src = 'https://mc.yandex.ru/metrika/tag.js';
+    loader.referrerPolicy = 'strict-origin-when-cross-origin';
+    document.head.appendChild(loader);
+    globals.ym(counter, 'init', { defer:true, webvisor:false, clickmap:false, trackLinks:false, accurateTrackBounce:false, trackHash:false, sendTitle:false });
+    globals.ym(counter, 'hit', location.origin + location.pathname, {title:document.title, referer:''});
+  }
+  const reported = new Set<string>();
+  function report(kind: string) {
+    if (reported.has(kind)) return;
+    reported.add(kind);
+    const detail = { contact_type:kind, interaction:'click' };
+    window.dispatchEvent(new CustomEvent('elegso:contact-interest', {detail}));
+    if (counter) globals.ym?.(counter, 'reachGoal', 'contact_interest', detail);
+  }
+  document.addEventListener('click', e => {
+    const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[href^="tel:"],a[href^="mailto:"]');
+    if (link) report(link.protocol === 'tel:' ? 'phone' : 'email');
+  });
+  if (navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText('mail@elegso.ru'); copyStatus.textContent = 'Адрес скопирован'; report('email'); }
+      catch { copyStatus.textContent = 'Выделите адрес и скопируйте его вручную'; }
+    });
+  }
+</script>
+<style>
+  footer{background:#092920;color:#e9e8d8}
+  #contact{scroll-margin-top:5.6rem}
+  .frame{width:min(100%,1320px);margin-inline:auto;padding-inline:clamp(18px,5vw,72px);box-sizing:border-box}
+  .contact-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,8vw,110px);padding-block:clamp(56px,7.5vw,110px)}
+  .eyebrow{font:600 .72rem/1.3 var(--sans,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#d8c38f;margin:0 0 20px}
+  h2{margin:0;font:400 clamp(2.55rem,5.3vw,5.2rem)/.99 var(--serif,Georgia,serif);letter-spacing:-.045em;color:#f9f4e8}
+  .summary{color:#c6d0c4;max-width:45ch;font:400 1rem/1.6 var(--sans,sans-serif);margin:18px 0 0}
+  .callout,.actions,.actions strong{min-width:0}.actions a{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:5px 10px;text-decoration:none;color:#f8f1e1;padding:1.15rem 0;border-bottom:1px solid #476052}
+  .action-label,.actions button,#copy-status{font:500 .82rem/1.3 var(--sans,sans-serif);color:#c5d0bf}
+  .actions strong{overflow-wrap:anywhere;font:400 clamp(1.65rem,3vw,3.2rem)/1.1 var(--serif,Georgia,serif);letter-spacing:-.038em}
+  .round{grid-row:1/3;grid-column:2;display:grid;place-items:center;border:1px solid #71836a;border-radius:50%;width:36px;height:36px;color:#e7d6a7;transition:background .2s}
+  .actions a:hover .round{background:#365342}.actions button,.smallprint button{border:0;background:transparent;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+  .actions button{margin-top:14px}#copy-status{margin-left:10px}
+  .footer-info{padding:24px 0;display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:24px;border-top:1px solid #43594d;font:.87rem/1.65 var(--sans,sans-serif)}
+  address{font-style:normal;color:#c1cbbc}
+  nav,.smallprint{display:flex;gap:12px 24px;flex-wrap:wrap}
+  footer nav a,.smallprint a,.smallprint button{color:inherit}
+  nav a,.smallprint a{text-decoration:none}nav a:hover,.smallprint a:hover{text-decoration:underline}
+  .smallprint{border-top:1px solid #395047;padding:16px 0 28px;color:#b4c1af;font:400 .75rem/1.6 var(--sans,sans-serif)}
+  .smallprint button{font:inherit}.credit{margin-left:auto}
+  .cookies{position:fixed;z-index:99;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(332px,calc(100% - 24px));box-sizing:border-box;padding:13px 15px;background:#f9f6eb;color:#294132;box-shadow:0 4px 24px #062d252a;border:1px solid #c3c7b5;border-radius:5px;font:400 .81rem/1.4 var(--sans,sans-serif);max-height:calc(100dvh - 32px);overflow:auto}
+  .cookies h2{color:#253b2e;font:600 .9rem/1.35 var(--sans,sans-serif);letter-spacing:normal;padding-right:25px}
+  .cookies p{margin:4px 0 9px;color:#425245;max-width:36ch}
+  .cookies button{cursor:pointer;color:#254b38;font:600 .78rem/1.2 var(--sans,sans-serif);border:1px solid #b8bdab;padding:7px 10px;background:transparent;border-radius:3px}
+  .cookies .close{position:absolute;right:3px;top:1px;border:0;font-size:1.25rem;line-height:1;font-weight:400}
+  .choices{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+  .cookies [data-choice=yes],.cookies [data-save]{color:#fff;background:#244936;border-color:#244936}
+  .cookies .settings,.cookies a{color:#314e3b}.cookies .settings{border-color:transparent;text-decoration:underline;text-underline-offset:2px}
+  .cookies label{display:flex;align-items:center;gap:4px;margin-block:8px}
+  .cookies input{accent-color:#315942}.cookies .warning{margin:4px 0}
+  [hidden]{display:none!important}
+  @media(max-width:740px){.contact-row{grid-template-columns:minmax(0,1fr);gap:20px}.eyebrow{margin-bottom:14px}.actions a{padding:.85rem 0}.summary{margin-top:12px}.footer-info{gap:13px}.credit{margin-left:0}.smallprint{gap:6px 13px}}
+</style>

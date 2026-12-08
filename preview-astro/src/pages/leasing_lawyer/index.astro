@@ -1,0 +1,32 @@
+---
+import SiteHeader from '../../components/SiteHeader.astro';
+import LeasingHero from '../../components/LeasingHero.astro';
+import LeasingContent from '../../components/LeasingContent.astro';
+import Experience from '../../components/Experience.astro';
+import Calculator from '../../components/Calculator.astro';
+import ContactFooter from '../../components/ContactFooter.astro';
+import '../../styles/page.css';
+import serif from '../../../../www/assets/fonts/Prata-Regular-cyrillic.woff2?url';
+import sans from '../../../../www/assets/fonts/Ubuntu-Regular-cyrillic.woff2?url';
+import favicon from '../../../../www/favicon.ico?url';
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Юрист по лизингу — защита лизингополучателей | ЭЛЕГСО</title>
+  <meta name="description" content="Юристы ЭЛЕГСО разбирают лизинговые споры, проверяют сальдо и помогают вернуть деньги и технику. Услуги, цены и судебные дела."/>
+  <meta name="robots" content="noindex, nofollow, noarchive"/><meta name="theme-color" content="#f7f4ed"/>
+  <link rel="canonical" href="https://elegso.ru/leasing_lawyer/"/><link rel="icon" href={favicon}/>
+  <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/><link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <SiteHeader/>
+  <main id="main">
+    <LeasingHero/>
+    <LeasingContent><Experience slot="cases"/><Calculator slot="calculator"/></LeasingContent>
+  </main>
+  <ContactFooter/>
+</body>
+</html>

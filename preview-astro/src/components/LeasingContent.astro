@@ -1,0 +1,193 @@
+---
+import sourcePages from '../../../content/site-pages.json';
+import leasingAssets from '../../../www/assets/redesign/leasing-assets-720.webp';
+import portrait from '../../../www/assets/redesign/timchenko.webp';
+import './leasing-content.css';
+
+type Field = { kind: string; text: string; html: string };
+type Item = { fields: Field[] };
+type SourceRecord = { id: string; type: string; fields: Field[]; items: Item[]; links: { href: string; text: string }[] };
+type LeasingPage = { slug: string; hero: { intro: Field; cards: Item[] }; records: SourceRecord[] };
+
+const source = sourcePages as { pages: LeasingPage[] };
+const page = source.pages.find(page => page.slug === 'leasing_lawyer')!;
+const byId = (id: string) => {
+  const record = page.records.find(record => record.id === id);
+  if (!record) throw new Error('Missing leasing content ' + id);
+  return record;
+};
+const site = 'https://elegso.ru';
+const questionRecord = byId('rec1544395431');
+const prices = byId('rec1215059426');
+const steps = byId('rec1140074136');
+const metrics = byId('rec1291607481');
+const strengths = byId('rec1140097401');
+const articles = byId('source-section-18').links.filter(link => link.href.startsWith('/articles/') && link.text.length > 22);
+const related = byId('rec1140069391').items;
+const priceGroups = [prices.items.slice(0, 4), prices.items.slice(4)];
+const priceLabel = (value: string) => value.replace(/(\d)(\d{3}) руб\./g, '$1 $2 ₽').replace(/ руб\./g,' ₽');
+const inlineAnswer = (html: string) => html.replaceAll('href="#submenu:service"', 'href="#services"')
+  .replaceAll('href="#send_a_request"', 'href="#contact"').replaceAll('href="/', 'href="' + site + '/');
+const questions = [
+  'Можно ли вернуть аванс и платежи после изъятия имущества?',
+  'Можно ли вернуть изъятый автомобиль или технику?',
+  'Можно ли оспорить расторжение и восстановить договор?',
+  'Как выйти из договора и уменьшить финансовые потери?',
+  'Что делать при просрочке лизинговых платежей?',
+  'Можно ли изменить условия договора?',
+  'Как уменьшить начисленную неустойку или штраф?',
+  'Как проверить расчёт расходов и начислений лизингодателя?',
+  'Можно ли продать предмет лизинга?',
+  'Что проверить до подписания договора?',
+  'Что делать, если лизинговая компания не отвечает на письма?',
+  'Как защищаться, если лизингодатель уже подал иск?',
+];
+if (questions.length !== questionRecord.items.length) throw new Error('Update FAQ summaries to match the leasing source');
+// Company names transcribed from the published practice logos.
+const lessors = ['Сбербанк Лизинг', 'РЕСО-Лизинг', 'Балтийский лизинг', 'ВТБ Лизинг', 'Газпромбанк Автолизинг',
+  'Европлан', 'CARCADE', 'ПСБ Лизинг', 'Реалист Лизинг', 'ТАЛК Лизинг', 'Эксперт Лизинг', 'Альфа-Лизинг', 'Т-Лизинг', 'Интерлизинг'];
+
+const services = [
+  { title: 'Технику изъяли или требуют вернуть', desc: 'Проверим основания изъятия, уведомление и акт передачи. Оценим, можно ли вернуть технику и восстановить договор.', id: 'asset-return', records: [], links: [['Восстановление договора', '/restoring_the_contract/']], hero: [0], related: [] },
+  { title: 'После расторжения остались деньги у лизингодателя', desc: 'Сверим график, аванс, платежи и стоимость возвращённой техники. По итоговому сальдо определим, кто и сколько должен.', id: 'balance-return', records: ['rec1166230076', 'rec1166269041'], links: [['Рассчитать сальдо', '#calculator']], hero: [1], related: [1,5] },
+  { title: 'Предъявили долг, неустойку или штраф', desc: 'Разберём начисления и расходы. Составим контррасчёт для претензии, переговоров или возражений в суде.', id: 'lease-claim', records: ['rec1166243776'], links: [['Снижение неустойки', '/reduction_of_the_penalty_amount/'], ['Возврат уплаченной неустойки', '/refund_of_the_penalty/'], ['Представительство в суде', '/representation_in_the_arbitration_court/']], hero: [], related: [2,6] },
+  { title: 'Нужно изменить платежи или выйти из договора', desc: 'Сравним варианты расторжения, изменения условий и переуступки. Подготовим предложения лизингодателю и документы для переговоров.', id: 'lease-terms', records: ['rec1166251986'], links: [['Расторжение договора', '/termination_of_the_lease_agreement/'], ['Изменение условий', '/contract_modification/']], hero: [2,3], related: [0,3] },
+  { title: 'Возник спор о выкупе имущества', desc: 'Изучим условия выкупа, исполнение договора и документы на имущество. Оценим основания для признания права собственности.', id: 'lease-buyout', records: ['rec1166259696'], links: [], hero: [], related: [4] },
+];
+const stageTitles = ['Консультация и стратегия', 'Документы и переговоры', 'Суд и исполнение'];
+const stageDescriptions = ['Изучаем договор, уведомления и расчёт. Объясняем варианты и согласуем с вами порядок действий.', 'Готовим документы и ведём переговоры с лизингодателем. Ищем условия, которые устроят ваш бизнес.', 'Если договориться не удалось, представляем ваши интересы в суде, обжалуем судебные акты и сопровождаем исполнение.'];
+const stageDetails = [steps.items.slice(0,2), steps.items.slice(2,4), steps.items.slice(4)];
+---
+<div class="lc-body">
+<section id="outcomes" class="lc-section lc-paper">
+  <div class="lc-wrap lc-situations" id="services">
+    <div class="lc-situations-intro">
+      <p class="lc-label">Услуги по лизингу</p>
+      <h2>Какая у вас<br/><em>ситуация?</em></h2>
+      <figure class="lc-still"><img src={leasingAssets.src} width={leasingAssets.width} height={leasingAssets.height} loading="lazy" decoding="async" alt="Легковой автомобиль, грузовик и спецтехника" /></figure>
+    </div>
+    <div class="lc-options" id="rec1140069391">
+      <span id="rec1140068621"></span>
+      {services.map(task => <details class="lc-option" id={task.id}>
+        <summary>{task.title}<span aria-hidden="true" class="lc-plus"></span></summary>
+        <div class="lc-answer"><p>{task.desc}</p>
+          {task.links.length > 0 && <div class="lc-links">{task.links.map(([title, href]) => <a href={href.startsWith('#') ? href : site+href}>{title} <span aria-hidden="true">↗</span></a>)}</div>}
+          <details class="lc-sub">
+            <summary>Что входит в работу</summary>
+            <div class="lc-rich">
+              {task.related.map(i => <div><h3>{related[i].fields[0].text}</h3><div set:html={related[i].fields[1].html}/></div>)}
+              {task.records.map(id => <div id={id}><h3>{byId(id).fields[0].text}</h3><div set:html={byId(id).fields[2].html}/></div>)}
+              {task.hero.map(i => <div><h3>{page.hero.cards[i].fields[0].text}</h3><div set:html={page.hero.cards[i].fields[1].html}/></div>)}
+            </div>
+          </details>
+        </div>
+      </details>)}
+    </div>
+  </div>
+</section>
+
+<slot name="cases" />
+
+<section id="prices" class="lc-section lc-ivory">
+  <div class="lc-wrap lc-prices" id="rec1215059426">
+    <div class="lc-price-intro" id="rec1171461911">
+      <p class="lc-label">Стоимость</p>
+      <h2>Сколько стоит<br/><em>помощь юриста</em></h2>
+      <p class="lc-lead">Начните с консультации. Расскажем, какие действия нужны в вашей ситуации, и согласуем объём работы.</p>
+      <a class="lc-go" href="#contact">Обсудить мой спор <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="lc-tariffs">
+      {priceGroups.map((group, groupIndex) => groupIndex === 0 ?
+        <div>{group.map(({fields}) => <details class="lc-tariff"><summary><span>{fields[0].text}</span><strong>{priceLabel(fields[2].text)}</strong><span class="lc-plus" aria-hidden="true"></span></summary><div class="lc-price-includes" set:html={fields[1].html}/></details>)}</div>
+        : <details class="lc-more"><summary>Все услуги и цены <span class="lc-plus" aria-hidden="true"></span></summary>
+          {group.map(({fields}) => <details class="lc-tariff"><summary><span>{fields[0].text}</span><strong>{priceLabel(fields[2].text)}</strong><span class="lc-plus" aria-hidden="true"></span></summary><div class="lc-price-includes" set:html={fields[1].html}/></details>)}
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<slot name="calculator" />
+
+<section id="approach" class="lc-section lc-paper">
+  <div class="lc-wrap">
+    <div class="lc-expert" id="expert">
+      <figure class="lc-portrait"><img src={portrait.src} width={portrait.width} height={portrait.height} alt="Тимченко Тимур Васильевич" loading="lazy" decoding="async" /></figure>
+      <div class="lc-expert-text">
+        <p class="lc-label">Руководитель практики</p>
+        <h2>Тимченко<br/><em>Тимур Васильевич</em></h2>
+        <p class="lc-lead">Руководит командой ЭЛЕГСО, выстраивает стратегию защиты и лично участвует в судебных заседаниях. В лизинговых спорах соединяет правовой и экономический анализ.</p>
+        <a class="lc-go" href={site+'/our_team/'}>О команде <span aria-hidden="true">↗</span></a>
+        <details class="lc-sub lc-practice"><summary>Опыт в спорах с лизингодателями</summary>
+          <div class="lc-rich"><p>{page.hero.intro.text}</p>
+            <dl id={metrics.id} class="lc-metrics">{metrics.items.map(({fields}) => <div><dt>{fields[0].text}{fields[2].text === 'млн. ₽' ? ' млн ₽' : ''}</dt><dd>{fields[1].text}{fields[2].text !== 'млн. ₽' && <span> · {fields[2].text}</span>}</dd></div>)}</dl>
+            <h3 id="rec1291606101">Практика против лизингодателей</h3><p>{lessors.join(', ')}.</p>
+            <div id={strengths.id}>{strengths.items.map(({fields}) => <div><h3>{fields[0].text}</h3><p>{fields[1].text}</p></div>)}</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div id="process" class="lc-process">
+      <div id="rec1140070546"><p class="lc-label">Порядок работы</p><h2>От первого звонка <em>до решения</em></h2></div>
+      <div class="lc-stages" id={steps.id}>{stageDetails.map((items,i) => <article>
+        <h3>{stageTitles[i]}</h3><p>{stageDescriptions[i]}</p>
+        <details class="lc-sub"><summary>Подробнее об этапе</summary><div class="lc-rich">{items.map(({fields}) => <div><h4>{fields[0].text}</h4><p>{fields[1].text}</p></div>)}</div></details>
+      </article>)}</div>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="lc-section lc-ivory"><div class="lc-wrap lc-faq">
+  <header id="rec1544396021"><p class="lc-label">Ответы юристов</p><h2>Частые<br/><em>вопросы</em></h2></header>
+  <div id={questionRecord.id} class="lc-questions">
+    {questionRecord.items.slice(0,4).map(({fields}, i) => <details class="lc-option"><summary>{questions[i]}<span aria-hidden="true" class="lc-plus"></span></summary><div class="lc-answer lc-rich" set:html={inlineAnswer(fields[3].html)} /></details>)}
+    <details class="lc-more"><summary>Ещё вопросы по лизингу <span class="lc-plus" aria-hidden="true"></span></summary>
+      {questionRecord.items.slice(4).map(({fields}, i) => <details class="lc-option"><summary>{questions[i+4]}<span aria-hidden="true" class="lc-plus"></span></summary><div class="lc-answer lc-rich" set:html={inlineAnswer(fields[3].html)} /></details>)}
+    </details>
+  </div>
+</div></section>
+
+<section class="lc-section lc-paper lc-reading" id="source-section-18"><div class="lc-wrap">
+  <div class="lc-headingline"><h2>Разборы <em>и практика</em></h2><a class="lc-go" href={site+'/articles/'}>Все статьи <span aria-hidden="true">↗</span></a></div>
+  <div class="lc-articles">{articles.map(a => <a href={site+a.href}><span>{a.text}</span><b aria-hidden="true">↗</b></a>)}</div>
+  <div class="lc-tools" hidden><button type="button" data-lc-all>Развернуть все подробности</button><button type="button" data-lc-print>Распечатать страницу</button></div>
+</div></section>
+</div>
+<script>
+  const body = document.querySelector('.lc-body');
+  const tools = body?.querySelector<HTMLElement>('.lc-tools');
+  if (body && tools) {
+    tools.hidden = false;
+    const details = Array.from(body.querySelectorAll<HTMLDetailsElement>('details'));
+    const expand = tools.querySelector<HTMLButtonElement>('[data-lc-all]')!;
+    const syncLabel = () => { expand.textContent = details.every(d => d.open) ? 'Свернуть все подробности' : 'Развернуть все подробности'; };
+    expand.addEventListener('click', () => {
+      const open = !details.every(d => d.open);
+      for (const item of details) item.open = open;
+      syncLabel();
+    });
+    body.addEventListener('toggle', syncLabel, true);
+    tools.querySelector('[data-lc-print]')?.addEventListener('click', () => window.print());
+    let saved: boolean[] = [];
+    window.addEventListener('beforeprint', () => {
+      if (saved.length) return;
+      saved = details.map(d => d.open);
+      for (const d of details) d.open = true;
+    });
+    window.addEventListener('afterprint', () => {
+      details.forEach((d,i) => { d.open = saved[i] ?? d.open; });
+      saved = [];
+    });
+    const revealTarget = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target || !body.contains(target)) return;
+      let changed = false;
+      for (let d = target.closest('details'); d; d = d.parentElement?.closest('details') ?? null) {
+        if (!d.open) { d.open = true; changed = true; }
+      }
+      if (changed) requestAnimationFrame(() => target.scrollIntoView({ block:'start', behavior:'instant' }));
+    };
+    window.addEventListener('hashchange', revealTarget);
+    revealTarget();
+  }
+</script>

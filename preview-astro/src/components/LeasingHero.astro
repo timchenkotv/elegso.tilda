@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import leasing from '../../../www/assets/redesign/leasing-hero.webp';
+---
+<section class="cover" aria-labelledby="page-title">
+  <div class="cover-grid">
+    <div class="cover-copy">
+      <p class="cover-topic">Защита лизингополучателей</p>
+      <h1 id="page-title">Юрист<br/><em>по лизингу</em></h1>
+      <p class="cover-summary">Изъяли технику, требуют долг или отказываются вернуть аванс? Проверим договор и расчёты, поможем защитить ваши деньги и имущество.</p>
+      <div class="cover-actions">
+        <a class="action-primary" href="#contact">Обсудить спор <span aria-hidden="true">↗</span></a>
+        <a class="action-text" href="#services">Выбрать ситуацию <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="cover-note">Первая консультация бесплатно · По всей России</p>
+    </div>
+    <div class="cover-art">
+      <div class="cover-aperture">
+        <Image src={leasing} alt="Грузовик и легковой автомобиль — предметы лизинга" widths={[400,600,800,1100]} sizes="(max-width: 700px) 92vw, (max-width: 900px) 44vw, 535px" format="webp" quality={79} fetchpriority="high" loading="eager" decoding="async"/>
+      </div>
+    </div>
+  </div>
+</section>
+<nav class="contents-rail" aria-label="На этой странице">
+  <div>
+    <a href="#services">Услуги</a><a href="#cases">Судебные дела</a><a href="#prices">Стоимость</a><a href="#calculator">Калькулятор сальдо</a><a href="#questions">Вопросы</a>
+  </div>
+</nav>

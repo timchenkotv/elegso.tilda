@@ -1,0 +1,44 @@
+---
+import { serviceGroups, calculatorLinks } from '../../../scripts/site-shell.mjs';
+import {Image} from 'astro:assets';
+import logo from '../assets/elegso-symbol.webp';
+const base = 'https://elegso.ru';
+const route = (path: string) => path === '/leasing_lawyer/' ? '#top' : base + path;
+---
+<header class="site-mast">
+  <div class="mast-inner">
+    <a class="mast-brand" href={base + '/'} aria-label="ЭЛЕГСО — главная">
+      <Image src={logo} widths={[44,88]} sizes="40px" format="webp" alt="" loading="eager"/>
+      <span>ЭЛЕГСО<small>Юридическая компания</small></span>
+    </a>
+    <nav class="mast-links" aria-label="Основная навигация">
+      <a href="#services">Услуги</a><a href="#cases">Успешный опыт</a><a href="#expert">О нас</a><a href="#contact">Контакты</a>
+    </nav>
+    <div class="mast-end">
+      <a class="mast-phone" href="tel:+74958221920">+7 (495) 822-19-20</a>
+      <a class="mast-account" href="https://law.elegso.ru/">Личный кабинет <span aria-hidden="true">↗</span></a>
+      <details class="menu">
+        <summary aria-label="Меню сайта"><i></i><i></i></summary>
+        <div class="menu-sheet"><div class="menu-content">
+          <nav class="menu-short" aria-label="Разделы сайта"><a href="#services">Моя ситуация</a><a href="#cases">Успешный опыт</a><a href="#prices">Стоимость</a><a href="#contact">Контакты</a><a href="https://law.elegso.ru/">Личный кабинет ↗</a></nav>
+          <div class="menu-groups">
+            {serviceGroups.map(g => <details><summary>{g.title}</summary><div>{g.items.map(([title,url]) => <a href={route(url)}>{title}</a>)}</div></details>)}
+            <details><summary>Калькуляторы</summary><div>{calculatorLinks.map(([name,url]) => <a href={route(url)}>{name}</a>)}</div></details>
+            <details><summary>Компания</summary><div>{[['О компании','/mission/'],['Наша команда','/our_team/'],['Статьи','/articles/'],['Подбор персонала','/recruitment/'],['Контакты и реквизиты','/contacts/']].map(([name,url]) => <a href={route(url)}>{name}</a>)}</div></details>
+          </div>
+        </div></div>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mast-end > .menu');
+  function closeMenu(restoreFocus = false) {
+    if (!menu?.open) return;
+    menu.open = false;
+    if (restoreFocus) menu.querySelector('summary')?.focus();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.open) { closeMenu(true); e.preventDefault(); } });
+  document.addEventListener('click', e => { if (menu && e.target instanceof Element && (!menu.contains(e.target) || e.target.closest('a'))) closeMenu(); });
+  document.addEventListener('focusin', e => { if (menu && e.target instanceof Node && !menu.contains(e.target)) closeMenu(); });
+</script>

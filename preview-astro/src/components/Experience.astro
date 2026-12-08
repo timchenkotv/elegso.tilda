@@ -1,0 +1,169 @@
+---
+import cases from '../data/cases.json';
+const topics = [
+  ['leasing', 'Лизинговые споры'], ['all', 'Все направления'], ['bankruptcy', 'Банкротство'], ['international', 'Международные споры'],
+].filter(([topic]) => topic === 'all' || cases.some(c => c.topics.includes(topic)));
+const initialTopic = topics[0][0];
+---
+<section class="experience" id="experience" aria-labelledby="cases-heading">
+  <span id="cases" aria-hidden="true"></span>
+  <div class="shell">
+    <header>
+      <div><p class="kicker">Судебная практика</p><h2 id="cases-heading">Успешный опыт</h2></div>
+      <a class="catalog" href="https://elegso.ru/cases/">Все дела <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="controls" hidden>
+      <label class="filter"><span class="sr">Направление практики</span>
+        <select aria-controls="case-strip">
+          {topics.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
+      <div class="steppers">
+        <button type="button" data-step="-1" aria-label="Предыдущие дела" aria-controls="case-strip">←</button>
+        <button type="button" data-step="1" aria-label="Следующие дела" aria-controls="case-strip">→</button>
+        <button type="button" class="autoplay" data-play aria-label="Автопрокрутка дел" aria-pressed="false" title="Автопрокрутка дел"><span aria-hidden="true">▷</span></button>
+      </div>
+    </div>
+    <ul id="case-strip" class="strip" aria-label="Опубликованные дела" tabindex="0">
+      {cases.map(c => (
+        <li data-topics={c.topics.join(' ')} hidden={initialTopic !== 'all' && !c.topics.includes(initialTopic)}>
+          <a class="case" href={'https://elegso.ru/cases/' + c.slug + '/'} draggable="false">
+            <div class="image">{c.thumb && <img src={c.thumb} alt="" width="560" height="320" loading="lazy" decoding="async" draggable="false" />}</div>
+            <div class="case-body">
+              <div class="meta"><span>{c.outcome}</span><time datetime={c.isoDate}>{c.date}</time></div>
+              <h3>{c.title}</h3>
+              <div class="foot">
+                <div>{c.amount && <p><span>Защищено</span> <b>{c.amount}</b></p>}
+                {c.number && <small>Дело № {c.number}</small>}</div>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="empty" hidden>Опубликованных дел по этому направлению пока нет.</p>
+    <p class="sr" aria-live="polite" data-case-status></p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#experience');
+  if (root) {
+    const strip = root.querySelector<HTMLUListElement>('.strip')!;
+    const items = Array.from(strip.children) as HTMLLIElement[];
+    const filter = root.querySelector<HTMLSelectElement>('select')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const status = root.querySelector<HTMLElement>('[data-case-status]')!;
+    const empty = root.querySelector<HTMLElement>('.empty')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function stop() {
+      clearInterval(timer);
+      timer = undefined;
+      play.setAttribute('aria-pressed', 'false');
+      play.querySelector('span')!.textContent = '▷';
+    }
+    function go(delta: number, automatic = false) {
+      const visible = items.filter(item => !item.hidden);
+      if (!visible.length) return;
+      const firstLeft = visible[0].offsetLeft;
+      const index = visible.reduce((best, item, i) =>
+        Math.abs(item.offsetLeft - firstLeft - strip.scrollLeft) < Math.abs(visible[best].offsetLeft - firstLeft - strip.scrollLeft) ? i : best, 0);
+      let next = Math.max(0, Math.min(index + delta, visible.length - 1));
+      if (delta > 0 && strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2) next = 0;
+      if (delta < 0 && strip.scrollLeft <= 1) next = visible.length - 1;
+      strip.scrollTo({ left: visible[next].offsetLeft - firstLeft, behavior: reduce.matches ? 'instant' : 'smooth' });
+      if (!automatic) status.textContent = visible[next].querySelector('h3')!.textContent;
+    }
+    function update() {
+      stop();
+      for (const item of items) item.hidden = filter.value !== 'all' && !item.dataset.topics?.split(' ').includes(filter.value);
+      strip.scrollLeft = 0;
+      const count = items.filter(item => !item.hidden).length;
+      empty.hidden = count > 0;
+      strip.hidden = !count;
+      for (const button of [...buttons, play]) button.disabled = count < 2;
+      status.textContent = 'Дел в подборке: ' + count;
+    }
+    filter.addEventListener('change', update);
+    for (const button of buttons) button.addEventListener('click', () => { stop(); go(Number(button.dataset.step)); });
+    play.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      play.setAttribute('aria-pressed', 'true');
+      play.querySelector('span')!.textContent = 'Ⅱ';
+      timer = setInterval(() => go(1, true), 4500);
+    });
+    strip.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stop(); go(e.key === 'ArrowLeft' ? -1 : 1); }
+    });
+    strip.addEventListener('focusin', stop);
+    strip.addEventListener('wheel', stop, {passive:true});
+    let drag: { id: number; x: number; start: number; moved: boolean } | null = null;
+    let draggedUntil = 0;
+    strip.addEventListener('pointerdown', e => {
+      stop();
+      if (e.pointerType === 'mouse' && e.button === 0) drag = { id: e.pointerId, x: e.clientX, start: strip.scrollLeft, moved: false };
+    });
+    strip.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId || !e.buttons) return;
+      const distance = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(distance) < 6) return;
+      drag.moved = true;
+      if (!strip.hasPointerCapture(e.pointerId)) strip.setPointerCapture(e.pointerId);
+      strip.classList.add('dragging');
+      strip.scrollLeft = drag.start - distance;
+      e.preventDefault();
+    });
+    function finish() {
+      if (drag?.moved) draggedUntil = performance.now() + 200;
+      drag = null;
+      strip.classList.remove('dragging');
+    }
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    strip.addEventListener('click', e => { if (performance.now() < draggedUntil) e.preventDefault(); }, true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    reduce.addEventListener('change', stop);
+    new IntersectionObserver(entries => { if (!entries[0].isIntersecting) stop(); }).observe(strip);
+    update();
+    root.querySelector<HTMLElement>('.controls')!.hidden = false;
+  }
+</script>
+<style>
+  .experience{position:relative;background:#102e29;color:#f6f3e8;padding-block:clamp(55px,6vw,96px);scroll-margin-top:6rem}
+  #cases{position:absolute;top:0;scroll-margin-top:6rem}
+  .shell{width:min(100%,1320px);margin-inline:auto;padding-inline:clamp(18px,5vw,72px);box-sizing:border-box}
+  header,.controls,.steppers,.foot,.meta{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  header{align-items:end;flex-wrap:wrap} header>div{min-width:0}
+  .kicker{margin:0 0 12px;color:#d5be8a;font:600 .72rem/1.3 var(--sans,sans-serif);letter-spacing:.14em;text-transform:uppercase}
+  h2{margin:0;font:400 clamp(2.5rem,5.3vw,5rem)/.98 var(--serif,Georgia,serif);letter-spacing:-.045em;color:#f9f3e6}
+  .catalog{flex:none;color:#f4eedc;text-decoration:none;border-bottom:1px solid #c3ab76;padding:8px 0;font-size:.94rem}
+  .catalog span{margin-left:8px;color:#ddc98f}
+  .controls{margin:clamp(25px,3vw,40px) 0 15px}
+  .filter select{background:#173731;color:#f6f3e8;padding:8px 28px 8px 10px;border:1px solid #50635a;border-radius:3px;font:inherit;font-size:.85rem;min-height:40px}
+  .steppers{gap:6px}
+  button{background:transparent;color:#f3eedc;border:1px solid #586a60;border-radius:50%;height:40px;width:40px;cursor:pointer;font:1.2rem/1 var(--sans,sans-serif);padding:0}
+  button:hover,button:focus-visible,.catalog:focus-visible{color:#fff;background:#304b40}
+  button[aria-pressed=true]{background:#e3d2a6;color:#163229}
+  button:disabled{opacity:.45;cursor:default}
+  .strip{position:relative;display:flex;gap:clamp(12px,1.5vw,20px);list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#7e8b76 transparent;margin:0;padding:0 0 12px;isolation:isolate}
+  .strip.dragging{scroll-snap-type:none;cursor:grabbing}.dragging a{cursor:grabbing;user-select:none}
+  li{flex:0 0 calc((100% - 2 * clamp(12px,1.5vw,20px)) / 3);scroll-snap-align:start;min-width:0}
+  .case{display:flex;flex-direction:column;min-height:100%;height:100%;overflow:hidden;background:#f5f1e6;color:#18372d;text-decoration:none;border-radius:4px;box-sizing:border-box}
+  .image{aspect-ratio:1.95;overflow:hidden;background:linear-gradient(130deg,#294c3e,#a7ae92)}
+  .image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+  .case-body{flex:1;display:flex;flex-direction:column;padding:clamp(15px,1.6vw,24px)}
+  .meta{font:500 .76rem/1.2 var(--sans,sans-serif);color:#556357}.meta span{color:#604b22}.meta time{white-space:nowrap}
+  h3{font:400 clamp(1.45rem,2vw,2rem)/1.12 var(--serif,Georgia,serif);letter-spacing:-.035em;margin:16px 0 25px;color:#19392e}
+  .foot{margin-top:auto;border-top:1px solid #c7ccbd;padding-top:13px}
+  .foot p{margin:0 0 4px;font:500 .83rem/1.3 var(--sans,sans-serif)}.foot p span{color:#586258}.foot small{color:#586258;font:.75rem/1.35 var(--sans,sans-serif)}
+  .arrow{font-size:1.35rem}
+  .empty{margin:1rem 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  [hidden]{display:none!important}
+  @media (hover:hover) and (prefers-reduced-motion:no-preference){.case:hover img{transform:scale(1.035)}}
+  @media(max-width:980px){li{flex-basis:calc((100% - 20px) / 2)}}
+  @media(max-width:610px){header{align-items:start;flex-direction:column;gap:6px}.catalog{align-self:start}li{flex-basis:87%}.catalog{font-size:.79rem}.controls{gap:7px}.steppers{gap:3px}.steppers button{width:35px;height:35px}.filter select{padding-right:0;max-width:175px}.meta{font-size:.7rem}}
+</style>
