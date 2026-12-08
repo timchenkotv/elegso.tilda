@@ -130,13 +130,14 @@ test('runtime is idempotent and rejects unknown counters or behavioral options',
   }
 });
 
-test('configuration requires always-on Yandex and rejects behavioral tracking', () => {
+test('configuration accepts the legacy CMS flag but rejects unknown modes and behavioral tracking', () => {
   assert.equal(validatePrivacyConfig(config), config);
   for (const analytics of [
     { ...config.analytics, provider: 'google' },
     { ...config.analytics, webvisor: true },
-    { ...config.analytics, defaultEnabled: false },
+    { ...config.analytics, defaultEnabled: 'false' },
   ]) assert.throws(() => validatePrivacyConfig({ ...config, analytics }));
+  assert.doesNotThrow(() => validatePrivacyConfig({ ...config, analytics: { ...config.analytics, defaultEnabled: false } }));
 });
 
 test('Tilda UTM autosave is disabled idempotently without removing UI helpers', () => {

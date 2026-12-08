@@ -21,9 +21,9 @@ export function validatePrivacyConfig(config) {
     || config.receiptUrl !== '/api/privacy/consent' || config.receiptRetentionDays !== 365
     || config.policyUrl !== '/soglashenie/' || config.cookiesUrl !== '/cookies/' || config.consentUrl !== '/consent/'
     || config.analytics?.provider !== 'yandex-metrika' || config.analytics.counterId !== 87831358
-    || config.analytics.defaultEnabled !== true
+    || typeof config.analytics.defaultEnabled !== 'boolean'
     || ['webvisor', 'clickmap', 'trackLinks', 'accurateTrackBounce', 'ecommerce', 'trackHash'].some(key => config.analytics[key] !== false)) {
-    throw new Error('Privacy configuration must use always-on Yandex Metrika without behavioral/form/advertising analytics');
+    throw new Error('Privacy configuration must use Yandex Metrika without behavioral/form/advertising analytics');
   }
   return config;
 }
