@@ -79,13 +79,131 @@
     document.head.appendChild(loader);
   }
 
-  // Old generated footers may still contain the former settings button until
-  // their next rebuild. It now opens the published cookie information instead
-  // of presenting a choice that no longer controls the counter.
+  const maxAge = Math.min(365, Math.max(1, config.maxAgeDays || 180)) * 86400000;
+  let preferences = readPreferences();
+  let returnFocus = null;
+
+  function readPreferences() {
+    try {
+      const value = JSON.parse(window.localStorage.getItem(config.storageKey));
+      const updated = Date.parse(value?.updatedAt);
+      const expires = Date.parse(value?.expiresAt);
+      return value?.version === config.consentVersion && value?.necessary === true && typeof value?.analytics === 'boolean'
+        && Number.isFinite(updated) && updated <= Date.now() + 60000
+        && Number.isFinite(expires) && expires > Date.now() && expires <= updated + maxAge + 60000 ? value : null;
+    } catch { return null; }
+  }
+
+  function newChoiceId() {
+    if (typeof window.crypto?.randomUUID === 'function') return window.crypto.randomUUID();
+    if (!window.crypto?.getRandomValues) return null;
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  function recordChoice(allowed) {
+    const now = Date.now();
+    const choiceId = newChoiceId();
+    preferences = {
+      version: config.consentVersion,
+      necessary: true,
+      analytics: allowed === true,
+      choiceId,
+      updatedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + maxAge).toISOString(),
+    };
+    try {
+      window.localStorage.setItem(config.storageKey, JSON.stringify(preferences));
+      status.textContent = '';
+      hidePanel();
+    } catch {
+      status.textContent = 'Браузер не разрешил сохранить выбор. При следующем посещении уведомление появится снова.';
+      panel.hidden = false;
+    }
+    // The receipt records the visitor's choice for the notice. It never gates,
+    // starts or stops the always-on Metrika counter.
+    if (choiceId && typeof window.fetch === 'function') {
+      window.fetch(config.receiptUrl, {
+        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ choice_id: choiceId, version: config.consentVersion, analytics: allowed === true }),
+      }).catch(() => {});
+    }
+  }
+
+  const panel = document.createElement('section');
+  panel.className = 'esp-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-labelledby', 'esp-title');
+  panel.setAttribute('tabindex', '-1');
+  panel.innerHTML = `<h2 id="esp-title" data-esp-title>Мы используем cookies</h2><button type="button" class="esp-close" data-esp-close aria-label="Закрыть уведомление без изменения выбора">×</button>
+    <div data-esp-notice><p class="esp-intro">Для работы сайта и статистики посещений.<br>Подробнее — в <a href="/soglashenie/">Политике обработки персональных данных</a>.</p>
+    <div class="esp-actions"><button type="button" class="esp-settings-button" data-esp-settings aria-expanded="false" aria-controls="esp-options"><span aria-hidden="true">⚙</span> Настроить</button><button type="button" data-esp-reject>Отклонить</button><button type="button" class="esp-accept" data-esp-accept>Принять все</button></div></div>
+    <div class="esp-options" id="esp-options" hidden>
+      <div class="esp-choice esp-necessary"><div><strong>Технические, всегда активны</strong><span>Обеспечивают работу сайта, сохраняют настройки и данные калькуляторов.</span></div><span class="esp-switch esp-locked" role="img" aria-label="Технические cookie всегда включены"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v7H4z"/></svg></span></div>
+      <label class="esp-choice"><span><strong>Аналитические</strong><span>Фиксируют ваш выбор в уведомлении. Базовый счётчик посещаемости запускается при открытии страницы.</span></span><input type="checkbox" role="switch" aria-label="Выбор аналитических cookie" data-esp-analytics><span class="esp-switch" aria-hidden="true"></span></label>
+      <div class="esp-settings-actions"><button type="button" class="esp-save" data-esp-save>Сохранить выбор</button><button type="button" class="esp-dismiss" data-esp-dismiss>Закрыть</button></div>
+      <div class="esp-links"><a href="/cookies/">О файлах cookie</a><a href="/consent/">Условия согласия</a></div></div>
+    <p class="esp-status" data-esp-status role="status" aria-live="polite"></p>`;
+  document.body.appendChild(panel);
+
+  const checkbox = panel.querySelector('[data-esp-analytics]');
+  const options = panel.querySelector('[id="esp-options"]');
+  const notice = panel.querySelector('[data-esp-notice]');
+  const title = panel.querySelector('[data-esp-title]');
+  const settingsButton = panel.querySelector('[data-esp-settings]');
+  const status = panel.querySelector('[data-esp-status]');
+
+  function setSettings(settings) {
+    options.hidden = !settings;
+    notice.hidden = settings;
+    panel.setAttribute('data-mode', settings ? 'settings' : 'notice');
+    title.textContent = settings ? 'Настройки файлов cookie' : 'Мы используем cookies';
+    settingsButton.setAttribute('aria-expanded', String(settings));
+  }
+
+  function hidePanel() {
+    panel.hidden = true;
+    if (returnFocus?.isConnected && typeof returnFocus.focus === 'function') returnFocus.focus({ preventScroll: true });
+    returnFocus = null;
+  }
+
+  function showPanel(settings = false, trigger = null) {
+    returnFocus = trigger;
+    status.textContent = '';
+    checkbox.checked = preferences?.analytics === true;
+    setSettings(settings);
+    panel.hidden = false;
+    if (trigger) panel.focus({ preventScroll: true });
+  }
+
+  panel.querySelector('[data-esp-accept]').addEventListener('click', () => recordChoice(true));
+  panel.querySelector('[data-esp-reject]').addEventListener('click', () => recordChoice(false));
+  panel.querySelector('[data-esp-save]').addEventListener('click', () => recordChoice(checkbox.checked));
+  panel.querySelector('[data-esp-close]').addEventListener('click', hidePanel);
+  panel.querySelector('[data-esp-dismiss]').addEventListener('click', hidePanel);
+  settingsButton.addEventListener('click', () => {
+    setSettings(true);
+    checkbox.focus({ preventScroll: true });
+  });
   document.addEventListener('click', event => {
     const trigger = event.target.closest?.('[data-elegso-cookie-settings]');
     if (!trigger) return;
     event.preventDefault();
-    window.location.assign(config.cookiesUrl || '/cookies/');
+    showPanel(true, trigger);
   });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) hidePanel();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== config.storageKey && event.key !== null) return;
+    preferences = readPreferences();
+    if (preferences) hidePanel(); else showPanel();
+  });
+
+  if (!preferences) showPanel();
 })();

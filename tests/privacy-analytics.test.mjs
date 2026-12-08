@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { applyPrivacyAnalytics, privacyInventory, validatePrivacyConfig, loadPrivacyBuild, publicHtmlFiles } from '../scripts/privacy-analytics.mjs';
@@ -14,19 +15,23 @@ const build = { config, assetVersion: 'test123' };
 function node() {
   const events = new Map();
   return {
-    events, attrs: {}, children: [], textContent: '', isConnected: true,
+    events, attrs: {}, children: [], textContent: '', isConnected: true, hidden: false, checked: false,
     setAttribute(name, value) { this.attrs[name] = value; },
     addEventListener(name, callback) { events.set(name, [...(events.get(name) || []), callback]); },
     emit(name, event = {}) { (events.get(name) || []).forEach(callback => callback(event)); },
     appendChild(child) { this.children.push(child); child.parentNode = this; },
     remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(item => item !== this); },
+    focus() { this.focused = true; },
   };
 }
 
-function runtime({ inline = config, published = null } = {}) {
+function runtime({ inline = config, published = null, stored = null, storageBlocked = false } = {}) {
   const calls = [];
+  const requests = [];
+  const storage = new Map(stored ? [[config.storageKey, JSON.stringify(stored)]] : []);
   const head = node();
   const body = node();
+  const controls = new Map();
   const document = Object.assign(node(), {
     head, body, title: 'Калькулятор неустойки', referrer: 'https://yandex.ru/search/?text=private-query',
     querySelector(selector) {
@@ -34,18 +39,38 @@ function runtime({ inline = config, published = null } = {}) {
       if (selector === 'script[data-elegso-always-on-metrika]') return head.children.find(item => item.attrs['data-elegso-always-on-metrika']) || null;
       return null;
     },
-    createElement(tag) { const result = node(); result.tagName = tag; return result; },
+    createElement(tag) {
+      const result = node(); result.tagName = tag;
+      if (tag === 'section') {
+        for (const key of ['analytics', 'settings', 'status', 'accept', 'reject', 'save', 'close', 'dismiss', 'notice', 'title']) controls.set(`[data-esp-${key}]`, node());
+        controls.set('[id="esp-options"]', Object.assign(node(), { hidden: true }));
+        result.querySelector = selector => controls.get(selector);
+      }
+      return result;
+    },
   });
   const window = Object.assign(node(), {
     location: {
       href: 'https://elegso.ru/calc_nst/?private=value#report', origin: 'https://elegso.ru', pathname: '/calc_nst/',
       assigned: '', assign(value) { this.assigned = value; },
     },
+    localStorage: {
+      getItem(key) { if (storageBlocked) throw new Error('blocked'); return storage.get(key) ?? null; },
+      setItem(key, value) { if (storageBlocked) throw new Error('blocked'); storage.set(key, value); },
+    },
+    crypto: { randomUUID },
+    fetch(url, options) { requests.push({ url, options, payload: JSON.parse(options.body) }); return Promise.resolve({ ok: true }); },
   });
   if (published) window.__elegsoPublishedPrivacyConfig = published;
-  vm.runInNewContext(runtimeCode, { window, document, URL, Date });
+  vm.runInNewContext(runtimeCode, { window, document, URL, Date, Uint8Array });
   return {
-    window, document, calls,
+    window, document, calls, controls, storage, requests, panel: body.children[0],
+    click(name) { controls.get(`[data-esp-${name}]`).emit('click'); },
+    openSettings() {
+      const trigger = node();
+      document.emit('click', { target: { closest: () => trigger }, preventDefault() {} });
+      return trigger;
+    },
     loader() { return head.children.find(item => item.tagName === 'script'); },
     finishLoad() {
       const loader = this.loader();
@@ -56,7 +81,7 @@ function runtime({ inline = config, published = null } = {}) {
   };
 }
 
-test('every page view requests Yandex Metrika immediately without consent state or receipt', () => {
+test('every page view requests Yandex Metrika immediately while a new visitor sees the consent panel', () => {
   const state = runtime();
   const loader = state.loader();
   assert.ok(loader);
@@ -65,10 +90,10 @@ test('every page view requests Yandex Metrika immediately without consent state 
   assert.equal(loader.attrs['data-elegso-always-on-metrika'], '87831358');
   assert.equal(state.window.__elegsoMetrikaMode, 'always-on');
   assert.equal(typeof state.window.ym, 'function');
-  assert.ok(!runtimeCode.includes('localStorage'));
-  assert.ok(!runtimeCode.includes('/api/privacy/consent'));
-  assert.ok(!runtimeCode.includes('data-esp-accept'));
-  assert.ok(!runtimeCode.includes('data-esp-reject'));
+  assert.equal(state.panel.hidden, false);
+  assert.match(state.panel.innerHTML, /data-esp-accept>Принять все/);
+  assert.match(state.panel.innerHTML, /data-esp-reject>Отклонить/);
+  assert.equal(state.requests.length, 0);
 });
 
 test('loaded counter sends one sanitized page view with approved features disabled', () => {
@@ -106,18 +131,42 @@ test('contact-interest goals are available after load and never accept contact v
   ]);
 });
 
-test('legacy cookie-settings controls open information and never gate analytics', () => {
+test('acceptance and rejection persist the panel choice but never gate analytics', () => {
   const state = runtime();
-  let prevented = false;
-  state.document.emit('click', { target: { closest: () => ({}) }, preventDefault() { prevented = true; } });
-  assert.equal(prevented, true);
-  assert.equal(state.window.location.assigned, '/cookies/');
+  assert.ok(state.loader());
+  state.click('reject');
+  assert.equal(state.panel.hidden, true);
+  assert.equal(JSON.parse(state.storage.get(config.storageKey)).analytics, false);
+  assert.equal(state.requests.length, 1);
+  assert.equal(state.requests[0].url, '/api/privacy/consent');
+  state.finishLoad();
+  assert.equal(state.calls[0][1], 'init');
+  assert.equal(state.calls[1][1], 'hit');
+  assert.equal(state.window.elegsoTrackContactInterest('phone', 'click'), true);
+  const second = runtime();
+  second.click('accept');
+  assert.equal(JSON.parse(second.storage.get(config.storageKey)).analytics, true);
+  assert.ok(second.loader());
+});
+
+test('stored choice hides the automatic panel while footer settings can reopen it', () => {
+  const now = Date.now();
+  const stored = { version: config.consentVersion, necessary: true, analytics: false, choiceId: randomUUID(),
+    updatedAt: new Date(now).toISOString(), expiresAt: new Date(now + 86400000).toISOString() };
+  const state = runtime({ stored });
+  assert.equal(state.panel.hidden, true);
+  const trigger = state.openSettings();
+  assert.equal(state.panel.hidden, false);
+  assert.equal(state.controls.get('[id="esp-options"]').hidden, false);
+  state.click('dismiss');
+  assert.equal(state.panel.hidden, true);
+  assert.equal(trigger.focused, true);
   assert.ok(state.loader());
 });
 
 test('runtime is idempotent and rejects unknown counters or behavioral options', () => {
   const state = runtime();
-  vm.runInNewContext(runtimeCode, { window: state.window, document: state.document, URL, Date });
+  vm.runInNewContext(runtimeCode, { window: state.window, document: state.document, URL, Date, Uint8Array });
   assert.equal(state.document.head.children.length, 1);
   for (const analytics of [
     { ...config.analytics, counterId: 1 },
