@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19T13:13:26.094Z",
+  "generatedAt": "2026-12-08T10:46:09.305Z",
   "root": "/srv/wlab/projects/elegso.tilda/www",
   "summary": {
     "htmlPages": 77,
@@ -705,7 +705,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -779,7 +779,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -853,7 +853,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -925,7 +925,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -997,7 +997,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1069,7 +1069,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1141,7 +1141,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1213,7 +1213,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1285,7 +1285,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1357,7 +1357,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1429,7 +1429,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1501,7 +1501,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1573,7 +1573,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1645,7 +1645,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1719,7 +1719,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1802,7 +1802,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1876,7 +1876,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -1950,7 +1950,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2022,7 +2022,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2096,7 +2096,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2166,7 +2166,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2240,7 +2240,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2314,7 +2314,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2388,7 +2388,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2458,7 +2458,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2530,7 +2530,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2602,7 +2602,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2674,7 +2674,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2744,7 +2744,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2818,7 +2818,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2873,7 +2873,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2928,7 +2928,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -2973,7 +2973,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3035,7 +3035,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3107,7 +3107,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3179,7 +3179,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3251,7 +3251,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3325,7 +3325,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3399,7 +3399,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3473,7 +3473,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3545,7 +3545,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3617,7 +3617,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3689,7 +3689,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3761,7 +3761,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3833,7 +3833,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3905,7 +3905,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -3977,7 +3977,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4049,7 +4049,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4123,7 +4123,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4197,7 +4197,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4252,7 +4252,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4297,7 +4297,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4342,7 +4342,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4399,7 +4399,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4471,7 +4471,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4545,7 +4545,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4617,7 +4617,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4689,7 +4689,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4761,7 +4761,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4823,7 +4823,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4885,7 +4885,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -4947,7 +4947,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5009,7 +5009,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5071,7 +5071,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5133,7 +5133,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5195,7 +5195,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5257,7 +5257,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5319,7 +5319,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5383,7 +5383,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5457,7 +5457,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5531,7 +5531,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5605,7 +5605,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5675,7 +5675,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5747,7 +5747,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5821,7 +5821,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5895,7 +5895,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false
@@ -5969,7 +5969,7 @@
       },
       "analytics": {
         "yandexMetrika": true,
-        "requiresOptIn": true,
+        "requiresOptIn": false,
         "googleTagManager": false,
         "mailRu": false,
         "legacyTildaStats": false

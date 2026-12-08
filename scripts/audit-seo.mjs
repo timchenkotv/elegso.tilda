@@ -194,10 +194,10 @@ for (const file of files) {
   if (indexable && !ogImage) errors.push('missing-og-image');
   if (indexable) errors.push(...structuredData.errors);
   const privacy = privacyInventory(html);
-  const consentLoader = /<script\b[^>]*src=["']\/assets\/site-privacy\.js\?[^"']+["']/i.test(html)
-    && html.includes('data-elegso-privacy-config') && html.includes('"counterId":87831358') && html.includes('"defaultEnabled":false');
-  if (!consentLoader) errors.push('missing-consent-based-yandex-loader');
-  if (privacy.inlineTrackers.length || privacy.resources.some(item => /googletagmanager|google-analytics|fonts\.google|fonts\.gstatic|top-fwz1\.mail|mc\.yandex/.test(item.host))) errors.push('unexpected-unconsented-external-analytics');
+  const metrikaLoader = /<script\b[^>]*src=["']\/assets\/site-privacy\.js\?[^"']+["']/i.test(html)
+    && html.includes('data-elegso-privacy-config') && html.includes('"counterId":87831358');
+  if (!metrikaLoader) errors.push('missing-always-on-yandex-loader');
+  if (privacy.inlineTrackers.length || privacy.resources.some(item => /googletagmanager|google-analytics|fonts\.google|fonts\.gstatic|top-fwz1\.mail|mc\.yandex/.test(item.host))) errors.push('unexpected-legacy-external-analytics');
   if (absoluteInternal.length) errors.push(`absolute-internal:${absoluteInternal.length}`);
   if (documentRelative.length) errors.push(`document-relative:${documentRelative.length}`);
   if (broken.length) errors.push(`broken-local:${broken.length}`);
@@ -223,8 +223,8 @@ for (const file of files) {
     structuredData,
     images: { total: imgTags.length, withoutAlt: imagesWithoutAlt },
     analytics: {
-      yandexMetrika: consentLoader,
-      requiresOptIn: true,
+      yandexMetrika: metrikaLoader,
+      requiresOptIn: false,
       googleTagManager: privacy.inlineTrackers.some(item => item.google),
       mailRu: privacy.inlineTrackers.some(item => item.mailRu),
       legacyTildaStats: privacy.inlineTrackers.some(item => item.tilda),

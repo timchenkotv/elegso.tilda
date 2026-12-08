@@ -209,7 +209,7 @@ export async function buildSite(root=projectRoot){
   fs.mkdirSync(path.dirname(filename),{recursive:true});
   fs.writeFileSync(filename,html);
  }
- const report={format:'elegso-redesign-content-audit-v1',generatedAt:new Date().toISOString(),source:'content/site-pages.json',pageCount:rendered.length,sourceContentPreserved:true,analytics:'existing-consent-based-yandex',pages:rendered.map(p=>p.audit)};
+ const report={format:'elegso-redesign-content-audit-v1',generatedAt:new Date().toISOString(),source:'content/site-pages.json',pageCount:rendered.length,sourceContentPreserved:true,analytics:'always-on-yandex-metrika',pages:rendered.map(p=>p.audit)};
  fs.mkdirSync(path.join(root,'reports'),{recursive:true});
  fs.writeFileSync(path.join(root,'reports/redesign-build.json'),JSON.stringify(report,null,2)+'\n');
  return report;

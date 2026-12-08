@@ -21,8 +21,9 @@ export function validatePrivacyConfig(config) {
     || config.receiptUrl !== '/api/privacy/consent' || config.receiptRetentionDays !== 365
     || config.policyUrl !== '/soglashenie/' || config.cookiesUrl !== '/cookies/' || config.consentUrl !== '/consent/'
     || config.analytics?.provider !== 'yandex-metrika' || config.analytics.counterId !== 87831358
-    || ['defaultEnabled', 'webvisor', 'clickmap', 'trackLinks', 'accurateTrackBounce', 'ecommerce', 'trackHash'].some(key => config.analytics[key] !== false)) {
-    throw new Error('Privacy configuration must be opt-in, Yandex-only and without behavioral/form/advertising analytics');
+    || config.analytics.defaultEnabled !== true
+    || ['webvisor', 'clickmap', 'trackLinks', 'accurateTrackBounce', 'ecommerce', 'trackHash'].some(key => config.analytics[key] !== false)) {
+    throw new Error('Privacy configuration must use always-on Yandex Metrika without behavioral/form/advertising analytics');
   }
   return config;
 }
@@ -81,7 +82,7 @@ export function applyPrivacyAnalytics(original, build) {
     return tag;
   });
   // Comments are not loading resources, but remove obsolete tracker labels so
-  // source audits describe the new consent-based installation unambiguously.
+  // source audits describe the single controlled installation unambiguously.
   html = html.replace(/<!--\s*(?:\/?\s*(?:Yandex[ .]Metrika counter|Yandex Metrica tag|Top\.Mail\.Ru counter)|(?:End )?Google Tag Manager(?: \(noscript\))?|Google tag \(gtag\.js\)|Global Site Tag \(gtag\.js\) - Google Analytics|Rating Mail\.ru counter|Stat)\s*-->/gi, '');
   // Removing legacy head tags must not accumulate empty/trailing lines on
   // repeated generation. Do not reformat legal/article/body prose.

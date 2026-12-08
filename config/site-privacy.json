@@ -11,7 +11,7 @@
   "analytics": {
     "provider": "yandex-metrika",
     "counterId": 87831358,
-    "defaultEnabled": false,
+    "defaultEnabled": true,
     "webvisor": false,
     "clickmap": false,
     "trackLinks": false,
