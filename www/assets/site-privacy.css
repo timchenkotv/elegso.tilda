@@ -40,6 +40,6 @@
   .esp-panel button { font-size:14px; }
   .esp-choice { gap:14px; }
 }
-@media(max-width:320px) { .esp-panel, .esp-panel[data-mode="settings"] { padding:14px; } .esp-actions { grid-template-columns:1fr; } }
+@media(max-width:320px) { .esp-panel, .esp-panel[data-mode="settings"] { padding:14px; } }
 @media(prefers-reduced-motion:reduce) { .esp-switch, .esp-switch::before { transition:none; } }
 @media print { .esp-panel { display:none!important; } }

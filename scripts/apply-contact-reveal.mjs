@@ -2,9 +2,9 @@
 /** Keep the public phone, links and contact disclosure consistent on static pages. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {contactVersion as version} from './site-shell.mjs';
 
 const root = path.resolve('www');
-const version = '20261023-3';
 const css = `<link rel="stylesheet" href="/assets/contact-reveal.css?v=${version}">`;
 const js = `<script src="/assets/contact-reveal.js?v=${version}" defer></script>`;
 

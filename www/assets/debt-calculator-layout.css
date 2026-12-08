@@ -1,0 +1,111 @@
+.debt-calculator-intro > .container {
+  padding-block: clamp(8px, 1.7vw, 24px);
+}
+
+.debt-calculator-intro h1 {
+  margin: 0;
+  color: inherit;
+  font: 400 clamp(24px, 3vw, 42px)/1.2 Prata, Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.debt-calculator-guide {
+  margin: 0;
+  padding: 12px var(--public-gutter, 20px);
+  background: var(--editorial-forest);
+}
+
+.debt-calculator-guide .calc-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: #eee8d5 !important;
+  font: 500 14px/1.45 Ubuntu, Arial, sans-serif;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.debt-calculator-guide .calc-guide-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.debt-calculator-page #elegso-charges-payments .elegso-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .debt-calculator-page #elegso-charges-payments {
+    padding: 6px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-card {
+    padding: 10px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-header {
+    gap: 6px 10px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-tabs {
+    margin-left: 0;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-header h3 {
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-tabs button {
+    padding: 5px 7px;
+    font-size: 14px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-table {
+    margin-top: 6px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-grid {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 28px;
+    grid-template-areas: "date sum menu" "note note note";
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-cell {
+    min-width: 0;
+    padding: 5px 2px;
+    gap: 2px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-cell:first-child,
+  .debt-calculator-page #elegso-charges-payments .header .elegso-cell:nth-child(4) {
+    display: none;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-cell:nth-child(2) { grid-area: date; }
+  .debt-calculator-page #elegso-charges-payments .elegso-cell:nth-child(3) { grid-area: sum; }
+  .debt-calculator-page #elegso-charges-payments .elegso-cell:nth-child(4) { grid-area: note; }
+  .debt-calculator-page #elegso-charges-payments .elegso-cell:nth-child(5) { grid-area: menu; }
+
+  .debt-calculator-page #elegso-charges-payments .elegso-cell input {
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 16px;
+  }
+
+  .debt-calculator-page #elegso-charges-payments .icon-btn {
+    min-width: 30px;
+    width: 30px;
+  }
+}
+
+@media (max-width: 389px) {
+  .debt-calculator-page #elegso-charges-payments .elegso-header h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

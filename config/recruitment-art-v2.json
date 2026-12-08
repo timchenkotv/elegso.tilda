@@ -86,7 +86,7 @@
     },
     {
       "path": "scripts/recruitment-renderer.mjs",
-      "sha256": "c97a1b0250fa5609ddb9f49c5fb476818ad11452071e5e20acb02ffdf28075c8"
+      "sha256": "1b69678ac5ff522fb63e21f443f4fc6ced1aa9ab3d11f38a5ce65b0f009a269a"
     }
   ],
   "cacheVersion": "20261104-recruitment-2"

@@ -45,7 +45,7 @@
       acceptNode(node) {
         if (!node.nodeValue || !/mail@elegso\.ru|495/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
         const parent = node.parentElement;
-        if (!parent || excluded.has(parent.tagName) || parent.closest('.elegso-contact-reveal')) return NodeFilter.FILTER_REJECT;
+        if (!parent || excluded.has(parent.tagName) || parent.closest('.elegso-contact-reveal, [data-elegso-design-header], [data-elegso-modern-footer]')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
     });

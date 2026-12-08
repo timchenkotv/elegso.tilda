@@ -110,6 +110,21 @@ test('renderer safely handles absent hero metadata without writing files', () =>
   }
 });
 
+test('leasing balance calculator opens before the service navigation and explanatory material', () => {
+  const page = sourcePages.find(page => page.slug === 'calculator_of_the_balance_of_counter_obligations_in_leasing');
+  const {html} = renderPage(page);
+  const main = html.match(/<main\b[^>]*>([^]*?)<\/main>/i)[1];
+  const hostId = page.records.find(record => record.type === '678').id;
+  const host = main.indexOf(`id="${hostId}"`);
+  assert.ok(host > main.indexOf('</h1>') && main.includes('</h1>'));
+  assert.equal(main.split(`id="${hostId}"`).length - 1, 1);
+  const fields = main.indexOf('<div class="t678"></div>', host);
+  assert.ok(fields > host);
+  for (const section of ['<nav', '<details', 'id="outcomes"', 'id="experience"', 'id="approach"']) {
+    assert.ok(main.indexOf(section) > fields, `Calculator must precede ${section}`);
+  }
+});
+
 test('all 12 new service pages publish their substantive sections, UTPs, FAQ and primary source links', () => {
   assert.equal(addedPages.length, 12);
   assert.equal(new Set(addedPages.map(page => page.route)).size, 12);

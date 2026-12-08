@@ -254,6 +254,41 @@ body.elegso-redesign .case-breadcrumbs b { white-space: normal; overflow: visibl
 body.elegso-redesign .case-page > article { overflow: clip; border-color: var(--editorial-line); border-radius: 5px; background: #f2ebe2; box-shadow: 0 12px 35px rgba(4, 37, 31, .06); }
 body.elegso-redesign .case-hero { isolation: isolate; background: linear-gradient(100deg, rgba(3, 31, 24, .97), rgba(3, 31, 24, .88) 52%, rgba(3, 31, 24, .56)), url('/assets/redesign/architecture-themis-v1.webp') center / cover; }
 body.elegso-redesign .case-hero__copy { position: relative; padding: clamp(30px, 4vw, 56px); }
+
+@media screen {
+  /* Measure the page inside its scrollbar and keep the reading columns in their frame. */
+  html:has(> body.elegso-redesign:is([data-page="home"], .elegso-cases-page)) {
+    container-type: inline-size;
+  }
+  body.elegso-redesign:is([data-page="home"], .elegso-cases-page) {
+    padding-top: 0;
+  }
+  body.elegso-redesign:is([data-page="home"], .elegso-cases-page) #allrecords.site-shell {
+    border-top: 0;
+  }
+  body.elegso-redesign:is([data-page="home"], .elegso-cases-page) #allrecords > .site-header {
+    width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
+    border-radius: 0;
+  }
+  body.elegso-redesign:is([data-page="home"], .elegso-cases-page) #allrecords.site-shell,
+  body.elegso-redesign .case-page > article {
+    overflow: visible;
+  }
+  body.elegso-redesign[data-page="home"] main > .hero,
+  body.elegso-redesign .cases-page > .cases-hero,
+  body.elegso-redesign .case-page > article > .case-hero {
+    width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
+    border-inline: 0;
+  }
+  body.elegso-redesign .case-page .case-hero__copy {
+    width: min(1320px, calc(100% - 2 * var(--public-gutter)));
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+}
+
 body.elegso-redesign .case-hero h1 { color: #f1eddf; max-width: 1050px; font-size: clamp(31px, 3.6vw, 50px); line-height: 1.24; }
 body.elegso-redesign .case-hero__meta { color: #c6cebf; font-size: 10px; text-transform: none; letter-spacing: .02em; }
 body.elegso-redesign .case-hero__meta > span:not(.case-outcome) { color: #f7eee0; background: #963e2e; border: 1px solid rgba(241, 192, 148, .25); border-radius: 3px; padding: 7px 11px; font-size: 12px; }
@@ -409,6 +444,23 @@ body.elegso-redesign .el-document-card > svg { color: #9a8055; }
 body.elegso-redesign :is(.cases-filter span, .cases-found span, .case-stage__cost small, .case-materials-layout > aside > div span) { color: #59634f; }
 body.elegso-redesign .cases-search input::placeholder { color: #59634f; opacity: 1; }
 
+@media (max-width: 1023px) {
+  body.elegso-redesign .hero h1.source-field,
+  body.elegso-redesign .route-card > span:not(.route-number),
+  body.recruitment-page .recruitment-specialism h3 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  body.recruitment-page .recruitment-plans .recruitment-plan__price {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    align-content: start;
+  }
+}
+
 /* Minimal calculator colouring: no dimensions, formulas or table logic change. */
 body.elegso-redesign .legacy-calculator { color: var(--editorial-ink); font-family: Ubuntu, Arial, sans-serif; }
 body.elegso-redesign .legacy-calculator :is(input, select, textarea) { border-color: rgba(53, 63, 46, .28); accent-color: #225545; }
@@ -560,6 +612,22 @@ body.elegso-redesign .elegso-lease-btn.is-primary { border-color: #963e2e; backg
   body.elegso-redesign .eo-clause { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
   body.elegso-redesign .el-main .el-hero--art { display: block; }
   body.elegso-redesign .el-main .el-hero--art > .el-privacy-art { margin-top: 20px; }
+}
+
+@media screen and (max-width: 540px) {
+  body.elegso-redesign .cases-hero__facts { grid-template-columns: minmax(0, 1fr); }
+  body.elegso-redesign .cases-hero__facts > div,
+  body.elegso-redesign .cases-hero__facts > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border: 0;
+  }
+  body.elegso-redesign .cases-hero__facts > div + div {
+    border-top: 1px solid var(--editorial-white-line);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

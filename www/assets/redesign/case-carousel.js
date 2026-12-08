@@ -113,14 +113,14 @@
     return element;
   }
   function renderCard(item, instance, index) {
-    var card = mark(node('article', 'ecc__card proof-card'), 'data-case-carousel-card');
+    var card = mark(node('article', 'ecc__card'), 'data-case-carousel-card');
     card.setAttribute('role', 'listitem');
     card.setAttribute('data-case-code', item.code);
     var link = node('a', 'ecc__surface');
     link.href = item.url;
     link.draggable = false;
     link.setAttribute('aria-labelledby', 'ecc-' + instance + '-' + index);
-    var media = node('div', 'ecc__media proof-media');
+    var media = node('div', 'ecc__media');
     var image = node('img');
     image.src = item.illustration ? item.illustration.url : FALLBACK;
     image.alt = item.illustration ? item.illustration.alt : 'Иллюстрация юридической практики';
@@ -161,6 +161,7 @@
     var paused = reduced.matches || root.getAttribute('data-case-autoplay') === 'false';
     var hover = false, focused = false, visible = true, pointer = null, draggedAt = -Infinity;
     var period = 0, origin = 0, position = 0, copies = 0, velocity = 0, last = 0, idleUntil = 0, raf = 0;
+    var stride = 0, navigation = null;
     var destroyed = false, listeners = [], observers = [];
     var speed = Number(root.getAttribute('data-case-speed') || 18);
     speed = Number.isFinite(speed) ? Math.max(0, Math.min(80, speed)) : 18;
@@ -172,7 +173,10 @@
     function rest() { idleUntil = window.performance.now() + 5000; }
     function settle() {
       if (!period) return;
-      position = origin + modulo(position - origin, period);
+      // Leave one card of travel across either seam before switching to its identical copy.
+      if (position < origin - stride || position > origin + period + stride) {
+        position = origin + modulo(position - origin, period);
+      }
       viewport.scrollLeft = position;
     }
     function move(delta) { position += delta; settle(); }
@@ -192,64 +196,80 @@
     function rebuild() {
       if (destroyed) return;
       var gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
-      var nextPeriod = cards.reduce(function (sum, card) { return sum + card.getBoundingClientRect().width + gap; }, 0);
+      var nextStride = cards[0].getBoundingClientRect().width + gap;
+      var nextPeriod = nextStride * cards.length;
       if (!nextPeriod || !viewport.clientWidth) return;
-      var nextCopies = Math.max(1, Math.ceil(viewport.clientWidth / nextPeriod));
+      var nextCopies = Math.ceil(viewport.clientWidth / nextStride) + 2;
       if (Math.abs(nextPeriod - period) < 0.1 && nextCopies === copies) return;
       var phase = period ? modulo(position - origin, period) / period : 0;
       track.querySelectorAll('[data-case-carousel-copy]').forEach(function (copy) { copy.remove(); });
       var before = document.createDocumentFragment(), after = document.createDocumentFragment();
-      for (var i = 0; i < nextCopies; i += 1) cards.forEach(function (card) { before.appendChild(clone(card)); after.appendChild(clone(card)); });
+      for (var i = 0; i < nextCopies; i += 1) {
+        before.appendChild(clone(cards[modulo(i - nextCopies, cards.length)]));
+        after.appendChild(clone(cards[i % cards.length]));
+      }
       track.insertBefore(before, cards[0]); track.appendChild(after);
-      period = nextPeriod; copies = nextCopies; origin = period * copies; position = origin + phase * period;
+      stride = nextStride; period = nextPeriod; copies = nextCopies; origin = stride * copies; position = origin + phase * period;
+      navigation = null;
       settle(); start();
     }
     function announce() {
       if (!period) return;
-      var offset = modulo(position - origin, period), gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
-      var index = 0;
-      while (index < cards.length - 1 && offset >= cards[index].getBoundingClientRect().width + gap) { offset -= cards[index].getBoundingClientRect().width + gap; index += 1; }
+      var index = Math.floor(modulo(position - origin + 0.5, period) / stride);
       shell.status.textContent = plural(cards.length, ['дело', 'дела', 'дел']) + '. ' + (index + 1) + ' из ' + cards.length;
     }
     function step(direction) {
       velocity = 0; rest(); position = viewport.scrollLeft;
-      move(direction * (cards[0].getBoundingClientRect().width + (parseFloat(window.getComputedStyle(track).columnGap) || 0)));
-      announce();
+      var distance = direction * stride + (navigation ? navigation.distance - navigation.travelled : 0);
+      if (reduced.matches) { move(distance); announce(); return; }
+      navigation = { distance: distance, travelled: 0, start: window.performance.now() };
+      start();
     }
     function frame(now) {
       raf = 0;
       if (destroyed || !visible || document.hidden) { last = 0; return; }
       if (!last) last = now;
       var elapsed = now - last;
-      if (elapsed >= 30) {
-        last = now; elapsed = Math.min(80, elapsed);
-        if (!pointer) {
-          if (Math.abs(velocity) > 0.02) { move(velocity * elapsed); velocity *= Math.pow(0.91, elapsed / 16.7); }
-          else if (!paused && !hover && !focused && now > idleUntil) move(elapsed * speed / 1000);
-        }
+      last = now; elapsed = Math.min(64, elapsed);
+      if (navigation) {
+        var progress = Math.max(0, Math.min(1, (now - navigation.start) / 320));
+        var travelled = navigation.distance * (1 - Math.pow(1 - progress, 3));
+        move(travelled - navigation.travelled);
+        navigation.travelled = travelled;
+        if (progress === 1) { navigation = null; announce(); }
+      } else if (!pointer) {
+        if (Math.abs(velocity) > 0.02) { move(velocity * elapsed); velocity *= Math.pow(0.91, elapsed / 16.7); }
+        else if (!paused && !hover && !focused && now > idleUntil) move(elapsed * speed / 1000);
       }
       start();
     }
-    function start() { if (!destroyed && visible && !document.hidden && period && !raf) raf = window.requestAnimationFrame(frame); }
+    function start() {
+      if (destroyed || !visible || document.hidden || !period || raf) return;
+      if (!navigation && (pointer || (Math.abs(velocity) <= 0.02 && (paused || hover || focused || !speed)))) {
+        last = 0;
+        return;
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
     function stop() { if (raf) window.cancelAnimationFrame(raf); raf = 0; last = 0; velocity = 0; }
     on(shell.prev, 'click', function () { step(-1); });
     on(shell.next, 'click', function () { step(1); });
     on(shell.pause, 'click', function () { paused = !paused; velocity = 0; idleUntil = 0; label(); start(); });
-    on(reduced, 'change', function () { paused = reduced.matches; velocity = 0; label(); start(); });
+    on(reduced, 'change', function () { paused = reduced.matches; velocity = 0; navigation = null; label(); start(); });
     on(viewport, 'pointerenter', function (event) { if (event.pointerType === 'mouse') hover = true; });
-    on(viewport, 'pointerleave', function () { hover = false; });
+    on(viewport, 'pointerleave', function () { hover = false; start(); });
     on(viewport, 'focusin', function () { focused = true; });
-    on(viewport, 'focusout', function () { focused = false; rest(); });
+    on(viewport, 'focusout', function () { focused = false; rest(); start(); });
     on(viewport, 'dragstart', function (event) { event.preventDefault(); });
     on(viewport, 'wheel', function (event) {
       var delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.shiftKey ? event.deltaY : 0;
       if (!delta) return;
-      event.preventDefault(); velocity = 0; rest();
+      event.preventDefault(); velocity = 0; navigation = null; rest();
       move(delta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1));
     }, { passive: false });
     on(viewport, 'pointerdown', function (event) {
       if (event.isPrimary === false || event.button !== 0 || pointer) return;
-      rest(); velocity = 0; draggedAt = -Infinity; position = viewport.scrollLeft;
+      rest(); velocity = 0; navigation = null; draggedAt = -Infinity; position = viewport.scrollLeft;
       var now = window.performance.now();
       pointer = { id: event.pointerId, x: event.clientX, start: event.clientX, startY: event.clientY, at: now, dragging: false, samples: [{ x: event.clientX, at: now }] };
     });
@@ -291,7 +311,7 @@
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); step(event.key === 'ArrowLeft' ? -1 : 1); }
       if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault(); rest(); velocity = 0;
+        event.preventDefault(); rest(); velocity = 0; navigation = null;
         position = origin + (event.key === 'End' ? period - cards[cards.length - 1].getBoundingClientRect().width - (parseFloat(window.getComputedStyle(track).columnGap) || 0) : 0);
         settle(); announce();
       }
@@ -305,7 +325,7 @@
       intersection.observe(viewport); observers.push(intersection);
     }
     if (typeof window.ResizeObserver === 'function') {
-      var resize = new window.ResizeObserver(rebuild); resize.observe(viewport); cards.forEach(function (card) { resize.observe(card); }); observers.push(resize);
+      var resize = new window.ResizeObserver(rebuild); resize.observe(viewport); resize.observe(cards[0]); observers.push(resize);
     } else on(window, 'resize', rebuild);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
     rebuild(); label();
@@ -413,6 +433,17 @@
   function initAll(parent) { return Promise.all(Array.prototype.map.call((parent || document).querySelectorAll(ROOT), init)); }
   window.ElegsoCaseCarousel = Object.freeze({ version: '1.0.0', init: init, initAll: initAll });
   if (typeof module === 'object' && module.exports) module.exports = { cleanText: cleanText, localURL: localURL, normaliseFeed: normaliseFeed, categoryMatches: categoryMatches, initMotion: initMotion, renderCard: renderCard, init: init, initAll: initAll };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initAll(); });
-  else initAll();
+  function observeCarousels() {
+    if (typeof window.IntersectionObserver !== 'function') { initAll(); return; }
+    var observer = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        init(entry.target);
+      });
+    }, { rootMargin: '240px 0px' });
+    document.querySelectorAll(ROOT).forEach(function (root) { observer.observe(root); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observeCarousels);
+  else observeCarousels();
 })(window, document);

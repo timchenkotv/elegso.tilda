@@ -9,8 +9,38 @@ body.elegso-redesign .preview-note,body.elegso-redesign .preview-panel,body.eleg
 body.elegso-redesign :is(section,article,aside,nav,div){min-width:0}
 body.elegso-redesign :is(.new-service-section,#contact,#service-content){scroll-margin-top:90px}
 
+/* The leasing calculator band has one container, which owns both columns. */
+@media screen {
+  body.elegso-redesign .illustrated-band {
+    display: block;
+  }
+  body.elegso-redesign .illustrated-band .band-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  body.elegso-redesign .illustrated-band .band-art {
+    align-self: center;
+    height: auto;
+  }
+  body.elegso-redesign .illustrated-band .band-art img {
+    display: block;
+    height: auto;
+    max-height: none;
+  }
+}
+@media screen and (max-width: 900px) {
+  body.elegso-redesign .illustrated-band .band-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  body.elegso-redesign .illustrated-band .band-art {
+    width: auto;
+    max-width: none;
+    margin: 20px calc(-1 * var(--public-gutter)) 0;
+  }
+}
+
 /* One compact header; native details menus stay available without a UI library. */
-body.elegso-redesign #allrecords .site-header{position:relative;z-index:80;display:block;height:var(--header);width:100%;margin:0;padding:0;border:0;border-bottom:1px solid var(--white-line);border-radius:18px 18px 0 0;background:linear-gradient(100deg,#07352b,#092d25 75%,#12392f);color:#f1eddf;font-family:Ubuntu,Arial,sans-serif}
+body.elegso-redesign #allrecords .site-header{position:sticky;top:0;z-index:80;display:block;height:var(--header);width:100%;margin:0;padding:0;border:0;border-bottom:1px solid var(--white-line);border-radius:18px 18px 0 0;background:linear-gradient(100deg,#07352b,#092d25 75%,#12392f);color:#f1eddf;font-family:Ubuntu,Arial,sans-serif}
 body.elegso-redesign .site-header .header-inner{height:100%;gap:clamp(16px,1.8vw,28px);position:static;display:flex;align-items:center}
 body.elegso-redesign .site-header .brand{min-width:166px;gap:10px;color:#f1eee2}
 body.elegso-redesign .site-header .brand img{width:33px;height:44px;object-fit:contain}
@@ -158,7 +188,6 @@ body.elegso-redesign .new-service-sources ul{margin:15px 0 0;padding-left:19px}
 body.elegso-redesign .new-service-sources a{color:#8c3c2d;text-underline-offset:4px}
 
 @media(max-width:1279px){
- body.elegso-redesign .site-header .header-phone{display:none}
  body.elegso-redesign .site-header .header-inner{gap:22px}
  body.elegso-redesign .site-header .desktop-nav{gap:20px}
  body.elegso-redesign .footer-services-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
@@ -170,7 +199,7 @@ body.elegso-redesign .new-service-sources a{color:#8c3c2d;text-underline-offset:
 @media(max-width:1199px){
  body.elegso-redesign{--public-gutter:38px}
  body.elegso-redesign #allrecords.site-shell{width:calc(100% - 36px)}
- body.elegso-redesign .site-header .header-cta{display:none}
+ body.elegso-redesign .site-header .header-inner,body.elegso-redesign .site-header .desktop-nav{gap:14px}
  body.elegso-redesign .site-header .mega-groups{gap:25px 28px}
  body.elegso-redesign .service-hero .hero-copy{width:68%}
 }
@@ -254,7 +283,6 @@ body.elegso-redesign .new-service-sources a{color:#8c3c2d;text-underline-offset:
  body.elegso-redesign .new-service-sources h2{font-size:25px}
 }
 @media(max-width:600px){
- body.elegso-redesign .site-header .header-phone{display:none}
  body.elegso-redesign #t-footer .footer-tile{grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto;gap:11px 15px;padding:17px}
  body.elegso-redesign #t-footer .footer-tile>img{grid-row:1/span 2;width:62px;height:62px}
  body.elegso-redesign #t-footer .footer-tile-action{grid-column:2;grid-row:2;justify-self:start;font-size:11px}
@@ -287,6 +315,23 @@ body.elegso-redesign .new-service-sources a{color:#8c3c2d;text-underline-offset:
  body.elegso-redesign .footer-services-grid h3{font-size:14px}
  body.elegso-redesign .service-hero .hero-copy{padding-inline:16px}
  body.elegso-redesign .service-hero h1.source-field{font-size:31px}
+}
+@media screen {
+ body.elegso-redesign .page-tabs{top:var(--header)}
+ body.elegso-redesign .site-footer .footer-contacts{display:flex;flex-wrap:wrap;gap:2px 22px;margin-bottom:12px}
+ body.elegso-redesign .footer-contacts a{display:inline-flex;align-items:center;min-height:44px;color:#f1e8d5;font:500 16px/1.5 Ubuntu,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px}
+ body.elegso-redesign .site-header .header-phone{display:inline-flex;align-items:center;min-height:44px}
+}
+@media screen and (max-width:1279px){
+ body.elegso-redesign .site-header .header-cta{display:inline-flex}
+}
+@media screen and (max-width:600px){
+ body.elegso-redesign .site-header .header-inner{gap:8px}
+ body.elegso-redesign .site-header .header-cta{min-height:38px;padding:8px 11px}
+ body.elegso-redesign .site-header .header-cta-detail,body.elegso-redesign .site-header .header-cta .icon{display:none}
+}
+@media screen and (max-width:419px){
+ body.elegso-redesign .site-header .brand>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(prefers-reduced-motion:reduce){body.elegso-redesign :is(.footer-tile,.developer-credit,.nav-link>span){transition:none!important;transform:none!important}}
 @media print{
