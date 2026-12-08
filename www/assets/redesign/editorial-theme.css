@@ -290,7 +290,7 @@ body.elegso-redesign .case-metrics-strip { background: #e5ddcf; border-color: va
 body.elegso-redesign .case-metrics-strip > div { min-width: 0; padding: 18px; border-color: var(--editorial-line); }
 body.elegso-redesign .case-metrics-strip small { color: #526048; font-weight: 400; font-size: 10px; letter-spacing: .025em; }
 body.elegso-redesign .case-metrics-strip strong { color: #8d3d2e; font-size: 16px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
-body.elegso-redesign .case-anchor-nav { top: var(--header, 66px); padding-inline: clamp(18px, 3vw, 42px); border-color: var(--editorial-line); background: rgba(239, 232, 220, .98); scrollbar-width: thin; }
+body.elegso-redesign .case-anchor-nav { top: var(--header, 66px); padding-inline: clamp(18px, 3vw, 42px); border-color: var(--editorial-line); background: #efe8dc; backdrop-filter: none; scrollbar-width: thin; }
 body.elegso-redesign .case-anchor-nav a { color: #626d5d; padding: 17px 16px 14px; border-bottom-width: 1px; font-size: 11px; font-weight: 400; }
 body.elegso-redesign .case-anchor-nav a:hover { color: #8d3d2e; }
 body.elegso-redesign .case-section { grid-template-columns: 82px minmax(0, 1fr); border-color: var(--editorial-line); }
@@ -488,7 +488,7 @@ body.elegso-redesign .elegso-lease-btn.is-primary { border-color: #963e2e; backg
   body.elegso-redesign .case-costs { grid-template-columns: minmax(0, 1fr); }
   body.elegso-redesign .ep-reading,
   body.elegso-redesign .eo-reading { display: block; }
-  body.elegso-redesign :is(.ep-toc, .eo-toc) { z-index: 25; position: sticky; padding: 0; margin-bottom: 28px; overflow: visible; max-height: none; background: rgba(246, 240, 229, .98); }
+  body.elegso-redesign :is(.ep-toc, .eo-toc) { z-index: 25; position: sticky; padding: 0; margin-bottom: 28px; overflow: visible; max-height: none; background: #f6f0e5; }
   body.elegso-redesign :is(.ep-toc summary, .eo-toc summary) { padding: 15px 18px; }
   body.elegso-redesign :is(.ep-toc nav, .eo-toc nav) { padding: 0 18px; margin: 0; max-height: min(50dvh, 420px); overflow-y: auto; }
   body.elegso-redesign .eo-practice { width: 100%; max-width: none; margin-left: 0; }

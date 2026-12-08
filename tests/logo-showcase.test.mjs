@@ -155,6 +155,13 @@ test('a pending hover cannot reopen after outside dismissal or scroll',()=>{
  }
 });
 
+test('scrolling with a closed logo leaves its DOM state untouched',()=>{
+ const s=harness();
+ s.panel.setAttribute=()=>assert.fail('closed logo was rewritten during scrolling');
+ s.brand.setAttribute=()=>assert.fail('header link was rewritten during scrolling');
+ s.window.emit('scroll',{target:s.document});
+});
+
 test('no header brand leaves the page untouched, with no disclosure, events or timers',()=>{
  const s=harness({brandPresent:false});assert.equal(s.panel,null);assert.equal(s.timers.size,0);assert.equal(s.created.length,0);
 });

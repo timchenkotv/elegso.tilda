@@ -24,7 +24,7 @@ for(const file of await publicHtmlFiles(web)){
    html=html.replace('<div class="footer-bottom"><div>', '<div class="footer-bottom"><div>'+footerContacts);
   }
   html=html.replace(/(\/assets\/contact-reveal\.(?:css|js)\?v=)[\w-]+/g,(_m,prefix)=>prefix+contactVersion);
-  html=html.replace(/(\/assets\/redesign\/[^"?]+\.(?:css|js)\?v=)\d{8}-emerald-\d+/g,(_m,prefix)=>prefix+designVersion);
+  html=html.replace(/(\/assets\/redesign\/[^"?]+\.(?:css|js)\?v=)\d{8}-(?:emerald|logo)-\d+/g,(_m,prefix)=>prefix+designVersion);
   // Retained calculator internals need new chrome behavior without a rewrite.
   const logoAssets=resources.match(/<link\b[^>]*href="[^\"]*logo-showcase\.css[^\"]*"[^>]*>|<script\b[^>]*src="[^\"]*logo-showcase\.js[^\"]*"[^>]*><\/script>/g)||[];
   const missing=logoAssets.filter(tag=>!html.includes(tag.match(/(?:href|src)="([^"?]+)/)[1]));

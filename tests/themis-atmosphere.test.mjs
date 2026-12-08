@@ -50,16 +50,20 @@ function mount({ reduced = false, coarse = false, width = 1200, stored = 'on', m
   const mediaCoarse = media(coarse);
   let now = 0;
   let nextFrame = 0;
+  const timers = new Map();
   let intersection;
+  let resize;
   const frames = new Map();
   class IntersectionObserver {
     constructor(callback) { intersection = callback; }
     observe() {}
   }
-  class ResizeObserver { observe() {} }
+  class ResizeObserver { constructor(callback) { resize = callback; } observe() {} }
   const window = {
     ...events(), devicePixelRatio: 1, innerHeight: 900, IntersectionObserver, ResizeObserver,
     matchMedia: query => query.includes('reduced-motion') ? mediaReduced : mediaCoarse,
+    setTimeout(callback) { const id = ++nextFrame; timers.set(id, callback); return id; },
+    clearTimeout(id) { timers.delete(id); },
   };
   const storage = new Map([['previewmotion', stored]]);
   vm.runInNewContext(script, {
@@ -70,7 +74,7 @@ function mount({ reduced = false, coarse = false, width = 1200, stored = 'on', m
     cancelAnimationFrame(id) { frames.delete(id); },
   });
   return {
-    hero, scene, button, document, frames, storage,
+    hero, scene, button, document, canvas, frames, storage, window, timers, resize,
     tick(timestamp) {
       now = timestamp;
       const callbacks = [...frames.values()];
@@ -100,6 +104,43 @@ test('creates two decorative air depths and a restrained glint at Themis scales'
   assert.equal(glints[3].style.left, '85.5%');
   assert.equal(glints[3].style.top, '31%');
   assert.equal(app.frames.size, 1);
+});
+
+test('vertical scrolling freezes the current image and resumes only after scrolling settles', () => {
+  const app = mount();
+  app.tick(40);
+  const image = new Map(app.hero.style.values);
+  app.window.emit('scroll');
+  app.window.emit('scroll');
+  assert.equal(app.timers.size, 1);
+  assert.equal(app.frames.size, 0);
+  app.tick(240);
+  assert.deepEqual(app.hero.style.values, image);
+  assert.equal(app.scene.dataset.motion, 'active');
+  [...app.timers.values()][0]();
+  assert.equal(app.frames.size, 1);
+  app.tick(280);
+  assert.notEqual(app.hero.style.values.get('--scene-air-x'), image.get('--scene-air-x'));
+});
+
+test('a pending scroll timer respects a later reduced-motion or hidden preference', () => {
+  for (const pause of [app => app.setReduced(true), app => app.setHidden(true), app => app.setVisible(false)]) {
+    const app = mount();
+    app.window.emit('scroll');
+    pause(app);
+    [...app.timers.values()][0]();
+    assert.equal(app.frames.size, 0);
+  }
+});
+
+test('a viewport notification with unchanged scene size preserves the canvas backing store', () => {
+  const app = mount({ coarse: true, width: 390 });
+  const width = app.canvas.width;
+  const height = app.canvas.height;
+  Object.defineProperty(app.canvas, 'width', { get: () => width, set: () => assert.fail('resized width') });
+  Object.defineProperty(app.canvas, 'height', { get: () => height, set: () => assert.fail('resized height') });
+  app.window.emit('scroll');
+  app.resize();
 });
 
 test('air uses the existing single loop with the same 30 FPS render budget', () => {

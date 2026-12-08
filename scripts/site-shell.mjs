@@ -1,5 +1,5 @@
 /** The shared public design shell. Content sources and ERP stay independent. */
-export const designVersion='20261208-emerald-5';
+export const designVersion='20261208-emerald-6';
 export const contactVersion='20261208-4';
 export const footerContacts='<div class="footer-contacts"><a href="tel:+74958221920">+7 (495) 822-19-20</a><a href="mailto:mail@elegso.ru">mail@elegso.ru</a></div>';
 export const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -37,6 +37,6 @@ export function siteFooter({originalContact=''}={}){
 export function designHead({title,description,route,schemas=[],verification=[],extras='',robots='index, follow, max-image-preview:large, max-snippet:-1'}){
  const origin='https://elegso.ru';
  const css=['ui.css','preview.css','reference.css','motion.css','case-carousel.css','logo-showcase.css','production.css','editorial-theme.css'];
- extras='<script src="/assets/redesign/logo-showcase.js?v=20261104-logo-1" defer></script>'+extras;
+ extras=`<script src="/assets/redesign/logo-showcase.js?v=${designVersion}" defer></script>`+extras;
  return `<!doctype html><html lang="ru" data-elegso-design="${designVersion}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="${esc(robots)}"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${origin}${esc(route)}"><meta name="theme-color" content="#082f27"><meta property="og:locale" content="ru_RU"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${origin}${esc(route)}"><meta property="og:image" content="${origin}/assets/redesign/architecture-themis-v1.webp"><meta name="twitter:card" content="summary_large_image">${verification.map(v=>`<meta name="${esc(v.name)}" content="${esc(v.content)}">`).join('')}<link rel="icon" href="/favicon.ico">${css.map(f=>`<link rel="stylesheet" href="/assets/redesign/${f}?v=${designVersion}">`).join('')}<link rel="stylesheet" href="/assets/contact-reveal.css?v=${contactVersion}"><script src="/assets/redesign/runtime.js?v=${designVersion}" defer></script><script src="/assets/redesign/motion.js?v=${designVersion}" defer></script><script src="/assets/redesign/case-carousel.js?v=${designVersion}" defer></script><script src="/assets/contact-reveal.js?v=${contactVersion}" defer></script>${schemas.map(s=>`<script type="application/ld+json">${JSON.stringify(s).replaceAll('<','\\u003c')}</script>`).join('')}${extras}</head>`;
 }

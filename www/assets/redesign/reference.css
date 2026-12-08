@@ -46,7 +46,7 @@ body{padding:22px 0 0;background:radial-gradient(ellipse at 45% 6%,#385049 0,#18
 .hero-caption:before{content:'';position:absolute;top:0;left:0;width:31px;height:1px;background:rgba(191,173,126,.6)}
 .hero-caption span{display:block}
 .hero-rail{position:absolute;right:0;top:102px;display:grid;gap:5px;font-size:8px;line-height:1.5;letter-spacing:.24em;color:#b9c1b1;text-transform:uppercase;border-top:1px solid rgba(201,194,161,.4);border-bottom:1px solid rgba(201,194,161,.4);padding:20px 0;min-width:80px}
-.page-tabs{background:rgba(237,230,219,.98);border-color:rgba(66,69,47,.1);box-shadow:0 5px 25px rgba(21,32,22,.025)}
+.page-tabs{background:#ede6db;border-color:rgba(66,69,47,.1);box-shadow:0 5px 25px rgba(21,32,22,.025)}
 .page-tabs__inner{min-height:49px;gap:28px}
 .page-tabs__inner a{font-size:10px;padding:17px 0 14px;color:#6e776a;border-bottom-width:1px}
 .section{padding-block:54px}

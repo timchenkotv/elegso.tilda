@@ -91,6 +91,7 @@
   }
   function dismiss(restoreFocus = false) {
     cancelOpening(); cancelClosing();
+    if (!opened) return;
     if (poseFrame) window.cancelAnimationFrame(poseFrame);
     poseFrame = 0;
     const focusInside = popup.contains(document.activeElement);

@@ -1,6 +1,6 @@
 {
   "format": "elegso-redesign-content-audit-v1",
-  "generatedAt": "2026-12-08T15:40:54.444Z",
+  "generatedAt": "2026-12-08T20:52:33.247Z",
   "source": "content/site-pages.json",
   "pageCount": 23,
   "sourceContentPreserved": true,
@@ -21,10 +21,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "966704f612065575b2e7110791680b7773a3d0a6310a79ff426775e538773e50",
-      "htmlBytes": 123216,
-      "finalHtmlSha256": "c414985d92cd6aaff9abb54d256e61beb41240d658631be3f75748c4165fe7c9",
-      "finalHtmlBytes": 126576
+      "htmlSha256": "80f0140c4a7f2d0114016ed0490ad15ac0eee7ec875461460088b33997351b65",
+      "htmlBytes": 123219,
+      "finalHtmlSha256": "50f0f81cbd0614f100180577fd8967d58e85cbd48c46a38aff165bc66305fa90",
+      "finalHtmlBytes": 126579
     },
     {
       "route": "/termination_of_the_lease_agreement/",
@@ -41,10 +41,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "cf4d76db48d1c5b7c4f95e383573a5a1b8727a9372bb8d9a02062b4bd4bd6ce0",
-      "htmlBytes": 105896,
-      "finalHtmlSha256": "7916cb514b69922ef5fbc2faba9bd1325b8fb927986caf52fefc67b4728babac",
-      "finalHtmlBytes": 109256
+      "htmlSha256": "4a1a56158ff88076b44f1a1167ce359929dea4261c384839753e3ec13ccfb4d2",
+      "htmlBytes": 105899,
+      "finalHtmlSha256": "3db5e3a94475c0c21d7fddf85f52cded35e603b9ad40a458ab90e15638be655f",
+      "finalHtmlBytes": 109259
     },
     {
       "route": "/contract_modification/",
@@ -60,10 +60,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "3de4bfb9d341047191d50bd901ba8e811967dafd1101589423f862a114a1ee10",
-      "htmlBytes": 62523,
-      "finalHtmlSha256": "82c9c279224f8e28d933fa2b59827734fc7cd61c8f28f8e5c2c9ea8c67dafb49",
-      "finalHtmlBytes": 62924
+      "htmlSha256": "aeb4e78bcde4c4f740b141ad0bd1ce166b8648f34c7abf826ed3adc131b2a82f",
+      "htmlBytes": 62526,
+      "finalHtmlSha256": "7b25a0f289b31df21fda893b7ab922884c2660a1798cf352d7a2ce8c9df0e050",
+      "finalHtmlBytes": 62927
     },
     {
       "route": "/reduction_of_the_penalty_amount/",
@@ -79,10 +79,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "03ba9aa893f8848ee6e70ae8abb602cc9ac80d0b1a61a51ccc97f000ac4325e4",
-      "htmlBytes": 61376,
-      "finalHtmlSha256": "9272347963e5a32ed025c170f521c167255bc332f7536c02ceeab34a77313d83",
-      "finalHtmlBytes": 61777
+      "htmlSha256": "b475fed5aad94d74f29b0a05d5a89461a6296f1f973e743ea457946633a91441",
+      "htmlBytes": 61379,
+      "finalHtmlSha256": "574082446ab4b50d86b65156dd4940d521ba994a1541d0bcc45ea604f3ae7b08",
+      "finalHtmlBytes": 61780
     },
     {
       "route": "/refund_of_the_penalty/",
@@ -98,10 +98,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "1cc45cd60e6f5598750fbde965eccfeeb98397f658caa5f8a43996e4ff15f06c",
-      "htmlBytes": 63603,
-      "finalHtmlSha256": "7210eb3e9a04088080e267698a060bf7d25270d391bde99fb5db928f76c72ba8",
-      "finalHtmlBytes": 64004
+      "htmlSha256": "5f3c3b58aa7b9e4dab22060c5535fc573f51c204b2529b53371f130d2f83bb2f",
+      "htmlBytes": 63606,
+      "finalHtmlSha256": "9c838ae1c38a49ecbe9193d66d096fb17cb0d54894ee4b80896c877fce1205fa",
+      "finalHtmlBytes": 64007
     },
     {
       "route": "/restoring_the_contract/",
@@ -117,10 +117,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "2fd547a09e2ea4171bbc10da61e8d60ca00c1cdbdee01c90dadf8f808309209a",
-      "htmlBytes": 55570,
-      "finalHtmlSha256": "689f6b006db089f8c24bad5a65e158e0e18f4710b89f4c345abc0161ff1db05d",
-      "finalHtmlBytes": 55971
+      "htmlSha256": "78f10dfd1031a60981ce581d7d43a691bae1669f8a022dc880ed1035e2823490",
+      "htmlBytes": 55573,
+      "finalHtmlSha256": "aaba8171a163caff202f5e4375d5e9a5fd361be44613435bab3b200d7784e968",
+      "finalHtmlBytes": 55974
     },
     {
       "route": "/representation_in_the_arbitration_court/",
@@ -136,10 +136,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "36ea6e4e3885fe790e814163e747a9c97f2f978a1da06c4153ddc5ea7564be53",
-      "htmlBytes": 60854,
-      "finalHtmlSha256": "275b7bfe01ef546cc7103463e5730784a2e2dc797e1832ad1a1f8c85a2515c6d",
-      "finalHtmlBytes": 61255
+      "htmlSha256": "38f367c8362c9cbd4c7b274ef7b7594bbafb7f4c60159942d9c9d4c506d59124",
+      "htmlBytes": 60857,
+      "finalHtmlSha256": "1b7586c43ae6ae680b52fa8e26cef2a23e180228810800ca3ff199589c06b573",
+      "finalHtmlBytes": 61258
     },
     {
       "route": "/calculator_of_the_balance_of_counter_obligations_in_leasing/",
@@ -157,10 +157,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "b46e1dbe6632d773fff3dfb34fe5845ec2e4b9c2863acc797935861357b0cf4d",
-      "htmlBytes": 61453,
-      "finalHtmlSha256": "b390a1f2b8b8ba44da442ee4ce4964b56d147b9a38cceebb5e2e16002f97a00e",
-      "finalHtmlBytes": 61854
+      "htmlSha256": "99700f9d4fbdd189d56de69238e67e0f5120ea7e21367bea653bfce6d96563f1",
+      "htmlBytes": 81502,
+      "finalHtmlSha256": "1513089b7f5e97a14cf45b907d2097b1769ddcc3fe3866a5ee67e70810c130e5",
+      "finalHtmlBytes": 81903
     },
     {
       "route": "/arbitration_lawyer/",
@@ -176,10 +176,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "da84f7617e6f04c11f7a8dc0b68b21072831f1149666b063bbced6a04eca37a1",
-      "htmlBytes": 66358,
-      "finalHtmlSha256": "6043b69c272a03ce9934b04879a79185d063a7424aef069da69474fd45764d57",
-      "finalHtmlBytes": 66759
+      "htmlSha256": "8a5f8deec49d8cff47c29d55687177b3ff2e25c0209034f2df1c05b3639e8205",
+      "htmlBytes": 66361,
+      "finalHtmlSha256": "1e3e7e49b3ca414d0ab1c480556f6458ec39eed5be021362393c4dbde7a2a1c4",
+      "finalHtmlBytes": 66762
     },
     {
       "route": "/trial_lawyer/",
@@ -195,10 +195,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "54e3a091af73d893b5ebc51babc5157e67905f95bd70657120c5d85e63c0fbb6",
-      "htmlBytes": 56652,
-      "finalHtmlSha256": "ce2b677671e45b27b8ee1884fff39dea2e9f6c2dd6b1357c0384430eebc50317",
-      "finalHtmlBytes": 57053
+      "htmlSha256": "f0db9e8770a14ef1afe37674ed5d00b7db63750aa94d420932a3d97f4883e8bc",
+      "htmlBytes": 56655,
+      "finalHtmlSha256": "54661e7af05050927e94d3a4bbfce74b1c4a624ca43fa15371dbc0d526925372",
+      "finalHtmlBytes": 57056
     },
     {
       "route": "/judicial_protection/",
@@ -214,10 +214,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "39f2444dcb898b3c0c36b58aff4f83d3c63ce969d805dc2955d2c2feeaa46cc1",
-      "htmlBytes": 65365,
-      "finalHtmlSha256": "49fa0ed19fce6267ddec5640c0826c81a45bee49ed5f19b7d26d3c16d624017b",
-      "finalHtmlBytes": 65766
+      "htmlSha256": "bab5f1c204dd1fe8efba5a9fe7def4b6dbed7d23bc94213100c5fd1654badc09",
+      "htmlBytes": 65368,
+      "finalHtmlSha256": "a163150031657bf7e4b8c23524a9fb96b936c41501675c3222b6d9aae9c4d8bc",
+      "finalHtmlBytes": 65769
     },
     {
       "route": "/appeal_of_judicial_acts/",
@@ -233,10 +233,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "fb17fe408fdab330755c2c0894a07f1f7e62e5c9a3e6ec0ea7044f38381d23a9",
-      "htmlBytes": 57022,
-      "finalHtmlSha256": "f41321af85f40487a16ef41c1d89e892e8953eb8bdd3b981be24b8cbf28e9241",
-      "finalHtmlBytes": 57423
+      "htmlSha256": "934143e39ac0af5aeb80bcef8f81f5190dfac13543418c482a04c2f3e67b388e",
+      "htmlBytes": 57025,
+      "finalHtmlSha256": "808bc1362f6e49d09f8b20a738ba1353d04f57a9b212a4ba31bff9ae800f7fe7",
+      "finalHtmlBytes": 57426
     },
     {
       "route": "/cancellation_of_the_court_order/",
@@ -252,10 +252,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "c73248b50a85e69c790901b5f2e1a2808217e0bb7630c950463d9d65912745c9",
-      "htmlBytes": 53592,
-      "finalHtmlSha256": "65baa38f495d599be63c5b24b622c77b496a16b148521f5998dd8c7ab6ef8f80",
-      "finalHtmlBytes": 53993
+      "htmlSha256": "22065c17c4b25427f94fbce5504c367440d6f2608aebd221fc523c4d918c35f7",
+      "htmlBytes": 53595,
+      "finalHtmlSha256": "80c82c4bab3a368128262d6df073bb16206d8aaf47de57eac1addd58c2304089",
+      "finalHtmlBytes": 53996
     },
     {
       "route": "/collect_the_debt/",
@@ -271,10 +271,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "c5b6aad7b7ff3d5c307dcdd7c117c50973387975db085df0ef82baf5a83deaf4",
-      "htmlBytes": 54073,
-      "finalHtmlSha256": "dfcd0770cc846bfb65b81b1a3f5d400795641585c3ee08bd28b505e384aa6dcd",
-      "finalHtmlBytes": 54474
+      "htmlSha256": "7bb153e47191d27682ba88297d715371be29ba1526d98ea3cf02037d824690cf",
+      "htmlBytes": 54076,
+      "finalHtmlSha256": "b0f76fd7e1819594584f4f31032f14c7d3e2400a16774a4eaa91278b5bb2fb79",
+      "finalHtmlBytes": 54477
     },
     {
       "route": "/contract_drafting_service/",
@@ -290,10 +290,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "e3c616a9fb49700758525deca99ae9fae94d83c904cdba579c183d0a5f4abb4d",
-      "htmlBytes": 56384,
-      "finalHtmlSha256": "0fc82bbdbad74f771aca95e173ad17a7a8052ca64192d874cd8967a720ca4f7e",
-      "finalHtmlBytes": 56785
+      "htmlSha256": "685a165d5ac360233c88e86870611eacfd2324936d60a443ef7c6c918f7a0c56",
+      "htmlBytes": 56387,
+      "finalHtmlSha256": "30159a2e20185421ab1ee5a136d50f483b1886da70244efe905cf1983847e272",
+      "finalHtmlBytes": 56788
     },
     {
       "route": "/drafting_an_agreement/",
@@ -309,10 +309,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "ba050807fba950b31292e8ca71af531a2cfd9aabbd058b98259bbabdb7ab5416",
-      "htmlBytes": 49683,
-      "finalHtmlSha256": "f709971bdef7e60e48441831d73e85ed4f97b50c3383e6ee87dc031c913556d4",
-      "finalHtmlBytes": 50084
+      "htmlSha256": "9270fe98db7e3b1346b4a898279634acff91b6ed9546362d99a3f22407239e42",
+      "htmlBytes": 49686,
+      "finalHtmlSha256": "be82e6aa6cba3262c721edaaba611b21503e90043df83915ad45913551dbeff4",
+      "finalHtmlBytes": 50087
     },
     {
       "route": "/termination_and_restoration_of_contracts/",
@@ -328,10 +328,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "21f0bae024d468a57ccc7978dad2897e4a9afbd7afc6e491f91c619d1a347bd4",
-      "htmlBytes": 51562,
-      "finalHtmlSha256": "3ba0ec4148daf650bdc564e0a21fead2d3886e9bf133c0926613e75f33158c7f",
-      "finalHtmlBytes": 51963
+      "htmlSha256": "ff8cd66cbae13ca2c0452bd63236c6d54130c829e2df1b821bdbcb86f9c6aa19",
+      "htmlBytes": 51565,
+      "finalHtmlSha256": "8571120d53f80bc7a284ecc4b2613c6941c7dfc79302d4a6067cb9bdf2586254",
+      "finalHtmlBytes": 51966
     },
     {
       "route": "/property_law/",
@@ -347,10 +347,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "7b4423fd919ef82a99b0e67de484a9bce5fbf6402d6026d8fdb92f16b61cca1b",
-      "htmlBytes": 66335,
-      "finalHtmlSha256": "75d70d83244f9d4e1ee5a8737ea0aafdb138c351f801302499f2b0e0ccea60bc",
-      "finalHtmlBytes": 66736
+      "htmlSha256": "b704f9ee17e00513ac3a29529ef7581191777fef884aa1cf41e33e892960f43f",
+      "htmlBytes": 66338,
+      "finalHtmlSha256": "d75a59419c3266d98a976bb2cf401013d31bb09dec0d7cab3e4a049c77a47426",
+      "finalHtmlBytes": 66739
     },
     {
       "route": "/accident_lawyer/",
@@ -366,10 +366,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "f7cbbf5753a8372ce1642ca16bfd9f034e317ca9f199d8b1809658c43a68baca",
-      "htmlBytes": 52420,
-      "finalHtmlSha256": "6bd3a94a83a76ed72a06eee20b5c50d0e957c45216e5b3e296afed64900b2220",
-      "finalHtmlBytes": 52821
+      "htmlSha256": "81727f132a56738f12ea9710dad127abfb637e9c01edaf73dfa7ec96f9add353",
+      "htmlBytes": 52423,
+      "finalHtmlSha256": "f83d8d7199750e13a7171ebcc6e88cc332dfebea76bfabb29b519b53b469fd23",
+      "finalHtmlBytes": 52824
     },
     {
       "route": "/mission/",
@@ -385,10 +385,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "11873f1ce5104b8ffc35bd64b8f18e965c05f864d04502a9e795ee41703df7ae",
-      "htmlBytes": 42545,
-      "finalHtmlSha256": "03e15b5f7c29410e329cafc1dce7235c638ff4b149a7bdd2c288fd79a47b04f7",
-      "finalHtmlBytes": 42946
+      "htmlSha256": "185613874a59b225fdd14317ce3cc0bff0944c006f7c9e6e60f465bd0f713f9c",
+      "htmlBytes": 42548,
+      "finalHtmlSha256": "434ee758bf8ca55d6e820df305801c437e64340a3038c9b458067daed21cb9ae",
+      "finalHtmlBytes": 42949
     },
     {
       "route": "/our_team/",
@@ -404,10 +404,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "e77844ce6b85dda8c02c412e760ab4ab18fc324809603e7ea049faf850d6354e",
-      "htmlBytes": 40147,
-      "finalHtmlSha256": "025ba5aec94cfa220b379ee0c4ddbf473a965b5006e605c23b486c31e2aab9da",
-      "finalHtmlBytes": 40548
+      "htmlSha256": "f868d48aef4b897948df0ff3cd11564990e5ff3d60bcb505d5ebf3762466b37e",
+      "htmlBytes": 40150,
+      "finalHtmlSha256": "c213dea32f9fdc945133ad6c1c9f4752485e5e5ab31302d23294d2ceebde053a",
+      "finalHtmlBytes": 40551
     },
     {
       "route": "/contacts/",
@@ -423,10 +423,10 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "68f3d9151edc91a44046055a01b4d020bed9aa139ec6ae55d7d56106fe52591c",
-      "htmlBytes": 40612,
-      "finalHtmlSha256": "1481c7cb5e99de974d1ea864b3c11fac0ee33bc4e25a4c3be2a1c73d022cd645",
-      "finalHtmlBytes": 41013
+      "htmlSha256": "8f2ea7ee537b7bd0a7b88f326895b1d7ec226dde8dedce136c6086ef2b548af9",
+      "htmlBytes": 40615,
+      "finalHtmlSha256": "f449e0e2f9d08a3f2d6ccf358a87c9beaab12e286bf603159f3fdb3b86165c50",
+      "finalHtmlBytes": 41016
     },
     {
       "route": "/",
@@ -443,13 +443,13 @@
       "missingText": [],
       "missingExtras": [],
       "h1Count": 1,
-      "htmlSha256": "3cf4acbd26686861485321f449d6ae3d4cba9028c4972cebcc9f7dfa6e968b6c",
-      "htmlBytes": 77184,
-      "finalHtmlSha256": "7ce7443c32ceabb1281d4af12eed8ef98c9ef7ea667641150aeee46beac2a0b3",
-      "finalHtmlBytes": 80728
+      "htmlSha256": "b0c89e1fc9e9087608682ceaa7ece1efb81925377dfc5a01ce2b47961e0ed959",
+      "htmlBytes": 77187,
+      "finalHtmlSha256": "793f4a3d09167adc3091793ada166b7e079db8515ca7377b51991cc6faae6981",
+      "finalHtmlBytes": 80731
     }
   ],
-  "completedAt": "2026-12-08T15:40:56.220Z",
+  "completedAt": "2026-12-08T20:52:34.424Z",
   "newServices": [
     "/bankruptcy/",
     "/corporate_bankruptcy/",

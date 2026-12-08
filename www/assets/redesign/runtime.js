@@ -12,27 +12,40 @@
   let menuReturnFocus = null;
   let toastTimer;
   let frame = 0;
+  let barVisible;
+  let backTopVisible;
+  let contactInView = false;
+  const observeContact = contact && mobileBar && 'IntersectionObserver' in window;
 
   function updateFloatingControls() {
     frame = 0;
     const belowHero = window.scrollY > Math.max(500, window.innerHeight * .65);
-    const contactRect = contact?.getBoundingClientRect();
-    const contactVisible = Boolean(contactRect && contactRect.top < window.innerHeight - 60 && contactRect.bottom > 80);
-    const showBar = Boolean(mobileViewport.matches && belowHero && !contactVisible && !document.body.classList.contains('menu-open'));
-    if (mobileBar) {
+    if (mobileBar && mobileViewport.matches && belowHero && !observeContact && contact) {
+      const rect = contact.getBoundingClientRect();
+      contactInView = rect.top < window.innerHeight - 60 && rect.bottom > 80;
+    }
+    const showBar = mobileViewport.matches && belowHero && !contactInView && !document.body.classList.contains('menu-open');
+    if (mobileBar && showBar !== barVisible) {
+      barVisible = showBar;
       mobileBar.classList.toggle('is-visible', showBar);
       mobileBar.setAttribute('aria-hidden', String(!showBar));
-      mobileBar.inert = !showBar;
       mobileBar.toggleAttribute('inert', !showBar);
     }
-    if (backTop) {
-      const visible = !mobileViewport.matches && window.scrollY > 1100;
+    const visible = !mobileViewport.matches && window.scrollY > 1100;
+    if (backTop && visible !== backTopVisible) {
+      backTopVisible = visible;
       backTop.classList.toggle('is-visible', visible);
       backTop.setAttribute('aria-hidden', String(!visible));
       backTop.tabIndex = visible ? 0 : -1;
     }
   }
 
+  if (observeContact) {
+    new IntersectionObserver(([entry]) => {
+      contactInView = entry.isIntersecting;
+      updateFloatingControls();
+    }, {rootMargin: '-80px 0px -60px'}).observe(contact);
+  }
   function closeDesktopMenus(except = null) {
     desktopMenus.forEach(disclosure => {
       if (disclosure !== except) disclosure.open = false;
@@ -209,8 +222,7 @@
     if (target) requestAnimationFrame(() => target.scrollIntoView({block:'start',behavior:'instant'}));
   }
   window.addEventListener('hashchange', openHashTarget);
-  if (document.fonts?.ready) document.fonts.ready.then(openHashTarget);
-  else openHashTarget();
+  openHashTarget();
 
   document.querySelectorAll('a[href^="#"],[data-contact]').forEach(link => {
     link.addEventListener('click', event => {

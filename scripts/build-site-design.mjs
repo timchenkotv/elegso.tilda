@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {renderLeaseBalanceForm} from '../www/assets/lease-balance-form.js';
 import crypto from 'node:crypto';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {siteHeader, siteFooter, designHead, experienceBlock, directionCards, expertBlock, serviceGroups} from './site-shell.mjs';
@@ -172,8 +173,9 @@ export function renderPage(page, privacyBuild) {
    // Keep the complete original article preview, including descriptions and reading times.
    body=`<!--elegso-publications:start-->${whole(r)}<!--elegso-publications:end-->`;
   }else if(r.type==='678'&&calc){
-   calculator=`<section class="lease-calculator-section section--paper" id="${r.id}" data-record-type="${r.type}">
-    <div class="container">${pending}<div class="calculator-preview"><div class="t678"></div></div>
+   calculator=`<section class="lease-calculator-section elegso-lease-host section--paper" id="${r.id}" data-record-type="${r.type}">
+    <div class="container">${pending}<div class="calculator-preview"><div class="elegso-lease-shell" inert>${renderLeaseBalanceForm()}</div>
+     <noscript><p>Для интерактивного расчёта включите JavaScript. Ниже доступны пояснения к калькулятору.</p></noscript></div>
      <details class="disclosure"><summary>Развернуть исходные пояснения к калькулятору</summary><div class="disclosure-content">${whole(r)}</div></details>
     </div></section>`;
    pending='';continue;
@@ -189,7 +191,7 @@ export function renderPage(page, privacyBuild) {
  for(const r of page.records){if(wholerecords.has(r.id))continue;for(let i=0;i<r.fields.length;i++)if(!used.has(sourceKey(r,i)))missing.push(sourceKey(r,i));}
  if(missing.length)throw Error('Unrendered original fields '+page.slug+': '+missing.join(','));
  const body=`<body class="t-body elegso-redesign" data-page="${e(page.slug)}"><a class="skip-link" href="#main">К содержанию</a><div id="allrecords" class="t-records site-shell" data-tilda-project-id="3964517" data-tilda-cookie="no">${header}<main id="main">${hero}${calculator}${tabs}${isLeasing?results:directionCards()}${proof}${servicesNav}${intro}${isLeasing&&!calc?band:''}${originals}${expert}</main>${footer}</div></body></html>`;
- const calculatorAssets=calc?'<link rel="stylesheet" href="/assets/lease-balance-calculator.css?v=20261208-layout"><script src="/assets/lease-balance-calculator.js?v=20261208-layout" defer></script>':'';
+ const calculatorAssets=calc?'<link rel="stylesheet" href="/assets/lease-balance-calculator.css?v=20261208-layout"><noscript><style>.calculator-preview .elegso-lease-shell{display:none}</style></noscript><script src="/assets/lease-balance-calculator.js?v=20261208-scroll" defer></script>':'';
  const heroPreload=main?'<link rel="preload" as="image" fetchpriority="high" media="(max-width:767px)" href="/assets/redesign/architecture-themis-v1-720.webp"><link rel="preload" as="image" fetchpriority="high" media="(min-width:768px)" href="/assets/redesign/architecture-themis-v1.webp">':'';
  let html=designHead({title:page.title,description:page.description,route:page.route,schemas:page.schemas||[],verification:page.verification||[],extras:heroPreload+calculatorAssets})+body;
  if(privacyBuild)html=applyPrivacyAnalytics(html,privacyBuild);
