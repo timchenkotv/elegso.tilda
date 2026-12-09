@@ -42,7 +42,10 @@ export function privacyInventory(html) {
     for (const name of ['src', 'href', 'poster', 'data-src', 'data-original']) {
       const value = attr(match[0], name);
       const url = remoteUrl(value);
-      if (url && !['elegso.ru', 'www.elegso.ru'].includes(url.hostname)) resources.push({ tag: match[1].toLowerCase(), attribute: name, host: url.hostname, url: url.href });
+      if (url && !['elegso.ru', 'www.elegso.ru'].includes(url.hostname)
+        && !(url.href === 'https://one2click.ru/t.js' && match[0].includes('data-site="o2c1a8c3307ca"') && match[0].includes(assetMarker))) {
+        resources.push({ tag: match[1].toLowerCase(), attribute: name, host: url.hostname, url: url.href });
+      }
     }
   }
   const inlineTrackers = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -90,7 +93,7 @@ export function applyPrivacyAnalytics(original, build) {
   const encodedConfig = JSON.stringify(build.config).replaceAll('<', '\\u003c');
   const leasingFonts = /<body\b[^>]*\bdata-page="leasing_lawyer"/i.test(html)
     ? `<link rel="stylesheet" href="/assets/leasing-fonts.css?v=20261208" ${assetMarker}>` : '';
-  const tags = `<!--elegso-site-privacy:start--><link rel="stylesheet" href="/assets/site-fonts.css?v=${build.assetVersion}" ${assetMarker}>${leasingFonts}\n<link rel="stylesheet" href="/assets/site-privacy.css?v=${build.assetVersion}" ${assetMarker}>\n<script type="application/json" ${configMarker}>${encodedConfig}</script>\n<script src="/assets/legal-privacy-config.js" defer ${assetMarker}></script>\n<script src="/assets/site-privacy.js?v=${build.assetVersion}" defer ${assetMarker}></script><!--elegso-site-privacy:end-->`;
+  const tags = `<!--elegso-site-privacy:start--><script async src="https://one2click.ru/t.js" data-site="o2c1a8c3307ca" data-elegso-privacy-asset></script><link rel="stylesheet" href="/assets/site-fonts.css?v=${build.assetVersion}" ${assetMarker}>${leasingFonts}\n<link rel="stylesheet" href="/assets/site-privacy.css?v=${build.assetVersion}" ${assetMarker}>\n<script type="application/json" ${configMarker}>${encodedConfig}</script>\n<script src="/assets/legal-privacy-config.js" defer ${assetMarker}></script>\n<script src="/assets/site-privacy.js?v=${build.assetVersion}" defer ${assetMarker}></script><!--elegso-site-privacy:end-->`;
   if (!/<\/head>/i.test(html)) return html;
   return html.replace(/<\/head>/i, `${tags}\n</head>`);
 }
