@@ -12,7 +12,7 @@ function partyFields(label, nameKey, detailsKey, placeholder) {
 }
 
 function dateField(label, key, title) {
-  return `<label class="elegso-lease-field" title="${title}"><span>${label}</span><input data-field="${key}" type="date"></label>`;
+  return `<div class="elegso-lease-field" title="${title}"><label for="elegso-${key}">${label}</label><div class="elegso-lease-date-control"><input id="elegso-${key}" data-field="${key}" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="дд.мм.гггг" aria-describedby="elegso-${key}-hint"><input data-date-picker="${key}" type="date" lang="ru-RU" aria-label="Выбрать дату: ${label}" title="Выбрать дату в календаре"></div><small class="elegso-lease-date-hint" id="elegso-${key}-hint">Введите дд.мм.гггг или выберите в календаре</small></div>`;
 }
 
 function numberField(label, key, unit, title) {
@@ -128,6 +128,10 @@ export function renderLeaseBalanceForm() {
               <strong data-final-value>0,00 руб.</strong>
               <p data-final-text>Сальдо равно нулю: завершающая обязанность сторон не определяется.</p>
             </div>
+          </div>
+          <div class="elegso-lease-consult">
+            <p>Результат стоит сверить с договором, платежами и документами по возврату предмета.</p>
+            <div><a href="tel:+74958221920">Обсудить расчёт с юристом <span aria-hidden="true">→</span></a><a href="mailto:mail@elegso.ru">Написать юристу</a></div>
           </div>
         </section>
 

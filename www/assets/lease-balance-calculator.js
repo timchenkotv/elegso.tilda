@@ -11,7 +11,7 @@
     // Earlier standalone Tilda exports mount into their original form container.
     const oldCalculator = host.querySelector('.t678');
     if (!oldCalculator) return;
-    const { renderLeaseBalanceForm } = await import('./lease-balance-form.js?v=20261208-scroll');
+    const { renderLeaseBalanceForm } = await import('./lease-balance-form.js?v=20261210-ux');
     shell = document.createElement('div');
     shell.className = 'elegso-lease-shell';
     shell.innerHTML = renderLeaseBalanceForm();
@@ -28,6 +28,7 @@
     'paidWithoutAdvance', 'penaltyLosses', 'additionalCasco', 'seizureExpenses',
     'storageExpenses', 'otherTerminationExpenses'
   ]);
+  const dateFields = new Set(['leaseStartDate', 'leaseEndDate', 'realizationDate']);
   const defaults = {
     lessorName: '', lessorDetails: '', lesseeName: '', lesseeDetails: '',
     supplierName: '', supplierDetails: '', finalBuyerName: '', finalBuyerDetails: '',
@@ -74,7 +75,7 @@
   function parseDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null;
     const date = new Date(`${value}T00:00:00Z`);
-    return Number.isNaN(date.getTime()) ? null : date;
+    return Number.isNaN(date.getTime()) || dateToIso(date) !== value ? null : date;
   }
 
   function formatDateRu(value) {
@@ -84,6 +85,15 @@
 
   function dateToIso(date) {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  function parseDateRu(value) {
+    const raw = String(value || '').trim();
+    if (parseDate(raw)) return raw;
+    const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(raw) || /^(\d{2})(\d{2})(\d{4})$/.exec(raw);
+    if (!match) return '';
+    const iso = `${match[3]}-${match[2]}-${match[1]}`;
+    return parseDate(iso) ? iso : '';
   }
 
   function daysBetween(startValue, endValue, includeStartDay) {
@@ -165,6 +175,7 @@
       if (!next[key] && typeof value === 'string') next[key] = value;
     });
     moneyFields.forEach((key) => { next[key] = formatMoneyInput(parseMoney(next[key])); });
+    dateFields.forEach((key) => { if (!parseDate(next[key])) next[key] = ''; });
     return next;
   }
 
@@ -199,6 +210,12 @@
       if (!input) return;
       if (input.type === 'checkbox') {
         input.checked = state[key] === 'inclusive';
+      } else if (dateFields.has(key)) {
+        const display = formatDateRu(state[key]);
+        if (input.value !== display) input.value = display;
+        input.removeAttribute('aria-invalid');
+        const picker = root.querySelector(`[data-date-picker="${key}"]`);
+        if (picker && picker.value !== state[key]) picker.value = state[key];
       } else if (input.value !== state[key]) {
         input.value = state[key];
       }
@@ -461,6 +478,17 @@
     const input = event.target.closest('[data-field]');
     if (!input) return;
     const field = input.dataset.field;
+    if (dateFields.has(field)) {
+      const raw = input.value.trim();
+      const iso = parseDateRu(raw);
+      state[field] = iso;
+      input.setAttribute('aria-invalid', raw && !iso ? 'true' : 'false');
+      if (iso) input.value = formatDateRu(iso);
+      applyLinkedChanges(field);
+      renderResults();
+      saveDraft(false);
+      return;
+    }
     state[field] = input.type === 'checkbox' ? (input.checked ? 'inclusive' : 'exclusive') : input.value;
     applyLinkedChanges(field);
     renderResults();
@@ -469,13 +497,39 @@
 
   root.addEventListener('blur', (event) => {
     const input = event.target.closest('[data-field]');
-    if (!input || !moneyFields.has(input.dataset.field)) return;
+    if (!input) return;
+    if (dateFields.has(input.dataset.field)) {
+      const field = input.dataset.field;
+      const hint = root.querySelector(`#elegso-${field}-hint`);
+      const invalid = Boolean(input.value.trim() && !parseDateRu(input.value));
+      input.setAttribute('aria-invalid', String(invalid));
+      if (hint) hint.textContent = invalid ? 'Проверьте дату: дд.мм.гггг' : 'Введите дд.мм.гггг или выберите в календаре';
+      if (!invalid) input.value = formatDateRu(state[field]);
+      saveDraft(true);
+      return;
+    }
+    if (!moneyFields.has(input.dataset.field)) return;
     state[input.dataset.field] = formatMoneyInput(parseMoney(input.value));
     applyLinkedChanges(input.dataset.field);
     syncInputs();
     renderResults();
     saveDraft(true);
   }, true);
+
+  root.addEventListener('change', (event) => {
+    const picker = event.target.closest('[data-date-picker]');
+    if (!picker || !parseDate(picker.value)) return;
+    const field = picker.dataset.datePicker;
+    state[field] = picker.value;
+    const input = root.querySelector(`[data-field="${field}"]`);
+    input.value = formatDateRu(state[field]);
+    input.setAttribute('aria-invalid', 'false');
+    const hint = root.querySelector(`#elegso-${field}-hint`);
+    if (hint) hint.textContent = 'Введите дд.мм.гггг или выберите в календаре';
+    applyLinkedChanges(field);
+    renderResults();
+    saveDraft(true);
+  });
 
   root.querySelector('[data-action="save"]').addEventListener('click', saveJson);
   root.querySelector('[data-action="load"]').addEventListener('click', () => root.querySelector('[data-import-file]').click());

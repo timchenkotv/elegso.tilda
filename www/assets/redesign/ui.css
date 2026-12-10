@@ -1,6 +1,4 @@
-@font-face{font-family:Ubuntu;src:url('../fonts/Ubuntu-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:Ubuntu;src:url('../fonts/Ubuntu-Medium.ttf') format('truetype');font-weight:500 700;font-style:normal;font-display:swap}
-@font-face{font-family:Prata;src:url('../fonts/Prata-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+/* Public font faces are defined once in /assets/site-fonts.css. */
 :root{--forest:#143a32;--forest-deep:#102f29;--forest-soft:#244c43;--paper:#eee8df;--paper-light:#f7f4ee;--ink:#163a32;--wine:#8b3e35;--gold:#b59b68;--muted:#64716a;--line:rgba(22,58,50,.16);--white-line:rgba(238,232,223,.2);--radius:5px;--max:1320px;--header:78px;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:150px}

@@ -36,12 +36,14 @@ class DeploymentHookTests(unittest.TestCase):
         self.assertLess(stop, wait)
         self.assertLess(wait, install)
         generation = SOURCE.index('--source-root "$release/www"')
+        pillow_gate = SOURCE.index('Case publisher requires python3-pil with WebP support')
         legal_generation = SOURCE.index('--source "$release" --output "$legal_stage" --force')
         nginx_check = SOURCE.index("if ! sudo /usr/sbin/nginx -t")
         frontend_switch = SOURCE.index('mv -Tf "$site/current.new" "$site/current"')
         legal_switch = SOURCE.index('mv -Tf "$site/generated-legal/current.new" "$site/generated-legal/current"')
         case_switch = SOURCE.index('mv -Tf "$site/generated/current.new" "$site/generated/current"')
         self.assertLess(nginx_check, generation)
+        self.assertLess(pillow_gate, generation)
         self.assertLess(generation, frontend_switch)
         self.assertLess(legal_generation, frontend_switch)
         self.assertLess(frontend_switch, legal_switch)
@@ -263,7 +265,7 @@ else:
             self.assertFalse(any(Path(row[0]).name in {"ln", "mv"} for row in operations))
 
     def test_private_case_staging_reuses_original_without_changing_live_pointer(self):
-        from tests.test_case_carousel_feed import Response, case, illustrate, publisher, source_tree
+        from tests.test_case_carousel_feed import Response, case, fake_thumbnail, illustrate, publisher, source_tree
 
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary).resolve()
@@ -271,7 +273,7 @@ else:
             output = base / "generated"
             record = case()
             original = illustrate(record)
-            with patch.object(publisher.urllib.request, "urlopen", side_effect=lambda req, timeout: Response(req.full_url, original)):
+            with patch.object(publisher, "generate_card_thumbnail", side_effect=fake_thumbnail), patch.object(publisher.urllib.request, "urlopen", side_effect=lambda req, timeout: Response(req.full_url, original)):
                 _, previous = publisher.write_release(source, output, [record], publisher.DEFAULT_API_BASE)
             # Runtime retention must not reach the real namespace while the
             # private output's current link is seeded outside its releases.
@@ -283,7 +285,7 @@ else:
             stage = output / ".deploy-stage-test"
             stage.mkdir()
             (stage / "current").symlink_to(previous)
-            with patch.object(publisher.urllib.request, "urlopen", side_effect=AssertionError("Staging must reuse the exact cached ERP original")) as download:
+            with patch.object(publisher, "generate_card_thumbnail", side_effect=fake_thumbnail), patch.object(publisher.urllib.request, "urlopen", side_effect=AssertionError("Staging must reuse the exact cached ERP original")) as download:
                 changed, candidate = publisher.write_release(source, stage, [record], publisher.DEFAULT_API_BASE)
                 download.assert_not_called()
             self.assertTrue(changed)
@@ -291,6 +293,7 @@ else:
             self.assertEqual((stage / "current").resolve(), candidate)
             self.assertEqual(candidate.parent, stage / "releases")
             self.assertTrue((candidate / "cases/carousel.json").is_file())
+            self.assertTrue((candidate / "cases/search-index.json").is_file())
             filename = publisher.illustration_filename(record)
             self.assertEqual((candidate / "cases/example-1" / filename).read_bytes(), original)
             self.assertTrue(all(folder.is_dir() for folder in retained))
@@ -305,6 +308,7 @@ else:
                 (candidate / "cases").mkdir(parents=True)
                 (candidate / "cases/index.html").write_text("complete catalogue", encoding="utf-8")
                 (candidate / "cases/carousel.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
+                (candidate / "cases/search-index.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
                 (candidate / "manifest.json").write_text('{"content_digest":"same-digest","case_count":0,"slugs":[]}', encoding="utf-8")
             stage.mkdir()
             # An unchanged publisher returns success without replacing this
@@ -327,6 +331,9 @@ else:
             (previous / "cases/carousel.json").unlink()
             self.assertNotEqual(validate(previous), 0, "Previous catalogue without feed must not be accepted")
             (previous / "cases/carousel.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
+            (previous / "cases/search-index.json").unlink()
+            self.assertNotEqual(validate(previous), 0, "Previous catalogue without search index must not be accepted")
+            (previous / "cases/search-index.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
             (previous / "manifest.json").unlink()
             self.assertNotEqual(validate(previous), 0, "Previous catalogue without manifest must not be accepted")
 

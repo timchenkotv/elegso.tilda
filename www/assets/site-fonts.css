@@ -1,10 +1,11 @@
-/* Self-hosted originals. Ubuntu Font Licence and SIL OFL are in /assets/fonts/. */
-@font-face { font-family:Ubuntu; font-style:normal; font-weight:300; font-display:swap; src:url('/assets/fonts/Ubuntu-Light.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:normal; font-weight:400; font-display:swap; src:url('/assets/fonts/Ubuntu-Regular.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:normal; font-weight:500; font-display:swap; src:url('/assets/fonts/Ubuntu-Medium.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:normal; font-weight:700; font-display:swap; src:url('/assets/fonts/Ubuntu-Bold.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:italic; font-weight:300; font-display:swap; src:url('/assets/fonts/Ubuntu-LightItalic.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:italic; font-weight:400; font-display:swap; src:url('/assets/fonts/Ubuntu-Italic.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:italic; font-weight:500; font-display:swap; src:url('/assets/fonts/Ubuntu-MediumItalic.ttf') format('truetype'); }
-@font-face { font-family:Ubuntu; font-style:italic; font-weight:700; font-display:swap; src:url('/assets/fonts/Ubuntu-BoldItalic.ttf') format('truetype'); }
-@font-face { font-family:Prata; font-style:normal; font-weight:400; font-display:swap; src:url('/assets/fonts/Prata-Regular.ttf') format('truetype'); }
+/* Local Ubuntu Font Licence and SIL OFL files are in /assets/fonts/. */
+/* WOFF2 is generated from the matching local TTF; TTF remains a legacy-browser fallback. */
+@font-face { font-family:Ubuntu; font-style:normal; font-weight:300; font-display:swap; src:url('/assets/fonts/Ubuntu-Light-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-Light.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:normal; font-weight:400; font-display:swap; src:url('/assets/fonts/Ubuntu-Regular-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-Regular.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:normal; font-weight:500; font-display:swap; src:url('/assets/fonts/Ubuntu-Medium-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-Medium.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:normal; font-weight:700; font-display:swap; src:url('/assets/fonts/Ubuntu-Bold-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-Bold.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:italic; font-weight:300; font-display:swap; src:url('/assets/fonts/Ubuntu-LightItalic-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-LightItalic.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:italic; font-weight:400; font-display:swap; src:url('/assets/fonts/Ubuntu-Italic-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-Italic.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:italic; font-weight:500; font-display:swap; src:url('/assets/fonts/Ubuntu-MediumItalic-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-MediumItalic.ttf') format('truetype'); }
+@font-face { font-family:Ubuntu; font-style:italic; font-weight:700; font-display:swap; src:url('/assets/fonts/Ubuntu-BoldItalic-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Ubuntu-BoldItalic.ttf') format('truetype'); }
+@font-face { font-family:Prata; font-style:normal; font-weight:400; font-display:swap; src:url('/assets/fonts/Prata-Regular-derivative-ELEGSO.woff2') format('woff2'),url('/assets/fonts/Prata-Regular.ttf') format('truetype'); }

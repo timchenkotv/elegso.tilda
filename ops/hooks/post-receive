@@ -49,6 +49,7 @@ validate_case_candidate() {
     esac
     [ -f "$1/cases/index.html" ] && \
         [ -f "$1/cases/carousel.json" ] && \
+        [ -f "$1/cases/search-index.json" ] && \
         [ -f "$1/manifest.json" ]
 }
 
@@ -559,6 +560,10 @@ while read -r old new ref; do
     # previous output for exact illustration/document reuse, but do not put
     # old release directories in the staging retention namespace.
     if [ -f "$release/ops/case-publisher/publish.py" ]; then
+        if ! /usr/bin/python3 -c 'from PIL import Image; assert Image.registered_extensions()[".webp"] == "WEBP"'; then
+            echo "Case publisher requires python3-pil with WebP support; frontend was not switched" >&2
+            exit 1
+        fi
         cases_stage=$(sudo -u www-data /usr/bin/mktemp -d "$site/generated/.deploy-stage-$(printf '%s' "$new" | cut -c1-12)-XXXXXX")
         sudo /bin/chmod 0755 "$cases_stage"
         if [ -n "$cases_previous" ]; then
@@ -612,7 +617,7 @@ while read -r old new ref; do
         elif [ -e "$cases_ready" ] || [ -L "$cases_ready" ]; then
             # Content-addressed case releases can already exist on a repeat
             # deployment. Reuse only a complete matching immutable release.
-            /usr/bin/python3 -c 'import json,sys; from pathlib import Path; a,b=map(Path,sys.argv[1:]); x=json.loads((a/"manifest.json").read_text()); y=json.loads((b/"manifest.json").read_text()); assert all(x.get(k)==y.get(k) for k in ("content_digest","case_count","slugs")); assert (b/"cases/index.html").is_file() and (b/"cases/carousel.json").is_file()' "$cases_candidate" "$cases_ready"
+            /usr/bin/python3 -c 'import json,sys; from pathlib import Path; a,b=map(Path,sys.argv[1:]); x=json.loads((a/"manifest.json").read_text()); y=json.loads((b/"manifest.json").read_text()); assert all(x.get(k)==y.get(k) for k in ("content_digest","case_count","slugs")); assert all((b/"cases"/name).is_file() for name in ("index.html","carousel.json","search-index.json"))' "$cases_candidate" "$cases_ready"
         else
             sudo /bin/mv -T "$cases_candidate" "$cases_ready"
         fi

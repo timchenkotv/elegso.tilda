@@ -13,16 +13,62 @@
     var input = root.querySelector("[data-cases-search]");
     var category = root.querySelector("[data-cases-category]");
     var cards = Array.prototype.slice.call(root.querySelectorAll("[data-case-card]"));
+    var grid = root.querySelector("[data-cases-grid]");
     var found = root.querySelector("[data-cases-found]");
     var noResults = root.querySelector("[data-cases-no-results]");
+    var searchIndex = null;
+    var searchRequest = null;
+    var searchUnavailable = false;
     if (!input || !category) return;
+
+    function loadSearchIndex() {
+      if (searchRequest) return;
+      searchRequest = window.fetch("/cases/search-index.json", {
+        credentials: "omit", mode: "same-origin", cache: "no-cache",
+        headers: { Accept: "application/json" }
+      }).then(function (response) {
+        if (!response.ok || (response.url && new URL(response.url).pathname !== "/cases/search-index.json")) {
+          throw new Error("Case search index unavailable");
+        }
+        return response.text();
+      }).then(function (body) {
+        if (body.length > 8 * 1024 * 1024) throw new Error("Case search index too large");
+        var index = JSON.parse(body);
+        if (!index || index.version !== 1 || !Array.isArray(index.items) || index.items.length !== cards.length) {
+          throw new Error("Invalid case search index");
+        }
+        var values = new Map();
+        index.items.forEach(function (item) {
+          if (!item || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ||
+              typeof item.search !== "string" || item.search.length > 300000 || values.has(item.slug)) {
+            throw new Error("Invalid case search item");
+          }
+          values.set(item.slug, normalize(item.search));
+        });
+        cards.forEach(function (card) {
+          if (!values.has(card.id.slice(5))) throw new Error("Case search index is incomplete");
+        });
+        searchIndex = values;
+        apply();
+      }).catch(function () {
+        // A temporary network failure still permits title and excerpt search.
+        searchUnavailable = true;
+        apply();
+      });
+    }
 
     function apply() {
       var words = normalize(input.value).split(" ").filter(Boolean);
       var selected = normalize(category.value);
+      if (words.length && !searchIndex && !searchUnavailable) {
+        if (grid) grid.setAttribute("aria-busy", "true");
+        loadSearchIndex();
+        return;
+      }
+      if (grid) grid.removeAttribute("aria-busy");
       var visible = 0;
       cards.forEach(function (card) {
-        var haystack = normalize(card.getAttribute("data-search"));
+        var haystack = words.length ? (searchIndex ? searchIndex.get(card.id.slice(5)) : normalize(card.textContent)) : "";
         var cardCategory = normalize(card.getAttribute("data-category"));
         var matchesText = words.every(function (word) { return haystack.indexOf(word) !== -1; });
         var matchesCategory = !selected || cardCategory === selected;

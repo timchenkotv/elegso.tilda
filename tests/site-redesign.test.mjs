@@ -118,7 +118,7 @@ test('leasing balance calculator opens before the service navigation and explana
   const host = main.indexOf(`id="${hostId}"`);
   assert.ok(host > main.indexOf('</h1>') && main.includes('</h1>'));
   assert.equal(main.split(`id="${hostId}"`).length - 1, 1);
-  const fields = main.indexOf('<input data-field="leaseStartDate"', host);
+  const fields = main.indexOf('data-field="leaseStartDate"', host);
   assert.ok(fields > host);
   assert.equal((main.match(/<div class="elegso-lease-shell" inert>/g) || []).length, 1);
   assert.equal(new Set([...main.matchAll(/\bdata-field="([^"]+)"/g)].map(match => match[1])).size, 29);
