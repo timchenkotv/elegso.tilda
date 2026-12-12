@@ -1,83 +1,144 @@
 ---
 import Icon from './Icon.astro';
-import { stages } from '../data/legal-technology';
+import { departments, stages } from '../data/legal-technology';
+
 interface Props { detailsPath?: string }
 const { detailsPath = '' } = Astro.props;
-const positions = [[104,166], [339,235], [572,302], [806,370]];
-const colors = { handoff: '#2354ac', control: '#946017', feedback: '#804877', resource: '#147367' };
-const resources = [
-  { x: 38, width: 212, title: 'Управление персоналом', detail: 'Загрузка и замещение' },
-  { x: 279, width: 220, title: 'Руководители и юристы', detail: 'Работа отделов и помощников' },
-  { x: 527, width: 222, title: 'Генеральный директор', detail: 'Разбор сложных решений' },
-  { x: 777, width: 245, title: 'Юридическая ERP', detail: 'Задачи, сроки, материалы' },
+const groups = [
+  { department: departments.coordination, x: 154, width: 518 },
+  { department: departments.strategy, x: 696, width: 264 },
+  { department: departments.litigation, x: 984, width: 236 },
 ];
+const blockWidth = 176, blockHeight = 76;
+const layout = {
+  coordination: { x: 174, y: 292, controlX: 194, resourceX: 246 },
+  analysis: { x: 452, y: 388, controlX: 472, resourceX: 463 },
+  strategy: { x: 746, y: 468, controlX: 764, resourceX: 829 },
+  litigation: { x: 1018, y: 548, controlX: 1034, resourceX: 1098 },
+};
+const functions = stages.map(stage => ({ ...stage, ...layout[stage.id] }));
+const support = [
+  { x: 154, width: 518, title: 'Отдел управления персоналом', detail: 'Руководитель — Святослав Деев', work: 'Подбор, распределение нагрузки и замещение' },
+  { x: 696, width: 264, title: 'Генеральный директор', detail: 'Тимур Тимченко', work: 'Разбор сложных решений' },
+  { x: 984, width: 236, title: 'Юридическая ERP', detail: 'Карточка дела', work: 'Документы, задачи и сроки' },
+];
+const controls = 'Цель клиента, процессуальные сроки и правила проверки';
+const colors = { handoff: '#26559b', control: '#93621e', feedback: '#804877', resource: '#267568' };
 ---
 <figure class="workflow">
   <figcaption>
-    <div><strong>Путь дела от обращения до суда</strong><small>Первые два этапа ведёт служба координации и аналитики под руководством Армине Адамян. На каждом этапе координатор сообщает вам о ходе дела. Выберите этап для подробностей.</small></div>
+    <div><strong>Путь дела от обращения до суда</strong><small>Выберите этап, чтобы узнать, кто ведёт дело и что вы получите.</small></div>
     <span class="notation">IDEF0</span>
   </figcaption>
   <div class="narrow-route">
-    <ol>
-      {stages.map(stage => <li><a href={detailsPath + '#' + stage.id}>
-        <span class="mobile-icon"><Icon name={stage.icon} size={20}/></span>
-        <span><small>{stage.short}</small><strong>{stage.lines.join(' ')}</strong></span><Icon name="arrow" size={16}/>
-      </a></li>)}
-    </ol>
-    <p class="mobile-offer"><strong>После анализа.</strong> Вы получаете коммерческое предложение и согласуете дальнейшую работу.</p>
-    <p><strong>Обратная связь.</strong> Разработчики помогают юристам-аналитикам проверить выводы. После заседания судебный юрист обсуждает с коллегами новые факты и вопросы суда.</p>
-    <p class="mobile-resource"><strong>На всех этапах.</strong> Юристы и помощники ведут дело в ERP. Кадровая служба распределяет нагрузку, директор участвует в сложных решениях.</p>
+    <dl class="mobile-boundary">
+      <div><dt>Вход</dt><dd>Обращение и документы клиента</dd></div>
+      <div><dt>Управление</dt><dd>{controls}</dd></div>
+    </dl>
+    {groups.map(({ department }) => <section class="mobile-unit">
+      <header><h3>{department.name}</h3><p>Руководитель — <a href={'/team/#' + department.profile}>{department.person}</a></p></header>
+      <ol>{stages.filter(stage => stage.department === department).map(stage => <li>
+        <a class="mobile-stage" href={detailsPath + '#' + stage.id}>
+          <span class="mobile-icon"><Icon name={stage.icon} size={19}/></span>
+          <span><strong>{stage.lines.join(' ')}</strong><small>{stage.people}</small></span><Icon name="arrow" size={16}/>
+        </a>
+      </li>)}</ol>
+    </section>)}
+    <dl class="mobile-products">
+      <div><dt>После анализа</dt><dd>Вы получаете коммерческое предложение. После согласования задачу и материалы передают разработчикам.</dd></div>
+      <div><dt>Исход дела</dt><dd>Судебный акт, в котором зафиксирован результат спора.</dd></div>
+      <div><dt>Связь с вами</dt><dd>Координатор сообщает о ходе дела, итогах заседаний и следующих шагах.</dd></div>
+      <div><dt>Обратная связь внутри команды</dt><dd>Разработчики консультируют юристов-аналитиков. После заседания судебный юрист передаёт коллегам вопросы суда и новые выводы по делу.</dd></div>
+    </dl>
+    <div class="mobile-support">{support.map(item => <section><h3>{item.title}</h3><p>{item.detail}. {item.work}.</p></section>)}</div>
   </div>
   <input class="map-toggle" id="full-workflow" type="checkbox" aria-controls="workflow-graphic"/>
   <label class="map-label" for="full-workflow"><Icon name="grid" size={17}/> Полная схема со стрелками <Icon name="chevron" size={15}/></label>
-  <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Схема ведения дела. На узком экране прокручивается по горизонтали">
-    <svg class="process-map" viewBox="0 0 1080 595" role="group" aria-labelledby="workflow-title workflow-desc">
-      <title id="workflow-title">Ведение дела в ЭЛЕГСО. Функциональная схема IDEF0</title>
-      <desc id="workflow-desc">Служба координации и аналитики под руководством Армине Адамян принимает обращение, анализирует дело и готовит коммерческое предложение. Разработчики консультируют службу и готовят позицию для суда. Судебные юристы защищают интересы клиента в заседаниях и обсуждают с коллегами новые факты и доводы. Координатор сообщает клиенту о ходе дела и решениях команды. Сверху в блоки входят условия работы, снизу — люди и юридическая ERP.</desc>
+  <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Путь дела. Полная схема с горизонтальной прокруткой на узком экране">
+    <svg class="process-map" viewBox="0 0 1380 850" role="group" aria-labelledby="workflow-title workflow-desc">
+      <title id="workflow-title">Путь дела от обращения до суда. Схема IDEF0</title>
+      <desc id="workflow-desc">Вход — обращение и документы клиента. Служба координации и аналитики принимает обращение и оценивает задачу. Отдел правовой стратегии и разработки готовит позицию. Отдел судебного процессинга ведёт дело в суде. Выход — исход дела, зафиксированный в судебном акте. Координатор отдельно сообщает клиенту о ходе дела. Верхние стрелки показывают условия работы, нижние — исполнителей и инструменты.</desc>
       <defs>
-        {Object.entries(colors).map(([kind,color]) => <marker id={'arrow-'+kind} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 9 5 0 10z" fill={color}/></marker>)}
+        {Object.entries(colors).map(([kind,color]) => <marker id={'arrow-' + kind} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 9 5 0 10z" fill={color}/></marker>)}
       </defs>
-      <g class="control">
-        <text x="18" y="27">Цель клиента, процессуальные сроки и правила проверки</text>
-        <path d="M175 44H855"/>
-        {[ [175,166], [385,235], [616,302], [855,370] ].map(([x,y]) => <path class="tip" d={`M${x} 44V${y-2}`}/>)}
+      {groups.map(({ department, x, width }) => <g class="unit-frame" aria-label={department.name}>
+        <rect x={x} y="159" width={width} height="545" rx="12"/>
+      </g>)}
+      <g class="wires control">
+        <text x="20" y="27">{controls}</text>
+        <path class="tip" d="M0 47H128"/><path d="M128 47H1034"/>
+        {functions.map(stage => <path class="tip" d={'M' + stage.controlX + ' 47V' + stage.y}/>)}
       </g>
-      <g class="feedback">
-        <path class="tip" d="M970 383H1006V78H480V233"/>
-        <text x="742" y="71">Новые факты и вопросы к клиенту</text>
-        <path class="tip" d="M736 316H750V109H438V233"/>
-        <text x="496" y="102">Консультация по выводам анализа</text>
-        <path class="tip" d="M970 395H985V146H686V300"/>
-        <text x="720" y="139">Вопросы суда к позиции</text>
+      <g class="wires feedback">
+        <path class="tip" d="M1194 560H1246V78H582V388"/>
+        <text x="803" y="72">Новые факты и вопросы к клиенту</text>
+        <path class="tip" d="M582 78H278V292"/>
+        <text x="296" y="71">Итоги заседаний для координатора</text>
+        <path class="tip" d="M922 482H948V111H548V388"/>
+        <text x="655" y="105">Консультация по выводам анализа</text>
+        <path class="tip" d="M1194 572H1230V144H878V468"/>
+        <text x="976" y="138">Вопросы суда к позиции</text>
       </g>
-      <g class="resource">
-        <path d="M144 500H900"/>
-        {resources.map(r => <path d={`M${r.x + r.width/2} 528V500`}/>)}
-        <path class="tip" d="M182 500V240"/><path class="tip" d="M270 500V365H383V309"/>
-        <path class="tip" d="M625 500V376"/><path class="tip" d="M880 500V444"/>
-        {resources.map(r => <g class="resource-card" transform={`translate(${r.x} 528)`}>
-          <rect width={r.width} height="55" rx="7"/><text x="13" y="23">{r.title}</text><text x="13" y="43">{r.detail}</text>
-        </g>)}
+      <g class="wires resource">
+        <path d="M246 730H1102"/>
+        {support.map(item => <path d={'M' + (item.x + item.width / 2) + ' 752V730'}/>)}
+        {functions.map(stage => <path class="tip" d={'M' + stage.resourceX + ' 730V' + (stage.y + blockHeight)}/>)}
       </g>
-      <g class="handoff">
-        <path class="tip" d="M12 202H102"/><text x="12" y="173">Обращение</text><text x="12" y="190">и документы</text>
-        <path class="tip" d="M268 202H296V271H337"/><text x="286" y="253" text-anchor="end">Карточка</text><text x="286" y="270" text-anchor="end">дела</text>
-        <path class="tip" d="M503 271H535V338H570"/><text x="502" y="326" text-anchor="end">Согласованная</text><text x="502" y="343" text-anchor="end">задача</text>
-        <path class="tip" d="M736 338H767V406H804"/><text x="752" y="393" text-anchor="end">Комплект</text><text x="752" y="410" text-anchor="end">документов</text>
-        <path class="tip" d="M970 411H1069"/><text x="1020" y="435" text-anchor="middle">Координатор</text><text x="1020" y="452" text-anchor="middle">сообщает вам</text><text x="1020" y="469" text-anchor="middle">итог и план</text>
-        <path class="tip" d="M503 287H517V418H488"/>
+      <g class="wires handoff">
+        <path class="tip" d="M0 330H174"/>
+        <text x="16" y="287">Обращение</text><text x="16" y="312">и документы</text>
+        <path class="tip" d="M350 330H402V426H452"/>
+        <text x="391" y="400" text-anchor="end">Карточка дела</text>
+        <path class="tip" d="M628 426H684V506H746"/>
+        <text x="707" y="456">Задача и материалы</text>
+        <path class="tip" d="M922 506H969V586H1018"/>
+        <text x="957" y="580" text-anchor="end">Комплект документов</text>
+        <path class="tip" d="M1194 586H1377"/>
+        <text class="outcome-title" x="1310" y="568" text-anchor="middle">Исход дела</text>
+        <text x="1310" y="609" text-anchor="middle">Судебный акт</text>
+        <path class="tip" d="M628 446H666V569H649"/>
+        <path class="tip" d="M350 349H364V619H149"/>
       </g>
-      <g class="offer">
-        <rect x="277" y="390" width="210" height="56" rx="8"/>
-        <text x="290" y="412">Клиенту</text><text x="290" y="433">Коммерческое предложение</text>
+      {groups.map(({ department, x, width }) => <g class="unit-heading">
+        <foreignObject x={x + 4} y="163" width={width - 8} height="112">
+          <div class="unit-info">
+            <strong>{department.name}</strong>
+            <a href={'/team/#' + department.profile}>Руководитель — {department.person}</a>
+          </div>
+        </foreignObject>
+      </g>)}
+      {functions.map(stage => <g class="stage" data-stage={stage.id}>
+        <a class="func" href={detailsPath + '#' + stage.id} aria-label={stage.code + ' — ' + stage.title}>
+          <g transform={'translate(' + stage.x + ' ' + stage.y + ')'}>
+            <rect class="block" width={blockWidth} height={blockHeight} rx="6"/>
+            <text class="block-action" x="12" y="30">{stage.lines[0]}</text>
+            <text class="block-action" x="12" y="55">{stage.lines[1]}</text>
+            <text class="block-code" x={blockWidth - 10} y="65" text-anchor="end">{stage.code}</text>
+          </g>
+        </a>
+        <foreignObject x={stage.x - 20} y="647" width={blockWidth + 40} height="53">
+          <div class="stage-staff"><span>{stage.people}</span></div>
+        </foreignObject>
+      </g>)}
+      <g class="client-output">
+        <rect x="484" y="529" width="165" height="81" rx="6"/>
+        <text class="recipient" x="496" y="550">Клиенту</text>
+        <text x="496" y="575">Коммерческое</text>
+        <text x="496" y="599">предложение</text>
       </g>
-      {stages.map((stage,i) => <a class="func" href={detailsPath+'#'+stage.id} aria-label={stage.code+' — '+stage.title}>
-        <g transform={`translate(${positions[i][0]} ${positions[i][1]})`}>
-          <rect class="block" width="164" height="72" rx="9"/>
-          <text class="block-action" x="13" y="28">{stage.lines[0]}</text><text class="block-action" x="13" y="52">{stage.lines[1]}</text>
-          <text class="block-code" x="150" y="60" text-anchor="end">{stage.code}</text>
-        </g>
-      </a>)}
+      <g class="client-output">
+        <rect x="10" y="577" width="139" height="109" rx="6"/>
+        <text class="recipient" x="21" y="597">Координатор</text>
+        <text class="recipient" x="21" y="618">сообщает вам</text>
+        <text x="21" y="646">Ход дела</text>
+        <text x="21" y="671">и план работы</text>
+      </g>
+      {support.map(item => <g class="support-card" transform={'translate(' + item.x + ' 752)'}>
+        <rect width={item.width} height="81" rx="7"/>
+        <text class="support-title" x="13" y="22">{item.title}</text>
+        <text x="13" y="46">{item.detail}</text>
+        <text x="13" y="69">{item.work}</text>
+      </g>)}
     </svg>
   </div>
   <ul class="map-key" aria-label="Типы стрелок">
@@ -88,43 +149,65 @@ const resources = [
 <style>
   .workflow { container-type: inline-size; margin: 0; min-width: 0; overflow: hidden; border: 1px solid #c8d7e7;
     border-radius: 13px; background: white; box-shadow: 0 5px 20px #173c6810; }
-  figcaption { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px 21px;
+  figcaption { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 17px 21px;
     border-bottom: 1px solid var(--line); background: #f3f7fd; }
   figcaption strong { display: block; color: var(--blue-dark); font: 500 1.13rem/1.4 var(--sans); }
   figcaption small { display: block; color: var(--muted); margin-top: 3px; font-size: .9rem; }
   .notation { color: var(--blue); font: 500 .78rem/1.4 var(--sans); letter-spacing: .06em; border: 1px solid #bdcfe9; border-radius: 4px; padding: 3px 7px; }
-  .map-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: radial-gradient(#dfe7ef .8px, transparent .9px) 0 0 / 15px 15px; }
-  .process-map { display: block; width: 100%; min-width: 875px; max-width: 1390px; margin: auto; }
-  .process-map text { font: 500 14px var(--sans); }
-  .process-map g > path { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linejoin: round; }
-  .control { color: #946017; fill: #805114; } .control path { stroke-dasharray: 7 3; } .control .tip { marker-end: url(#arrow-control); }
-  .feedback { color: #804877; fill: #75416b; } .feedback path { stroke-dasharray: 4 3; } .feedback .tip { marker-end: url(#arrow-feedback); }
-  .resource { color: #147367; fill: #0c675d; } .resource .tip { marker-end: url(#arrow-resource); }
-  .resource-card rect { fill: #edf7f3; stroke: #aacac1; } .resource-card text:first-of-type { font-size: 15px; } .resource-card text:last-child { font-weight: 400; font-size: 13px; }
-  .handoff { color: #2354ac; fill: #20498a; } .handoff .tip { marker-end: url(#arrow-handoff); }
-  .process-map .control text, .process-map .feedback text, .process-map .handoff text { paint-order:stroke; stroke:white; stroke-width:4px; stroke-linejoin:round; }
-  .offer rect { fill: #e9f6f2; stroke: #9fc5bc; } .offer text { fill: #185d52; }
-  .offer text:last-child { font-size: 13px; }
-  .block { fill: #edf3ff; stroke: #627fae; stroke-width: 1.5; }
-  .process-map .block-action { fill: #153774; font: 500 20px var(--sans); }
-  .process-map .block-code { fill: #536b8e; font-size: 13px; }
-  .func:hover .block, .func:focus .block { fill: #dce9ff; stroke: var(--blue); stroke-width: 3; }
+  .map-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: radial-gradient(#d9e2ed .8px, transparent .9px) 0 0 / 16px 16px; }
+  .process-map { display: block; width: 100%; min-width: 1040px; max-width: 1500px; margin: auto; }
+  .process-map text { font: 500 16px var(--sans); }
+  .unit-frame rect { fill: #f3f6fc; stroke: #a0b4d0; stroke-width: 1.5; }
+  .unit-info { display: grid; align-content: center; gap: 6px; height: 100%; padding: 10px 13px; box-sizing: border-box;
+    background: #e7eef9; color: #1d395f; border-bottom: 1px solid #c9d5e5; border-radius: 9px 9px 0 0; }
+  .unit-info strong { font: 500 21px/1.12 var(--sans); }
+  .unit-info a { color: #3c536c; font: 400 14px/1.2 var(--sans); text-decoration: underline; text-decoration-color: #aebed1; text-underline-offset: 2px; justify-self: start; }
+  .wires > path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .control { color: #93621e; fill: #764b10; } .control path { stroke-dasharray: 7 3; } .control .tip { marker-end: url(#arrow-control); }
+  .feedback { color: #804877; fill: #723f69; } .feedback path { stroke-dasharray: 3 4; } .feedback .tip { marker-end: url(#arrow-feedback); }
+  .resource { color: #267568; } .resource .tip { marker-end: url(#arrow-resource); }
+  .handoff { color: #26559b; fill: #234b85; } .handoff .tip { marker-end: url(#arrow-handoff); }
+  .wires text { paint-order: stroke; stroke: #fafcff; stroke-width: 5px; stroke-linejoin: round; }
+  .process-map .outcome-title { fill: #153774; font-size: 20px; }
+  .block { fill: #fff; stroke: #6683ab; stroke-width: 1.8; }
+  .process-map .block-action { fill: #153774; font-size: 21px; }
+  .process-map .block-code, .process-map .recipient { font-size: 14px; }
+  .block-code { fill: #536b8e; }
+  .func:hover .block, .func:focus-visible .block { fill: #e1edff; stroke: var(--blue); stroke-width: 3; }
+  .stage-staff { height: 100%; display: grid; place-items: center; text-align: center; color: #165f55; font: 400 16px/1.22 var(--sans); }
+  .stage-staff span { background: #f3f6fc; padding: 2px 5px; }
+  .client-output rect { fill: #fff; stroke: #98b1d1; }
+  .client-output text { fill: #193e73; } .client-output .recipient { fill: #53667e; }
+  .support-card rect { fill: #edf6f3; stroke: #85afa4; stroke-width: 1.4; }
+  .support-card text { fill: #305d54; font-size: 14px; font-weight: 400; }
+  .support-card .support-title { font-size: 17px; font-weight: 500; fill: #174e44; }
   .map-key { display: flex; flex-wrap: wrap; gap: 7px 20px; list-style: none; margin: 0; padding: 12px 21px; border-top: 1px solid var(--line); }
   .map-key li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .82rem; }
-  .map-key i { width: 17px; border-top: 3px solid; } .key-flow { color: #2354ac; }
-  .map-key .key-control { color: #946017; border-top-style: dashed; } .map-key .key-feedback { color: #804877; border-top-style: dotted; } .key-resource { color: #147367; }
+  .map-key i { width: 17px; border-top: 3px solid; } .key-flow { color: #26559b; }
+  .map-key .key-control { color: #93621e; border-top-style: dashed; } .map-key .key-feedback { color: #804877; border-top-style: dotted; } .key-resource { color: #267568; }
   .map-toggle, .map-label, .narrow-route { display: none; }
-  @container (max-width: 870px) {
+  @container (max-width: 1039px) {
     figcaption, .map-key { padding-inline: 14px; }
-    .narrow-route { display: block; padding: 10px 14px 4px; }
-    .narrow-route ol { list-style: none; padding: 0; }
-    .narrow-route li { position: relative; }
-    .narrow-route li:not(:last-child)::before { content: ''; position: absolute; top: 42px; bottom: -10px; left: 19px; border-left: 2px solid #b6c8e5; }
-    .narrow-route a { position: relative; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 13px; min-height: 58px; color: var(--blue-dark); }
-    .narrow-route a small, .narrow-route a strong { display: block; line-height: 1.35; }
-    .narrow-route small { color: var(--muted); } .mobile-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #bdcee5; border-radius: 8px; background: #f0f5fe; }
-    .narrow-route p { margin: 10px 0 3px; padding-left: 11px; border-left: 3px dotted #804877; color: #555061; font-size: .91rem; }
-    .narrow-route .mobile-offer { border-left: 3px solid #2354ac; } .narrow-route .mobile-resource { border-left: 3px solid #147367; }
+    .narrow-route { display: grid; gap: 12px; padding: 16px 14px 5px; }
+    .narrow-route h3 { font: 500 1rem/1.35 var(--sans); color: #18385e; }
+    .mobile-boundary, .mobile-products { display: grid; margin: 0; gap: 9px; }
+    .mobile-boundary div, .mobile-products div { padding-left: 11px; border-left: 3px solid #6b8bb6; }
+    .mobile-boundary div:last-child { border-left: 3px dashed #93621e; }
+    .mobile-products div:last-child { border-left: 3px dotted #804877; }
+    .narrow-route dt { color: #234774; font-weight: 500; }
+    .narrow-route dd, .mobile-unit header p, .mobile-support p { margin: 2px 0 0; color: #485a6f; font: 400 .93rem/1.45 var(--sans); }
+    .mobile-unit { border: 1px solid #acbfd9; border-radius: 8px; overflow: hidden; }
+    .mobile-unit header { padding: 10px 13px; background: #edf3fb; }
+    .mobile-unit header a { text-decoration: underline; text-underline-offset: 2px; }
+    .mobile-unit ol { list-style: none; padding: 0; margin: 0; }
+    .mobile-unit li + li { border-top: 1px solid var(--line); }
+    .mobile-stage { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 58px; padding: 9px 12px; color: var(--blue-dark); }
+    .mobile-stage small, .mobile-stage strong { display: block; line-height: 1.35; }
+    .mobile-stage small { font-size: .85rem; color: #46665f; }
+    .mobile-icon { width: 36px; height: 36px; display: grid; place-items: center; background: #f0f5fe; border-radius: 6px; }
+    .mobile-support { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 7px; }
+    .mobile-support section { background: #edf6f3; border: 1px solid #a9c9c0; padding: 9px 11px; border-radius: 7px; }
+    .mobile-support h3 { color: #174e44; }
     .map-toggle { display: block; position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
     .map-label { display: flex; gap: 9px; align-items: center; min-height: 46px; width: fit-content; margin-inline: 14px; cursor: pointer; color: var(--blue); font-weight: 500; }
     .map-toggle:focus-visible + .map-label { outline: 2px solid currentColor; outline-offset: 2px; }
