@@ -1,0 +1,126 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Icon from './Icon.astro';
+import Hero from './Hero.astro';
+import CaseCards from './CaseCards.astro';
+import {
+  pathFor,
+  topicBy,
+  groups,
+  balanceUrl,
+  penaltyUrl,
+  sources,
+  type Topic,
+} from '../data/practice';
+import { matchesFor, casesUrl, articleUrl, articles } from '../data/catalog';
+interface Props {
+  topic: Topic;
+}
+const { topic: t } = Astro.props;
+const related = matchesFor(t);
+const article = articles.find((a) => a.slug === t.article)!;
+---
+
+<Desk title={t.title + ' ' + t.accent} description={t.intro} crumb={t.menu}>
+  <Hero title={t.title} accent={t.accent} intro={t.intro} eyebrow={groups[t.group]} />
+  <nav class="route-tabs" aria-label="В этом разборе">
+    <a href="#overview">Обзор</a><a href="#documents">Документы</a><a href="#steps">Этапы работы</a><a
+      href="#practice">Судебная практика</a>
+  </nav>
+  <div class="area content-columns">
+    <div class="stack">
+      <section class="panel" id="overview">
+        <p class="label">С чего начать</p><h2 class="panel-head">{t.question}</h2><p class="body-copy">
+          {t.first}
+        </p><h3 class="sub-heading">Что проверяем</h3><ul class="detail-list">
+          {
+            t.checks.map(([label, desc], i) => (
+              <li>
+                <>
+                  <Icon name={['file', 'docs', 'calc'][i]} />
+                  <div>
+                    <>
+                      <strong>{label}</strong>
+                      <p>{desc}</p>
+                    </>
+                  </div>
+                </>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="panel" id="documents">
+        <h2 class="icon-heading"><Icon name="docs" /> Какие документы подготовить</h2><ul
+          class="doc-list spacious"
+        >
+          {t.docs.map((d) => <li>{d}</li>)}
+        </ul>
+      </section>
+      <section class="panel" id="steps">
+        <h2 class="panel-head">Как проходит работа</h2><ul class="detail-list">
+          {
+            t.actions.map(([label, desc], i) => (
+              <li>
+                <>
+                  <Icon name={['layers', 'target', 'shield'][i]} />
+                  <div>
+                    <>
+                      <strong>{label}</strong>
+                      <p>{desc}</p>
+                    </>
+                  </div>
+                </>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div><aside class="stack">
+      <div class="callout">
+        <p class="label">Следующий шаг</p><h2>Обсудим вашу ситуацию</h2><p>
+          Расскажите, что произошло и какой срок ближайший. Первая консультация бесплатна.
+        </p><a class="btn" href="#contact">Обсудить дело <Icon name="external" size={16} /></a>
+      </div>
+      <div class="panel">
+        <h2 class="panel-head">Связанные разделы</h2><div class="link-list">
+          {
+            t.related
+              .map((slug) => topicBy(slug))
+              .map((x) => (
+                <a href={pathFor(x)}>
+                  {x.menu}
+                  <Icon name="arrow" size={15} />
+                </a>
+              ))
+          }<a href={t.slug.includes('neustoyk') ? penaltyUrl : balanceUrl}
+            >{t.slug.includes('neustoyk') ? 'Калькулятор неустойки' : 'Калькулятор сальдо'}<Icon
+              name="calc"
+              size={16}
+            /></a>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="label">Разобраться подробнее</p><div class="link-list">
+          <a href={articleUrl(article.slug)}>{article.title}<Icon name="arrow" size={16} /></a><a
+            href={sources.review}
+            >Обзор практики Верховного Суда РФ по лизингу<Icon name="external" size={15} /></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <section class="area pale" id="practice">
+    <div class="section-head">
+      <h2 class="section-title">Судебная практика</h2><a href={casesUrl} class="text-link"
+        >Все дела <Icon name="arrow" size={16} /></a>
+    </div>{
+      related.length ? (
+        <CaseCards items={related} grid />
+      ) : (
+        <p>
+          Посмотрите <a href={casesUrl}>опубликованные дела ЭЛЕГСО</a>.
+        </p>
+      )
+    }
+  </section>
+</Desk>

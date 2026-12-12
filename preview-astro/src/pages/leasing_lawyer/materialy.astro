@@ -1,0 +1,33 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import { articles, articleUrl } from '../../data/catalog';
+---
+
+<Desk
+  title="Разборы лизинговых споров"
+  description="Публикации ЭЛЕГСО о просрочке, прекращении договора и работе с юристом по лизингу."
+  crumb="Разборы"
+  ><Hero
+    title="Разборы"
+    accent="по лизингу"
+    eyebrow="Библиотека практики"
+    intro="Пошаговые материалы о платежах, рисках и доказательствах."
+    compact
+  /><section class="area">
+    <h2 class="section-title panel-head">Материалы юристов</h2><div class="case-list">
+      {
+        articles.map((a) => (
+          <a class="case-card" href={articleUrl(a.slug)}>
+            <>
+              <strong>{a.title}</strong>
+              <Icon name="arrow" size={17} />
+              <p>{a.description}</p>
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </section></Desk
+>

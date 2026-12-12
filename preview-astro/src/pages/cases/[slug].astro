@@ -1,0 +1,121 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import { cases, casesUrl, caseUrl } from '../../data/catalog';
+import { hub } from '../../data/practice';
+export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item: c } = Astro.props;
+const actTypes: Record<string, string> = {
+  Reshenie: 'Решение суда',
+  Opredelenie: 'Определение суда',
+  Reshenija_i_postanovlenija: 'Судебный акт',
+  Postanovlenie_apelljacionnoj_instancii: 'Постановление апелляционной инстанции',
+  Postanovlenie_kassacionnoj_instancii: 'Постановление кассационной инстанции',
+};
+function actLabel(filename: string) {
+  const match = filename.match(/^[АA]\d+(?:-\d+)+_(\d{4})(\d{2})(\d{2})_([a-z_]+)\.pdf$/i);
+  if (match && actTypes[match[4]])
+    return actTypes[match[4]] + ' от ' + match[3] + '.' + match[2] + '.' + match[1];
+  return filename.replace(/\.(pdf|png|jpe?g|webp)$/i, '').replace(/_/g, ' ');
+}
+---
+
+<Desk
+  title={c.title}
+  description={c.excerpt || c.title}
+  parent={{ url: casesUrl, label: 'Успешный опыт' }}
+  crumb={c.case_number || 'Дело из практики'}
+>
+  <Hero title={c.title} eyebrow={c.case_number ? 'Дело № ' + c.case_number : 'Дело из практики'} compact />
+  <nav class="route-tabs" aria-label="Материалы дела">
+    <a href="#outcome">Суть и итог</a>{c.sections.map((s, i) => <a href={'#part-' + i}>{s.title}</a>)}{
+      c.materials.length > 0 && <a href="#acts">Судебные акты</a>
+    }
+  </nav>
+  <div class="area content-columns">
+    <div class="stack">
+      <section class="panel" id="outcome">
+        <p class="label">Карточка дела</p><h2 class="panel-head">Суть и итог спора</h2><p class="body-copy">
+          {c.excerpt}
+        </p>
+        <dl class="story-stats">
+          {
+            [
+              ['Результат', c.outcome_label],
+              ['Защищённый интерес', c.protected_interest_label],
+              ['Дата документа', c.formatted_date],
+            ]
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div>
+                  <>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </>
+                </div>
+              ))
+          }
+        </dl>
+        {c.category && <p class="confirm-note">{c.category}</p>}
+      </section>
+      {
+        c.sections.map((section, i) => (
+          <section class="panel" id={'part-' + i}>
+            <details class="disclosure case-section" open={i === 0}>
+              <>
+                <summary>{section.title}</summary>
+                <div class="body-copy rich-case" set:html={section.html} />
+              </>
+            </details>
+          </section>
+        ))
+      }
+    </div><aside class="stack">
+      {
+        c.materials.length > 0 && (
+          <section class="panel" id="acts">
+            <>
+              <h2 class="icon-heading">
+                <Icon name="file" />
+                Судебные акты
+              </h2>
+              <div class="link-list">
+                {c.materials.map((m) => (
+                  <a href={m.url} target="_blank" rel="noopener" title={m.name}>
+                    <span>{actLabel(m.name)}</span>
+                    <Icon name="external" size={15} />
+                  </a>
+                ))}
+              </div>
+            </>
+          </section>
+        )
+      }
+      <div class="callout">
+        <p class="label">Похожий спор</p><h2>Обсудить своё дело</h2><p>
+          Разберём ваш договор, требования и документы.
+        </p><a class="btn" href="#contact">Связаться <Icon name="external" size={16} /></a>
+      </div>
+      <div class="link-list panel">
+        <a href={casesUrl}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={hub}
+          >Лизинговые споры <Icon name="arrow" size={16} /></a
+        ><a href={'https://elegso.ru' + caseUrl(c.slug)}
+          >Публикация ЭЛЕГСО <Icon name="external" size={15} /></a>
+      </div>
+    </aside>
+  </div>
+</Desk>
+<script>
+  function openSection(hash: string) {
+    if (!hash.startsWith('#part-')) return;
+    const details = document.getElementById(hash.slice(1))?.querySelector('details');
+    if (details) details.open = true;
+  }
+  document.querySelector('.route-tabs')?.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a');
+    if (a) openSection(a.hash);
+  });
+  window.addEventListener('hashchange', () => openSection(location.hash));
+  openSection(location.hash);
+</script>

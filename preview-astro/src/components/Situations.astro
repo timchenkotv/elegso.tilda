@@ -1,0 +1,122 @@
+---
+import { topics, pathFor } from '../data/practice';
+import Icon from './Icon.astro';
+---
+
+<section class="area" id="situations" aria-labelledby="situation-title">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title" id="situation-title">Что у вас произошло?</h2><p>
+        Выберите ситуацию, чтобы увидеть первый шаг и нужные документы.
+      </p>
+    </div><a href="#more-situations" class="text-link" data-more
+      >Все ситуации <Icon name="down" size={16} /></a>
+  </div>
+  <div class="card-grid" data-choices>
+    {
+      topics.slice(0, 6).map((t) => (
+        <a class="choice-card" href={pathFor(t)} data-choose={t.slug}>
+          <>
+            <Icon name={t.icon} />
+            <span>
+              <>
+                <strong>{t.question}</strong>
+                <small>{t.teaser}</small>
+              </>
+            </span>
+            <Icon name="arrow" size={15} />
+          </>
+        </a>
+      ))
+    }
+  </div>
+  <div class="answer-box" id="selected-answer" tabindex="-1" hidden aria-labelledby="selected-title">
+    <p class="label">С чего начать</p><h3 id="selected-title"></h3><p data-first></p><ul
+      class="doc-list"
+      data-docs
+    >
+    </ul><div class="row-links">
+      <a class="btn primary" data-full>Подробный разбор <Icon name="arrow" size={15} /></a><a
+        class="btn secondary"
+        href="#contact">Обсудить с юристом <Icon name="external" size={15} /></a>
+    </div>
+  </div>
+  <details class="disclosure extra-situations" id="more-situations">
+    <summary>Ещё ситуации по лизингу</summary><div class="resource-grid">
+      {
+        topics.slice(6).map((t) => (
+          <a class="resource-card" href={pathFor(t)}>
+            <>
+              <Icon name={t.icon} />
+              <span>
+                <>
+                  <strong>{t.question}</strong>
+                  <small>{t.teaser}</small>
+                </>
+              </span>
+              <Icon name="arrow" size={15} />
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </details>
+</section>
+<script
+  type="application/json"
+  id="situation-data"
+  set:html={JSON.stringify(
+    topics
+      .slice(0, 6)
+      .map((t) => ({
+        slug: t.slug,
+        title: t.question,
+        first: t.first,
+        docs: t.docs.slice(0, 2),
+        url: pathFor(t),
+      })),
+  ).replaceAll('<', '\\u003c')}
+/>
+<script>
+  const answers = JSON.parse(document.getElementById('situation-data')!.textContent!) as {
+    slug: string;
+    title: string;
+    first: string;
+    docs: string[];
+    url: string;
+  }[];
+  const region = document.getElementById('selected-answer')!;
+  const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-choose]'));
+  for (const card of cards) {
+    card.setAttribute('aria-controls', region.id);
+    card.setAttribute('aria-expanded', 'false');
+    card.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0) return;
+      const answer = answers.find((a) => a.slug === card.dataset.choose);
+      if (!answer) return;
+      e.preventDefault();
+      for (const other of cards) other.setAttribute('aria-expanded', String(card === other));
+      region.querySelector('h3')!.textContent = answer.title;
+      region.querySelector('[data-first]')!.textContent = answer.first;
+      region.querySelector('[data-docs]')!.replaceChildren(
+        ...answer.docs.map((doc) => {
+          const li = document.createElement('li');
+          li.textContent = doc;
+          return li;
+        }),
+      );
+      region.querySelector<HTMLAnchorElement>('[data-full]')!.href = answer.url;
+      region.hidden = false;
+      region.focus({ preventScroll: true });
+      const rect = region.getBoundingClientRect();
+      if (rect.bottom > innerHeight - 16 || rect.top < 60)
+        region.scrollIntoView({
+          block: 'start',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+    });
+  }
+  document.querySelector('[data-more]')?.addEventListener('click', () => {
+    document.querySelector<HTMLDetailsElement>('#more-situations')!.open = true;
+  });
+</script>

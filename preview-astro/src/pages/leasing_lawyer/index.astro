@@ -1,32 +1,139 @@
 ---
-import SiteHeader from '../../components/SiteHeader.astro';
-import LeasingHero from '../../components/LeasingHero.astro';
-import LeasingContent from '../../components/LeasingContent.astro';
-import Experience from '../../components/Experience.astro';
-import Calculator from '../../components/Calculator.astro';
-import ContactFooter from '../../components/ContactFooter.astro';
-import '../../styles/page.css';
-import serif from '../../../../www/assets/fonts/Prata-Regular-cyrillic.woff2?url';
-import sans from '../../../../www/assets/fonts/Ubuntu-Regular-cyrillic.woff2?url';
-import favicon from '../../../../www/favicon.ico?url';
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import Situations from '../../components/Situations.astro';
+import CaseCards from '../../components/CaseCards.astro';
+import { hub, balanceUrl, penaltyUrl } from '../../data/practice';
+import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from '../../data/catalog';
 ---
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Юрист по лизингу — защита лизингополучателей | ЭЛЕГСО</title>
-  <meta name="description" content="Юристы ЭЛЕГСО разбирают лизинговые споры, проверяют сальдо и помогают вернуть деньги и технику. Услуги, цены и судебные дела."/>
-  <meta name="robots" content="noindex, nofollow, noarchive"/><meta name="theme-color" content="#f7f4ed"/>
-  <link rel="icon" href={favicon}/>
-  <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/><link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
-</head>
-<body id="top">
-  <a class="skip-link" href="#main">Перейти к содержанию</a>
-  <SiteHeader/>
-  <main id="main">
-    <LeasingHero/>
-    <LeasingContent><Experience slot="cases"/><Calculator slot="calculator"/></LeasingContent>
-  </main>
-  <ContactFooter/>
-</body>
-</html>
+
+<Desk
+  title="Юрист по лизингу — защита лизингополучателей"
+  description="Юристы ЭЛЕГСО проверят изъятие техники, требования по договору и расчёт сальдо. Выберите ситуацию, посмотрите дела и обсудите следующий шаг."
+  parent={{ url: '/practices/', label: 'Практики' }}
+  crumb="Лизинговые споры"
+>
+  <Hero title="Юрист" accent="по лизингу" intro="Проверяем расчёты. Выстраиваем позицию. Ведём спор." home />
+  <Situations />
+  <section class="area pale" id="tools">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Проверьте расчёт</h2><p>Два инструмента для разговора с лизингодателем.</p>
+      </div>
+    </div>
+    <div class="resource-grid">
+      {
+        [
+          [
+            balanceUrl,
+            'calc',
+            'Сальдо после расторжения',
+            'Сведите платежи сторон и стоимость возвращённого предмета.',
+          ],
+          [
+            penaltyUrl,
+            'percent',
+            'Договорная неустойка',
+            'Проверьте начисление за выбранный период просрочки.',
+          ],
+        ].map(([url, icon, label, sub]) => (
+          <a class="resource-card" href={url}>
+            <>
+              <Icon name={icon} />
+              <span>
+                <>
+                  <strong>{label}</strong>
+                  <small>{sub}</small>
+                </>
+              </span>
+              <Icon name="arrow" />
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+  <section class="area" id="cases">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Успешный опыт</h2><p>
+          Что потребовала другая сторона, какие доводы сработали и что решил суд.
+        </p>
+      </div><a class="text-link" href={casesUrl}>Судебная практика <Icon name="arrow" size={16} /></a>
+    </div><CaseCards items={leasingCases.slice(0, 3)} grid />
+  </section>
+  <section class="area pale" id="approach">
+    <div class="section-head"><h2 class="section-title">От документов к правовой позиции</h2></div><div
+      class="steps"
+    >
+      {
+        [
+          ['layers', 'Анализ', 'Сверяем договор, уведомления и реальные платежи.'],
+          ['target', 'Стратегия', 'Сравниваем варианты для денег и работающей техники.'],
+          ['shield', 'Защита', 'Ведём переговоры, судебный спор и исполнение.'],
+        ].map(([icon, title, p]) => (
+          <div class="step">
+            <>
+              <Icon name={icon} />
+              <h3>{title}</h3>
+              <p>{p}</p>
+            </>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+  <section class="area" id="prices">
+    <div class="content-columns">
+      <div>
+        <div class="section-head"><h2 class="section-title">Стоимость помощи</h2></div>{
+          prices.slice(0, 4).map((p) => (
+            <details class="disclosure">
+              <>
+                <summary>
+                  {p.title} · {p.cost}
+                </summary>
+                <div>{p.text}</div>
+              </>
+            </details>
+          ))
+        }<a class="text-link more-link" href={hub + 'stoimost/'}
+          >Все услуги и цены <Icon name="arrow" size={16} /></a>
+      </div><div class="panel">
+        <p class="label">По существу</p><h2 class="panel-head">Разборы для бизнеса</h2><div class="link-list">
+          {
+            articles.map((a) => (
+              <a href={articleUrl(a.slug)}>
+                {a.title}
+                <Icon name="arrow" size={15} />
+              </a>
+            ))
+          }
+        </div><a class="text-link more-link" href={libraryUrl}
+          >Все материалы <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </section>
+  <section class="area pale" id="questions">
+    <div class="section-head"><h2 class="section-title">Частые вопросы по лизингу</h2></div>
+    <details class="disclosure">
+      <summary>Предмет лизинга уже изъяли. С чего начать?</summary><div>
+        Сохраните уведомление и акт передачи, зафиксируйте дату и состояние техники. Затем сверьте основания
+        для изъятия с договором. <a href={hub + 'izyatie-predmeta/'}>Документы и порядок действий</a>
+      </div>
+    </details>
+    <details class="disclosure">
+      <summary>Можно ли вернуть часть внесённых платежей?</summary><div>
+        После расторжения сопоставляют взаимные предоставления сторон. Для предварительной оценки понадобятся
+        график, выписки и данные о продаже предмета. <a href={balanceUrl}>Перейти к расчёту сальдо</a>
+      </div>
+    </details>
+    <details class="disclosure">
+      <summary>Что подготовить для первой консультации?</summary><div>
+        Договор с приложениями, актуальный график, переписку, платёжные документы и полученные требования.
+        Если назначено заседание, сообщите его дату. <a href="#contact">Связаться с юристом</a>
+      </div>
+    </details>
+  </section>
+</Desk>

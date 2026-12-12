@@ -1,0 +1,8 @@
+---
+import TopicPage from '../../components/TopicPage.astro';
+import { topics } from '../../data/practice';
+export const getStaticPaths = () =>
+  topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+---
+
+<TopicPage topic={Astro.props.topic} />

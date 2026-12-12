@@ -1,0 +1,31 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import { phone, dial, email } from '../data/practice';
+---
+
+<Desk
+  title="Контакты юридической компании ЭЛЕГСО"
+  description="Телефон и электронная почта юридической группы. Офис в Москве, работа по всей России."
+  crumb="Контакты"
+>
+  <Hero title="Контакты" accent="ЭЛЕГСО" eyebrow="Связаться с юристами" compact /><section class="area">
+    <div class="resource-grid">
+      <a class="resource-card" href={dial}
+        ><Icon name="phone" /><span
+          ><strong>{phone}</strong><small>Позвонить в юридическую группу</small></span
+        ><Icon name="external" /></a
+      >
+      <a class="resource-card" href={'mailto:' + email}
+        ><Icon name="mail" /><span><strong>{email}</strong><small>Написать о ситуации</small></span><Icon
+          name="external"
+        /></a>
+    </div><div class="panel spacious">
+      <h2 class="panel-head">Московский офис</h2><p>
+        Москва, ул. Бутлерова, 17, БЦ Neo Geo, блок С, офис С01.
+      </p><a class="text-link more-link" href="https://elegso.ru/contacts/"
+        >Реквизиты организации <Icon name="external" size={15} /></a>
+    </div>
+  </section></Desk
+>

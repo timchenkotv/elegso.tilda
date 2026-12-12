@@ -1,0 +1,85 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import { articles, libraryUrl, articleUrl } from '../../data/catalog';
+import { hub, balanceUrl, topics, pathFor } from '../../data/practice';
+export const getStaticPaths = () =>
+  articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+const { article: a } = Astro.props;
+function route(url: string) {
+  const t = topics.find((x) => x.old === url);
+  if (t) return pathFor(t);
+  if (url === hub || url === balanceUrl || articles.some((x) => articleUrl(x.slug) === url)) return url;
+  return url.startsWith('/') ? 'https://elegso.ru' + url : url;
+}
+const adjust = (html: string) => html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + route(url) + '"');
+---
+
+<Desk
+  title={a.seoTitle}
+  description={a.description}
+  parent={{ url: libraryUrl, label: 'Разборы' }}
+  crumb={a.category}
+>
+  <Hero title={a.title} eyebrow="Материалы практики" compact />
+  <div class="area content-columns">
+    <article class="stack">
+      <div class="panel">
+        <p class="body-copy">{a.lead}</p><p class="notice-box spacious">{a.takeaway}</p>
+      </div>
+      {
+        a.sections.map((s) => (
+          <section class="panel" id={s.id}>
+            <>
+              <h2 class="panel-head">{s.title}</h2>
+              <div class="body-copy" set:html={adjust(s.html)} />
+            </>
+          </section>
+        ))
+      }
+      <section class="panel">
+        <h2 class="panel-head">Что проверить</h2><ul class="doc-list">
+          {a.checklist.map((x) => <li>{x}</li>)}
+        </ul>
+      </section>
+      <section class="panel">
+        <h2 class="panel-head">Источники</h2><div class="link-list">
+          {
+            a.sources.map((x) => (
+              <a href={x.url}>
+                {x.title}
+                <Icon name="external" size={15} />
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </article><aside class="stack">
+      <div class="panel">
+        <h2 class="panel-head">Содержание</h2><div class="link-list">
+          {
+            a.sections.map((s) => (
+              <a href={'#' + s.id}>
+                {s.title}
+                <Icon name="down" size={14} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-head">Связанные услуги</h2><div class="link-list">
+          {
+            a.relatedServices.map((s) => (
+              <a href={route(s.url)}>
+                {s.title}
+                <Icon name="arrow" size={16} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+</Desk>

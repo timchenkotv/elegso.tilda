@@ -1,0 +1,91 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import { cases, leasingCases, caseUrl } from '../../data/catalog';
+const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
+---
+
+<Desk
+  title="Судебная практика по лизингу"
+  description="Судебные дела ЭЛЕГСО с описанием, результатом, хронологией и опубликованными актами."
+  crumb="Успешный опыт"
+>
+  <Hero
+    title="Судебная"
+    accent="практика"
+    eyebrow="Успешный опыт"
+    intro="Откройте дело, чтобы увидеть исходную задачу, позицию юристов и судебные акты."
+    compact
+  />
+  <section class="area">
+    <div class="section-head"><h2 class="section-title">Дела из практики ЭЛЕГСО</h2></div>
+    <form class="form-search" id="case-filter" hidden>
+      <label class="sr" for="case-q">Номер дела, компания или предмет спора</label><input
+        type="search"
+        name="q"
+        id="case-q"
+        placeholder="Номер дела, компания или предмет спора"
+      /><label class="sr" for="case-topic">Направление</label><select id="case-topic"
+        ><option value="leasing">Лизинговые споры</option><option value="all">Все направления</option></select
+      ><button class="btn secondary" type="reset">Сбросить</button>
+    </form>
+    <p class="results-count" role="status" id="case-count"></p>
+    <div class="case-list">
+      {
+        cases.map((c) => (
+          <a
+            class="case-card record"
+            href={caseUrl(c.slug)}
+            data-leasing={leasingSlugs.has(c.slug) ? 'yes' : 'no'}
+          >
+            <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date, c.outcome_label].filter(Boolean).join(' · ')}</small>
+            <strong>{c.title}</strong>
+            <Icon name="arrow" size={17} />
+            <p>{c.excerpt}</p>
+            {c.protected_interest_label && <small>Защищено {c.protected_interest_label}</small>}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Desk>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#case-filter')!,
+    q = form.querySelector('input')!,
+    scope = form.querySelector('select')!;
+  const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.record'));
+  const count = document.querySelector<HTMLElement>('#case-count')!;
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .replaceAll('ё', 'е')
+      .replace(/[–—]/g, '-')
+      .replaceAll('a', 'а')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const index = rows.map((row) => normalize(row.textContent || ''));
+  const params = new URLSearchParams(location.search);
+  q.value = params.get('q') || '';
+  if (params.get('scope') === 'all') scope.value = 'all';
+  function filter() {
+    let found = 0;
+    const query = normalize(q.value);
+    rows.forEach((row, i) => {
+      const show = (scope.value === 'all' || row.dataset.leasing === 'yes') && index[i].includes(query);
+      row.hidden = !show;
+      if (show) found++;
+    });
+    count.textContent = found
+      ? 'Дел в подборке: ' + found
+      : 'Совпадений нет. Попробуйте номер дела без пробелов или выберите все направления.';
+  }
+  form.hidden = false;
+  form.addEventListener('input', filter);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    filter();
+  });
+  form.addEventListener('reset', () => setTimeout(filter, 0));
+  filter();
+</script>

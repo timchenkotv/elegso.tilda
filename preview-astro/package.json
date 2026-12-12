@@ -9,8 +9,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:published": "sh scripts/build-published.sh",
     "preview": "astro preview",
-    "refresh:cases": "node scripts/refresh-cases.mjs"
+    "verify": "python3 scripts/verify-preview.py",
+    "refresh:cases": "python3 scripts/read-published-practice.py"
   },
   "dependencies": {
     "astro": "7.4.14"

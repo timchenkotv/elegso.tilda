@@ -5,6 +5,7 @@ project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dist=$project/dist
 test -f "$dist/leasing_lawyer/index.html"
 test -f "$dist/robots.txt"
+python3 "$project/scripts/verify-preview.py"
 if [ -n "$(find "$dist" -type l -print -quit)" ]; then
     echo 'Refusing a preview build containing symbolic links.' >&2
     exit 1

@@ -1,0 +1,62 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from '../components/Hero.astro';
+import { renderLeaseBalanceForm } from '../../../www/assets/lease-balance-form.js';
+import '../../../www/assets/lease-balance-calculator.css';
+---
+
+<Desk
+  title="Калькулятор сальдо встречных обязательств по лизингу"
+  description="Расчёт по договору выкупного лизинга с учётом аванса, платежей, цены реализации и затрат. Можно сохранить и распечатать результат."
+  crumb="Калькулятор сальдо"
+>
+  <Hero title="Калькулятор сальдо" eyebrow="Инструменты практики" compact />
+  <section id="rec1164640016" class="area lease-calculator-section" aria-label="Расчёт по договору">
+    <div class="elegso-lease-shell" set:html={renderLeaseBalanceForm()} />
+    <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>
+  </section>
+</Desk>
+<script>
+  import '../../../www/assets/lease-balance-calculator.js';
+</script>
+<style is:global>
+  #rec1164640016 {
+    background: #f5f7fc !important;
+    color: var(--ink);
+  }
+  #rec1164640016 .elegso-lease-app {
+    background: #f7f9fd;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  #rec1164640016 .elegso-lease-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: none;
+    background: white;
+  }
+  #rec1164640016 .elegso-lease-card h3 {
+    color: var(--blue-dark);
+  }
+  #rec1164640016 .elegso-lease-actions > summary {
+    background: var(--blue-dark);
+    color: white;
+  }
+  #rec1164640016 .elegso-lease-toolbar {
+    background: #23344e;
+  }
+  #rec1164640016 .elegso-lease-formula,
+  #rec1164640016 .elegso-lease-result {
+    background: #f1f5fb;
+  }
+  #rec1164640016 label input:focus {
+    outline-color: var(--blue);
+  }
+  @media (max-width: 600px) {
+    #rec1164640016 .elegso-lease-grid {
+      padding: 6px;
+      gap: 7px;
+    }
+  }
+</style>

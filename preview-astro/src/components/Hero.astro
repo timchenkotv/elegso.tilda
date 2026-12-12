@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import art from '../assets/studio/themis.webp';
+import avatar from '../assets/studio/director-live.gif?url';
+import still from '../assets/studio/director-still.webp';
+import Icon from './Icon.astro';
+import { casesUrl } from '../data/catalog';
+interface Props {
+  title: string;
+  accent?: string;
+  intro?: string;
+  home?: boolean;
+  compact?: boolean;
+  eyebrow?: string;
+}
+const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.props;
+---
+
+<header class:list={['page-hero', { 'hero-home': home, 'hero-inner': !home, 'hero-compact': compact }]}>
+  <div class="hero-scene" aria-hidden="true">
+    <Image
+      src={art}
+      widths={[360, 520, 666]}
+      sizes="(max-width:600px) 64vw, (max-width:1000px) 49vw, 44vw"
+      alt=""
+      loading={compact ? 'lazy' : 'eager'}
+      fetchpriority={compact ? 'low' : 'high'}
+      quality={85}
+    />
+  </div>
+  <div class="hero-copy">
+    {
+      eyebrow ? (
+        <p class="eyebrow">
+          <i />
+          {eyebrow}
+        </p>
+      ) : (
+        <p class="eyebrow">
+          <i />
+          Право × <span class="wide-tag">Современные&nbsp;</span>юридические технологии
+        </p>
+      )
+    }
+    <h1>
+      {title}{
+        accent && (
+          <>
+            <>
+              <br />
+              <em>{accent}</em>
+            </>
+          </>
+        )
+      }
+    </h1>
+    {
+      home && (
+        <h2 class="hero-sub">
+          Защищаем имущественные
+          <br class="wide-only" /> интересы бизнеса
+        </h2>
+      )
+    }
+    {intro && <p class="hero-intro">{intro}</p>}
+    {
+      home && (
+        <div class="hero-actions">
+          <>
+            <a class="btn primary" href="#contact">
+              Обсудить ситуацию <Icon name="external" size={16} />
+            </a>
+            <a class="btn secondary" href={casesUrl}>
+              Судебная практика <Icon name="arrow" size={16} />
+            </a>
+          </>
+        </div>
+      )
+    }
+  </div>
+  <a
+    href="/team/#timchenko"
+    class="expert-chip"
+    aria-label="Руководитель юридической группы Тимченко Т.В. — открыть команду"
+  >
+    <picture
+      ><source media="(prefers-reduced-motion: reduce)" srcset={still.src} /><img
+        src={avatar}
+        width="44"
+        height="44"
+        decoding="async"
+        alt=""
+      /></picture
+    >
+    <span
+      ><small>Руководитель юридической группы</small><strong
+        >Тимченко Т.В. <Icon name="external" size={12} /></strong
+      ></span
+    >
+  </a>
+</header>

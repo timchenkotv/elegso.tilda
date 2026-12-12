@@ -1,0 +1,37 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import { prices } from '../../data/catalog';
+---
+
+<Desk
+  title="Стоимость помощи юриста по лизингу"
+  description="Первичная консультация и расчёт сальдо, документы, переговоры и представительство в суде."
+  crumb="Стоимость"
+>
+  <Hero title="Стоимость" accent="юридической помощи" eyebrow="Лизинговые споры" compact /><div
+    class="area content-columns"
+  >
+    <section class="panel">
+      <h2 class="panel-head">Услуги по лизингу</h2><p class="intro-line">
+        Откройте услугу, чтобы посмотреть, что входит в работу. Объём и условия согласуем по вашим документам.
+      </p>{
+        prices.map((p) => (
+          <details class="disclosure">
+            <>
+              <summary>
+                {p.title} · {p.cost}
+              </summary>
+              <div>{p.text}</div>
+            </>
+          </details>
+        ))
+      }
+    </section><aside class="callout">
+      <p class="label">Первичная консультация</p><h2>С чего начать</h2><p>
+        Расскажите о споре. Поможем выбрать нужный формат работы.
+      </p><a class="btn" href="#contact">Обсудить задачу <Icon name="external" size={16} /></a>
+    </aside>
+  </div></Desk
+>

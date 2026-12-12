@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import { caseUrl, type cases } from '../data/catalog';
+interface Props {
+  items: (typeof cases)[number][];
+  grid?: boolean;
+  descriptions?: boolean;
+}
+const { items, grid = false, descriptions = true } = Astro.props;
+---
+
+<div class:list={[grid ? 'case-cards' : 'case-list']}>
+  {
+    items.map((c) => (
+      <a class="case-card" href={caseUrl(c.slug)}>
+        <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date].filter(Boolean).join(' · ')}</small>
+        <strong>{c.title}</strong>
+        <Icon name="arrow" size={17} />
+        {descriptions && c.excerpt && <p>{c.excerpt}</p>}
+        <small>
+          {c.outcome_label}
+          {c.protected_interest_label ? ' · Защищено ' + c.protected_interest_label : ''}
+        </small>
+      </a>
+    ))
+  }
+</div>

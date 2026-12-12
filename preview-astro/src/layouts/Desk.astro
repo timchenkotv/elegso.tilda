@@ -1,0 +1,136 @@
+---
+import '../styles/desk.css';
+import Sidebar from '../components/Sidebar.astro';
+import Brand from '../components/Brand.astro';
+import Icon from '../components/Icon.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+import favicon from '../../../www/favicon.ico?url';
+import { dial, hub } from '../data/practice';
+interface Props {
+  title: string;
+  description: string;
+  crumb?: string;
+  parent?: { url: string; label: string };
+}
+const {
+  title,
+  description,
+  crumb = 'Лизинговые споры',
+  parent = { url: hub, label: 'Лизинговые споры' },
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head
+    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta
+      name="robots"
+      content="noindex, nofollow, noarchive"
+    /><meta name="theme-color" content="#191f29" /><meta name="description" content={description} /><title>
+      {title} | ЭЛЕГСО
+    </title><link rel="icon" href={favicon} /></head
+  >
+  <body
+    ><a class="skip" href="#main">Перейти к содержанию</a><Sidebar />
+    <div class="workspace">
+      <header class="phone-header">
+        <a
+          class="drawer-open"
+          href="#navigation"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="navigation"><Icon name="menu" /></a
+        ><Brand /><a class="call-icon" href={dial} aria-label="Позвонить в ЭЛЕГСО"><Icon name="phone" /></a>
+      </header>
+      <div class="topbar">
+        <nav aria-label="Навигационная цепочка">
+          <a href={parent.url}>{parent.label}</a><span aria-hidden="true">/</span><strong>{crumb}</strong>
+        </nav><a class="contact-top" href="#contact">Связаться с нами <Icon name="external" size={14} /></a>
+      </div>
+      <main id="main" tabindex="-1"><slot /></main><ContactFooter />
+    </div>
+    <script>
+      const panel = document.querySelector<HTMLElement>('.sidebar')!;
+      const opener = document.querySelector<HTMLAnchorElement>('.drawer-open')!;
+      const closer = panel.querySelector<HTMLElement>('.drawer-close')!;
+      const shade = document.querySelector<HTMLElement>('.shade')!;
+      const content = document.querySelector<HTMLElement>('.workspace')!;
+      const fold = panel.querySelector<HTMLButtonElement>('.side-fold')!;
+      const mobile = matchMedia('(max-width: 980px)');
+      function drawer(open: boolean, focus = true) {
+        document.body.classList.toggle('drawer-on', open);
+        opener.setAttribute('aria-expanded', String(open));
+        content.inert = open;
+        panel.inert = mobile.matches && !open;
+        if (open) {
+          panel.setAttribute('role', 'dialog');
+          panel.setAttribute('aria-modal', 'true');
+          if (focus) closer.focus({ preventScroll: true });
+        } else {
+          panel.removeAttribute('role');
+          panel.removeAttribute('aria-modal');
+          if (focus && mobile.matches) opener.focus({ preventScroll: true });
+        }
+      }
+      opener.addEventListener('click', (e) => {
+        e.preventDefault();
+        drawer(true);
+      });
+      for (const control of [closer, shade])
+        control.addEventListener('click', (e) => {
+          e.preventDefault();
+          drawer(false);
+        });
+      panel.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest('a');
+        if (a && a !== closer && document.body.classList.contains('drawer-on')) drawer(false, false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!document.body.classList.contains('drawer-on')) return;
+        if (e.key === 'Escape') {
+          drawer(false);
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        const items = Array.from(panel.querySelectorAll<HTMLElement>('a[href],button,input,summary')).filter(
+          (el) => el.getClientRects().length > 0,
+        );
+        const first = items[0],
+          last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+      function setFold(value: boolean) {
+        document.body.classList.toggle('folded', value);
+        fold.setAttribute('aria-expanded', String(!value));
+        fold.setAttribute('aria-label', value ? 'Развернуть меню' : 'Свернуть меню');
+        fold.title = fold.getAttribute('aria-label')!;
+      }
+      try {
+        setFold(localStorage.getItem('elegso.practice.sidebar') === 'folded');
+      } catch {}
+      fold.addEventListener('click', () => {
+        const v = !document.body.classList.contains('folded');
+        setFold(v);
+        try {
+          localStorage.setItem('elegso.practice.sidebar', v ? 'folded' : 'open');
+        } catch {}
+      });
+      for (const branch of panel.querySelectorAll('summary'))
+        branch.addEventListener('click', () => {
+          if (!mobile.matches && document.body.classList.contains('folded')) {
+            setFold(false);
+            try {
+              localStorage.removeItem('elegso.practice.sidebar');
+            } catch {}
+          }
+        });
+      mobile.addEventListener('change', () => drawer(false, false));
+      drawer(false, false);
+    </script></body>
+</html>

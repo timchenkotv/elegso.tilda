@@ -1,0 +1,231 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from './Hero.astro';
+import Icon from './Icon.astro';
+---
+
+<Desk
+  title="Калькулятор договорной неустойки"
+  description="Рассчитайте пеню за один или несколько периодов просрочки по договорной дневной ставке."
+  crumb="Калькулятор неустойки"
+>
+  <Hero title="Калькулятор неустойки" eyebrow="Инструменты практики" compact />
+  <div class="area content-columns">
+    <form class="panel penalty" id="penalty">
+      <h2 class="panel-head">Расчёт по дневной ставке</h2>
+      <p>
+        Укажите первый и последний дни начисления. Оба дня входят в расчёт. Если сумма долга или ставка
+        менялась, добавьте следующий период.
+      </p>
+      <div data-periods>
+        <fieldset class="period">
+          <legend>Период <span>1</span></legend>
+          <div class="period-fields">
+            <label
+              >Сумма долга, ₽<input
+                name="principal"
+                type="text"
+                inputmode="decimal"
+                placeholder="100 000,00"
+                maxlength="18"
+                required
+              /></label
+            >
+            <label
+              >Ставка в день, %<input
+                name="rate"
+                type="text"
+                inputmode="decimal"
+                placeholder="0,1"
+                maxlength="12"
+                required
+              /></label
+            >
+            <label>Первый день<input name="from" type="date" required /></label>
+            <label>Последний день<input name="to" type="date" required /></label>
+            <button class="remove" type="button" data-remove hidden>Удалить период</button>
+          </div>
+        </fieldset>
+      </div>
+      <div class="row-links">
+        <button class="btn secondary" data-add type="button">Добавить период</button><button
+          class="btn primary"
+          type="submit">Рассчитать</button>
+      </div>
+      <p class="input-warning" role="alert" data-error hidden></p>
+      <div role="status" aria-live="polite" data-total hidden></div>
+      <noscript>Для расчёта введите данные в браузере с включённым JavaScript.</noscript>
+    </form>
+    <aside class="stack">
+      <section class="panel">
+        <h2 class="icon-heading"><Icon name="calc" /> Формула</h2><p class="body-copy">
+          Сумма долга × ставка за день ÷ 100 × дни просрочки. Итог округляется до копеек после сложения
+          периодов.
+        </p>
+      </section>
+      <section class="panel">
+        <h2 class="panel-head">Расчёт задолженности</h2><p class="body-copy">
+          Для расчёта с платежами, траншами и ключевой ставкой ЦБ используйте расширенный калькулятор ЭЛЕГСО.
+        </p><a class="text-link more-link" href="https://elegso.ru/calc_nst/"
+          >Открыть расширенный калькулятор <Icon name="external" size={16} /></a>
+      </section>
+    </aside>
+  </div>
+</Desk>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#penalty')!;
+  const list = form.querySelector<HTMLElement>('[data-periods]')!;
+  const original = list.querySelector('fieldset')!.cloneNode(true) as HTMLFieldSetElement;
+  const result = form.querySelector<HTMLElement>('[data-total]')!;
+  const warning = form.querySelector<HTMLElement>('[data-error]')!;
+  const money = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function decimal(value: string, places: number) {
+    const str = value.replace(/[\s\u00a0]/g, '').replace(',', '.');
+    if (!/^\d+(?:\.\d+)?$/.test(str)) return null;
+    const [whole, frac = ''] = str.split('.');
+    return frac.length > places ? null : BigInt(whole + frac.padEnd(places, '0'));
+  }
+  function renumber() {
+    const rows = Array.from(list.querySelectorAll('fieldset'));
+    rows.forEach((row, index) => {
+      row.querySelector('legend span')!.textContent = String(index + 1);
+      row.querySelector<HTMLButtonElement>('[data-remove]')!.hidden = rows.length === 1;
+    });
+    result.hidden = true;
+    warning.hidden = true;
+    form.querySelectorAll('input').forEach((input) => input.setCustomValidity(''));
+  }
+  form.querySelector('[data-add]')!.addEventListener('click', () => {
+    const row = original.cloneNode(true) as HTMLFieldSetElement;
+    list.appendChild(row);
+    renumber();
+    row.querySelector('input')!.focus();
+  });
+  list.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest('[data-remove]');
+    if (button) {
+      button.closest('fieldset')!.remove();
+      renumber();
+      form.querySelector<HTMLButtonElement>('[data-add]')!.focus();
+    }
+  });
+  form.addEventListener('input', () => {
+    warning.hidden = true;
+    for (const input of form.querySelectorAll('input')) input.setCustomValidity('');
+    result.hidden = true;
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let total = 0n,
+      days = 0;
+    const ranges: [number, number][] = [];
+    for (const row of list.querySelectorAll('fieldset')) {
+      const field = (key: string) => row.querySelector<HTMLInputElement>('[name="' + key + '"]')!;
+      const sum = decimal(field('principal').value, 2),
+        rate = decimal(field('rate').value, 6);
+      const start = field('from').valueAsNumber,
+        end = field('to').valueAsNumber;
+      const wrong = (key: string, message: string) => {
+        const input = field(key);
+        input.setCustomValidity(message);
+        warning.textContent = message;
+        warning.hidden = false;
+        input.focus();
+      };
+      if (sum === null || sum <= 0n) {
+        wrong('principal', 'Введите положительную сумму с точностью до копеек.');
+        return;
+      }
+      if (rate === null || rate <= 0n) {
+        wrong('rate', 'Введите положительную дневную ставку, до шести знаков после запятой.');
+        return;
+      }
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
+        wrong('to', 'Последний день должен совпадать с первым или следовать за ним.');
+        return;
+      }
+      if (ranges.some(([a, b]) => a <= end && b >= start)) {
+        wrong('from', 'Периоды по одному долгу не должны пересекаться.');
+        return;
+      }
+      ranges.push([start, end]);
+      const length = 1 + (end - start) / 86400000;
+      days += length;
+      total += sum * rate * BigInt(length);
+    }
+    warning.hidden = true;
+    const cents = (total + 50000000n) / 100000000n;
+    const amount = money
+      .formatToParts(cents / 100n)
+      .map((part) => (part.type === 'fraction' ? String(cents % 100n).padStart(2, '0') : part.value))
+      .join('');
+    result.textContent = 'Начисленная неустойка — ' + amount + ' ₽. Дней начисления: ' + days + '.';
+    result.hidden = false;
+  });
+</script>
+<style>
+  .penalty > p {
+    margin: 10px 0 18px;
+    color: var(--muted);
+  }
+  .period {
+    margin: 0 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 15px;
+    min-width: 0;
+  }
+  .period-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .period legend {
+    font-weight: 500;
+    color: var(--blue);
+    padding: 0 5px;
+  }
+  .period label {
+    display: grid;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .period input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #a5b4cb;
+    border-radius: 5px;
+    padding: 8px;
+    background: white;
+    color: var(--ink);
+  }
+  .remove {
+    width: fit-content;
+    color: var(--blue);
+    border: 0;
+    background: none;
+    padding: 3px 0;
+    text-decoration: underline;
+  }
+  .penalty [data-total] {
+    padding: 14px;
+    background: #edf3ff;
+    color: var(--blue-dark);
+    font-weight: 500;
+    margin-top: 18px;
+    border-radius: 5px;
+  }
+  .input-warning {
+    color: #8d2b22;
+  }
+  .remove {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  @media (max-width: 520px) {
+    .period-fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

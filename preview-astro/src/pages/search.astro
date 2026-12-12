@@ -1,0 +1,64 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import { searchPages } from '../data/catalog';
+---
+
+<Desk
+  title="Поиск по практике ЭЛЕГСО"
+  description="Найти ситуацию, услугу, калькулятор, статью и судебное дело."
+  crumb="Поиск"
+  ><Hero title="Поиск по сайту" eyebrow="Навигация" compact /><section class="area">
+    <form action="/search/" class="form-search" id="find">
+      <label class="sr" for="query">Запрос</label><input
+        name="q"
+        id="query"
+        type="search"
+        maxlength="120"
+        placeholder="Например, изъятие или номер дела"
+      /><button class="btn primary">Найти</button>
+    </form><p role="status" class="results-count"></p><div class="case-list">
+      {
+        searchPages.map((s) => (
+          <a class="case-card" href={s.url} data-hint={s.hint}>
+            <>
+              <small>{s.scope}</small>
+              <strong>{s.label}</strong>
+              <Icon name="arrow" size={16} />
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </section></Desk
+>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#find')!,
+    input = form.querySelector('input')!,
+    items = Array.from(document.querySelectorAll<HTMLElement>('[data-hint]')),
+    count = document.querySelector<HTMLElement>('.results-count')!;
+  const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е').replaceAll('a', 'а').replace(/[–—]/g, '-');
+  const corpus = items.map((i) => norm(i.textContent + ' ' + i.dataset.hint));
+  function apply() {
+    const terms = norm(input.value).trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    items.forEach((el, i) => {
+      el.hidden = !terms.every((t) => corpus[i].includes(t));
+      if (!el.hidden) n++;
+    });
+    count.textContent = n
+      ? 'Найдено страниц: ' + n
+      : 'Совпадений нет. Попробуйте другое слово или номер дела.';
+  }
+  input.value = new URLSearchParams(location.search).get('q')?.slice(0, 120) || '';
+  input.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set('q', input.value);
+    history.replaceState(null, '', url);
+    apply();
+  });
+  apply();
+</script>

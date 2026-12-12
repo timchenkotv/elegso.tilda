@@ -1,0 +1,10 @@
+---
+import TopicPage from '../components/TopicPage.astro';
+import { topics } from '../data/practice';
+export const getStaticPaths = () =>
+  topics
+    .filter((t) => t.old)
+    .map((topic) => ({ params: { legacy: topic.old!.split('/')[1] }, props: { topic } }));
+---
+
+<TopicPage topic={Astro.props.topic} />
