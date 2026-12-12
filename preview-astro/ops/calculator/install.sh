@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/../../.."
 stage=$(ssh -F /home/queen/.ssh/config tilda-sites 'umask 077; mktemp -d /tmp/elegso-calc-preview.XXXXXXXX')
 rsync -rt -e 'ssh -F /home/queen/.ssh/config' ops/calc-api/server.py \
-    preview-astro/ops/calculator/serve.py preview-astro/ops/calculator/schema.sql \
+    preview-astro/ops/calculator/serve.py preview-astro/ops/calculator/schema.sql preview-astro/ops/calculator/comment-order.sql \
     preview-astro/ops/calculator/elegso-calc-preview.service preview-astro/ops/site.elegso.ru.conf "tilda-sites:$stage/"
 ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" <<'REMOTE'
 set -eu
@@ -34,12 +34,15 @@ if [ "$(psqlpreview -Atc "SELECT to_regclass('public.all_balance') IS NULL")" = 
     psqlpreview --single-transaction -f - < "$stage/schema.sql" >/dev/null
 fi
 test "$(psqlpreview -Atc 'SELECT (SELECT count(*) FROM indicator_kinds) || chr(47) || (SELECT count(*) FROM indicator_units)')" = 4/5
-digest=$(cd "$stage" && sha256sum server.py serve.py schema.sql | sha256sum | cut -d' ' -f1)
+digest=$(cd "$stage" && sha256sum server.py serve.py schema.sql comment-order.sql | sha256sum | cut -d' ' -f1)
 install -d -m 755 "$app/releases/$digest"
 if [ -e "$app/installed-schema.sha256" ]; then
     test "$(cut -d' ' -f1 "$app/installed-schema.sha256")" = "$(sha256sum "$stage/schema.sql" | cut -d' ' -f1)"
 fi
-install -m 644 "$stage/server.py" "$stage/serve.py" "$stage/schema.sql" "$app/releases/$digest/"
+if ! cmp -s "$stage/comment-order.sql" "$app/current/comment-order.sql"; then
+    psqlpreview --single-transaction -f - < "$stage/comment-order.sql"
+fi
+install -m 644 "$stage/server.py" "$stage/serve.py" "$stage/schema.sql" "$stage/comment-order.sql" "$app/releases/$digest/"
 sha256sum "$stage/schema.sql" | cut -d' ' -f1 > "$app/installed-schema.sha256"
 previous=$(readlink "$app/current" || true)
 changed=no

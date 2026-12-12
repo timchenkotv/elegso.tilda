@@ -1,3 +1,4 @@
+import { dateISO, displayDate, decimalText, bindSheet } from './clipboard.js';
 import { changed, isMoney, labels, request, rowsFor, sessionId, tablePath } from './api.js';
 
 // A small arithmetic parser for the amount cell. Only numbers, signs and parentheses are accepted.
@@ -60,7 +61,9 @@ class Ledger {
     this.direction = 1;
     this.loading = false;
     this.version = 0;
+    this.inserts = Promise.resolve();
     this.bind();
+    bindSheet(this);
   }
   show(message, error = false) {
     this.status.textContent = message;
@@ -77,7 +80,8 @@ class Ledger {
   makeRow(record = {}, before = null) {
     const tr = this.root.querySelector('template').content.firstElementChild.cloneNode(true);
     const fields = Object.fromEntries([...tr.querySelectorAll('[data-field]')].map(el => [el.dataset.field, el]));
-    fields.dt.value = record.dt || '';
+    fields.dt.value = displayDate(record.dt);
+    tr.querySelector('[data-date-picker]').value = record.dt || '';
     fields.value.value = String(record.value ?? record.amount ?? '').replace('.', ',');
     fields.comment.value = record.comment || '';
     if (this.rate) {
@@ -90,7 +94,17 @@ class Ledger {
     this.models.set(tr, { tr, fields, id: record.id, dirty: false, timer: null, pending: null });
     this.body.insertBefore(tr, before);
     tr.dataset.saved = record.id == null ? 'false' : 'true';
+    if (fields.comment.value.includes('\n')) this.sizeComment(fields.comment);
     return tr;
+  }
+  sizeComment(field) {
+    field.style.height = 'auto';
+    field.style.height = Math.min(175, Math.max(39, field.scrollHeight)) + 'px';
+  }
+  addSaved(records) {
+    const draft = this.body.lastElementChild;
+    for (const record of records) this.makeRow(record, draft);
+    this.sort(); this.summary(); this.notify();
   }
   ensureDraft() {
     const last = this.body.lastElementChild;
@@ -101,10 +115,11 @@ class Ledger {
     return !m.fields.dt.value && !m.fields.value.value.trim() && !m.fields.comment.value.trim();
   }
   payload(m) {
-    if (!m.fields.dt.value || !m.fields.dt.validity.valid) throw Error('Укажите корректную дату строки.');
-    const val = m.fields.value.value.trim().replace(/\s/g, '').replace(',', '.');
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(val)) throw Error('Введите числовое значение строки.');
-    return { dt: m.fields.dt.value, comment: m.fields.comment.value || null,
+    const dt = dateISO(m.fields.dt.value);
+    if (!dt) throw Error('Укажите дату в формате ДД.ММ.ГГГГ.');
+    const val = decimalText(m.fields.value.value);
+    if (val === null) throw Error('Введите числовое значение строки.');
+    return { dt, comment: m.fields.comment.value || null,
       ...(this.rate ? { value: val, unit_code: m.fields.unit_code.value } : { amount: val }) };
   }
   mark(tr) {
@@ -136,7 +151,15 @@ class Ledger {
       try {
         const inserting = m.id == null;
         const body = inserting ? { ...data, session_id: sessionId(), ...(this.rate ? { kind: key } : {}) } : data;
-        const [record] = await request(path, inserting ? 'POST' : 'PATCH', body);
+        let result;
+        if (inserting) {
+          const insert = this.inserts.then(() => request(path, 'POST', body));
+          this.inserts = insert.catch(() => {});
+          result = await insert;
+        } else {
+          result = await request(path, 'PATCH', body);
+        }
+        const [record] = result;
         if (!record) throw Error('Строка изменилась в другом окне. Обновите таблицу.');
         m.id = record.id;
         m.tr.dataset.saved = 'true';
@@ -166,7 +189,7 @@ class Ledger {
   sort() {
     const rows = [...this.body.rows];
     rows.sort((a, b) => {
-      const x = this.row(a).fields.dt.value, y = this.row(b).fields.dt.value;
+      const x = dateISO(this.row(a).fields.dt.value), y = dateISO(this.row(b).fields.dt.value);
       if (!x || !y) return Number(!x) - Number(!y);
       return x.localeCompare(y) * this.direction;
     });
@@ -247,12 +270,32 @@ class Ledger {
     const run = promise => promise.catch(error => this.show(error.message, true));
     const menu = root.querySelector('[data-row-dialog]'), math = root.querySelector('[data-expr-dialog]');
     let target;
-    root.addEventListener('input', e => { if (e.target.matches('[data-field]')) this.mark(e.target.closest('tr')); });
+    root.addEventListener('input', e => {
+      const field = e.target;
+      if (!field.matches('[data-field]')) return;
+      if (field.dataset.field === 'comment') this.sizeComment(field);
+      if (field.dataset.field === 'dt' && e.inputType === 'insertText' && /^\d$/.test(e.data || '') && field.selectionStart === field.value.length && !field.value.includes('-')) {
+        const raw = field.value.replace(/\D/g,'').slice(0,8);
+        field.value = [raw.slice(0,2),raw.slice(2,4),raw.slice(4)].filter(Boolean).join('.');
+      }
+      this.mark(field.closest('tr'));
+    });
     root.addEventListener('focusout', e => {
       const tr = e.target.closest('tr');
+      if (tr && e.target.matches('[data-field=dt]')) {
+        const iso = dateISO(e.target.value);
+        if (iso) { e.target.value=displayDate(iso); tr.querySelector('[data-date-picker]').value=iso; }
+      }
       if (tr && !tr.contains(e.relatedTarget)) run(this.leave(this.row(tr)));
     });
-    root.addEventListener('change', e => { if (e.target.matches('select[data-field]')) this.mark(e.target.closest('tr')); });
+    root.addEventListener('change', e => {
+      const tr = e.target.closest('tr');
+      if (e.target.matches('[data-date-picker]')) {
+        this.row(tr).fields.dt.value = displayDate(e.target.value);
+        this.mark(tr);
+      }
+      if (e.target.matches('select[data-field]')) this.mark(tr);
+    });
     root.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -303,9 +346,10 @@ class Ledger {
       if (!tr || !e.target.matches('[data-field]')) return;
       const mod = e.ctrlKey || e.metaKey;
       if (e.key === 'Enter') {
+        if (e.target.dataset.field === 'comment' && !mod) return;
         e.preventDefault();
         if (e.shiftKey || mod) run(this.action(tr, e.shiftKey ? 'above' : 'below'));
-        else { this.ensureDraft(); const next = tr.nextElementSibling || tr; this.row(next).fields.dt.focus(); }
+        else { this.ensureDraft(); const next = tr.nextElementSibling || tr; this.row(next).fields[e.target.dataset.field].focus(); }
       }
       if (mod && e.code === 'KeyD') { e.preventDefault(); run(this.action(tr, 'clone')); }
       if (mod && ['Backspace','Delete'].includes(e.key)) { e.preventDefault(); run(this.clear()); }

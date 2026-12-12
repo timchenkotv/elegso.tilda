@@ -18,12 +18,14 @@ RATE_KINDS = {"penalty", "cb_rate", "avg_loan_rate", "yield_rate"}
 SESSION_TABLES = MONEY_TABLES | {"indicators", "all_balance"}
 
 
-def replace_selected(payload):
-    """Replace the selected ledgers and document settings in a single transaction."""
+def write_selected(payload, append=False):
+    """Write a spreadsheet range or replace a file selection in one transaction."""
     session = core.validate_session_id(payload.get("session_id"))
     datasets = payload.get("datasets")
     if not isinstance(datasets, dict) or set(datasets) - (MONEY_TABLES | RATE_KINDS):
         raise ValueError("Некорректный набор таблиц")
+    if append and (len(datasets) != 1 or "settings" in payload):
+        raise ValueError("Для вставки выберите одну таблицу")
     result = {}
     with core.psycopg2.connect(core.DB_DSN) as conn, conn.cursor() as cur:
         for key, rows in datasets.items():
@@ -31,9 +33,9 @@ def replace_selected(payload):
                 raise ValueError("Ожидался список строк")
             is_rate = key in RATE_KINDS
             table = sql.Identifier("indicators" if is_rate else key)
-            if is_rate:
+            if not append and is_rate:
                 cur.execute("DELETE FROM indicators WHERE session_id=%s AND kind=%s", (session, key))
-            else:
+            elif not append:
                 cur.execute(sql.SQL("DELETE FROM {} WHERE session_id=%s").format(table), (session,))
             inserts = []
             for row in rows:
@@ -56,11 +58,17 @@ def replace_selected(payload):
                     inserts.append((session, key, date, value, unit, comment))
                 else:
                     inserts.append((session, date, value, comment))
+            inserted = []
             if inserts:
                 columns = "session_id,kind,dt,value,unit_code,comment" if is_rate else "session_id,dt,amount,comment"
                 insert = sql.SQL("INSERT INTO {} ({}) VALUES %s").format(table, sql.SQL(columns))
-                execute_values(cur, insert, inserts)
-            result[key] = len(inserts)
+                if append:
+                    output = ("id", "dt", "value", "unit_code", "comment") if is_rate else ("id", "dt", "amount", "comment")
+                    insert += sql.SQL(" RETURNING {}").format(sql.SQL(",").join(map(sql.Identifier, output)))
+                    inserted = [dict(zip(output, row)) for row in execute_values(cur, insert, inserts, fetch=True)]
+                else:
+                    execute_values(cur, insert, inserts)
+            result[key] = inserted if append else len(inserts)
         if "settings" in payload:
             settings = payload["settings"]
             if not isinstance(settings, dict):
@@ -94,13 +102,14 @@ class PreviewHandler(core.ApiHandler):
         return super().query_parts(table)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/workspace/replace":
+        path = urlparse(self.path).path
+        if path not in ("/workspace/replace", "/workspace/append"):
             return super().do_POST()
         try:
             body = self.read_body()
             if not isinstance(body, dict):
                 raise ValueError("Ожидался документ расчёта")
-            self.send_json(HTTPStatus.OK, replace_selected(body))
+            self.send_json(HTTPStatus.OK, write_selected(body, append=path == "/workspace/append"))
         except (ValueError, core.psycopg2.DataError, core.psycopg2.IntegrityError) as exc:
             message = str(exc) if isinstance(exc, ValueError) else "Строки не соответствуют справочникам или типам полей"
             self.send_json(HTTPStatus.BAD_REQUEST, {"error": message})

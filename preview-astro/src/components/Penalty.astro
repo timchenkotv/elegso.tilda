@@ -14,6 +14,9 @@ import '../styles/penalty.css';
     <noscript>Для ввода данных и формирования отчёта включите JavaScript.</noscript>
     <Grid/><Grid rates/>
     <section class="calc-panel report-box" id="report">
+      <div class="report-column-nav"><label>Перейти к столбцам <select data-report-columns>
+        <option value="grp-period">Период</option><option value="grp-saldo">Сальдо</option><option value="grp-pen">Неустойка</option><option value="grp-cb">Ключевая ставка ЦБ</option><option value="grp-avg">Средняя ставка</option><option value="grp-yield">Доходность</option>
+      </select></label></div>
       <Fragment set:html={reportHtml}/><p class="calc-note" data-report-status role="status">Прокручивайте таблицу вправо, чтобы увидеть все показатели.</p>
     </section>
     <section class="calc-panel" id="print"><div class="calc-head"><h2>Печатная форма</h2><Icon name="file"/></div><p class="calc-note">Выберите показатели, укажите даты и откройте документ для печати или сохранения в PDF.</p><Fragment set:html={printHtml}/></section>
@@ -28,7 +31,16 @@ import '../styles/penalty.css';
   <script>
     import { initialize } from '../calculator/grid.js';
     import { initializeTransfer } from '../calculator/transfer.js';
-    function start() { initialize(); initializeTransfer(); }
+    function start() {
+      initialize();
+      initializeTransfer();
+      const picker = document.querySelector<HTMLSelectElement>('[data-report-columns]')!;
+      const viewport = document.querySelector<HTMLElement>('#report .table-wrap')!;
+      picker.addEventListener('change', () => {
+        const cell = viewport.querySelector<HTMLElement>('.' + picker.value)!;
+        viewport.scrollLeft += cell.getBoundingClientRect().left - viewport.getBoundingClientRect().left - 40;
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
     else if (window.ELEGSO?.getSessionId) start();
     else document.addEventListener('DOMContentLoaded', start, {once:true});

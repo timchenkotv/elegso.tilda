@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { labels } from '../calculator/api.js';
 const { rates = false } = Astro.props;
 const tabs = rates ? ['penalty','cb_rate','avg_loan_rate','yield_rate'] : ['accruals','payments'];
@@ -6,7 +7,7 @@ const id = rates ? 'elegso-indicators' : 'elegso-charges-payments';
 const title = rates ? 'Ставки и показатели' : 'Начисления и оплаты';
 ---
 <section class="calc-panel ledger" id={id} data-ledger={tabs[0]}>
-  <div class="calc-head"><h2>{title}</h2><span class="elegso-actions"></span></div>
+  <div class="calc-head"><h2>{title}</h2><span class="elegso-actions"><button type="button" data-paste-open><Icon name="grid" size={16}/> Вставить из таблицы</button></span></div>
   <p class="calc-note">{rates ? 'Укажите дату начала действия и единицу измерения. Для новой ставки заполните следующую строку.' : 'Введите дату и сумму прямо в ячейки. Следующая строка появится автоматически.'}</p>
   <div class="elegso-tabs ledger-tabs" role="tablist" aria-label={title}>
     {tabs.map((key,i) => <button type="button" role="tab" id={'tabbtn-'+key} aria-controls={id+'-panel'} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1} data-tab={key}>{labels[key]}</button>)}
@@ -22,12 +23,20 @@ const title = rates ? 'Ставки и показатели' : 'Начислен
   </div>
   <div class="ledger-foot"><p role="status" data-grid-status>Загружаем таблицу…</p><button data-retry hidden type="button">Повторить</button><button type="button" data-clear>Очистить таблицу</button></div>
   <template>
-    <tr><th scope="row" data-index></th><td><input type="date" aria-label="Дата" data-field="dt" min="1900-01-01" max="2200-12-31"/></td>
+    <tr><th scope="row" data-index></th><td><div class="date-cell"><input type="text" inputmode="numeric" aria-label="Дата" placeholder="ДД.ММ.ГГГГ" maxlength="10" data-field="dt" autocomplete="off"/><label class="date-picker"><Icon name="calendar" size={16}/><input type="date" min="1900-01-01" max="2200-12-31" data-date-picker aria-label="Выбрать дату в календаре"/></label></div></td>
     <td><div class="number-cell"><input type="text" inputmode="decimal" autocomplete="off" aria-label={rates?'Значение':'Сумма'} data-field="value" placeholder="0,00"/><button type="button" data-expr title="Арифметическое выражение" aria-label="Вычислить значение">=</button></div></td>
     {rates && <td><select aria-label="Единица измерения" data-field="unit_code"></select></td>}
-    <td><input type="text" data-field="comment" aria-label="Комментарий" placeholder="Комментарий"/></td>
+    <td><textarea rows="1" data-field="comment" aria-label="Комментарий" placeholder="Комментарий"></textarea></td>
     <td><button class="row-menu" type="button" aria-label="Действия со строкой" aria-haspopup="dialog" data-row-menu>•••</button></td></tr>
   </template>
+  <details class="grid-help"><summary>Как вводить данные</summary><p><kbd>Tab</kbd> — следующая ячейка. <kbd>Enter</kbd> — та же ячейка ниже. В комментарии <kbd>Enter</kbd> переносит текст на новую строку. Таблицу из Excel или 1С можно вставить целиком через <kbd>Ctrl / ⌘ + V</kbd>.</p></details>
+  <dialog data-paste-dialog class="paste-dialog" aria-labelledby={id+'-paste-title'}><form method="dialog">
+    <div class="paste-heading"><div><p class="paste-caption" data-paste-caption></p><h3 id={id+'-paste-title'}>Вставка из таблицы</h3></div><button type="button" aria-label="Закрыть" data-paste-close>×</button></div>
+    <label class="paste-label">Строки из Excel или 1С<textarea rows="5" data-paste-input spellcheck="false" placeholder={rates?'Дата → Значение → Единица → Комментарий':'Дата → Сумма → Комментарий'}></textarea></label>
+    <p class="paste-hint">Скопируйте ячейки вместе или вставьте текст с табуляцией. {rates?'Единицу можно оставить пустой. ':''}Новые строки добавятся к имеющимся.</p>
+    <div class="paste-preview-scroll" hidden><table><caption>Первые строки</caption><thead><tr><th>Дата</th><th>{rates?'Значение':'Сумма, ₽'}</th>{rates&&<th>Единица</th>}<th>Комментарий</th></tr></thead><tbody data-paste-preview></tbody></table></div>
+    <p role="status"></p><p data-paste-count></p><div class="paste-controls"><button value="cancel">Отмена</button><button value="append" class="btn primary" disabled>Добавить строки</button></div>
+  </form></dialog>
   <dialog data-row-dialog aria-label="Действия со строкой"><form method="dialog">
     <h3>Действия со строкой</h3>
     <button value="above">Вставить строку выше</button><button value="below">Вставить строку ниже</button><button value="clone">Скопировать на следующий месяц</button><button value="delete">Удалить строку</button><button value="cancel">Закрыть</button>

@@ -15,3 +15,4 @@
   tbody td, thead tr.sub th, tfoot td { font-size: 8pt; padding: 2px; }
   thead tr.grp th { font-size: 8.5pt; }
 }
+tbody td:nth-child(7) { white-space: pre-line; }
