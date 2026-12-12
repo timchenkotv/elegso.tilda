@@ -1,0 +1,27 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from './Hero.astro';
+import base from '../../../content/site-pages.json';
+import expanded from '../../../content/new-service-pages.json';
+import recruitment from '../../../content/recruitment-pages.json';
+import { otherPractices } from '../data/catalog';
+const { slug } = Astro.props;
+const url = '/' + slug + '/';
+const old = base.pages.find(p=>p.slug===slug);
+const service = expanded.pages.find(p=>p.route===url);
+const hiring = recruitment.pages.find(p=>p.route===url);
+const title = service?.h1 || hiring?.h1 || old?.heading;
+const intro = service?.lead || hiring?.lead || old?.hero?.intro?.text;
+---
+<Desk title={title} description={intro} crumb={otherPractices.find(p=>p[2]===url)?.[0]} parent={{url:'/practices/',label:'Практики'}}>
+  <Hero title={title} eyebrow="Практики ЭЛЕГСО" compact/>
+  <div class="area stack practice-reader">
+    <section class="panel"><p class="body-copy">{intro}</p></section>
+    {service?.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html}/></section>)}
+    {hiring && [hiring.intro,...hiring.sections].map(s=><section class="panel"><h2 class="panel-head">{s.title}</h2>{s.paragraphs.map(p=><p class="body-copy">{p}</p>)}</section>)}
+    {!service && !hiring && old?.records.filter(r=>r.items?.length && r.type!=='1002').map(r=><section class="panel"><h2 class="panel-head">{r.title || title}</h2>{r.items.map(i=><div>{i.fields.map(f=>f.kind==='subheading'?<h3>{f.text}</h3>:<p class="body-copy">{f.text}</p>)}</div>)}</section>)}
+    {(service?.faq || hiring?.faq)?.map(f=><details class="panel disclosure"><summary>{f.question}</summary><p>{f.answer}</p></details>)}
+    {service?.requiresBankruptcyWarning && <p class="notice-box">{expanded.bankruptcyWarning.text}</p>}
+  </div>
+</Desk>
+<style>.practice-reader{max-width:1000px}.practice-reader h3 {margin-top:1em}</style>

@@ -446,4 +446,4 @@ export const topics: Topic[] = [
 ];
 export const pathFor = (topic: Pick<Topic, 'slug'>) => hub + topic.slug + '/';
 export const topicBy = (slug: string) => topics.find((topic) => topic.slug === slug)!;
-export const sources = { review: 'https://www.vsrf.ru/documents/all/30477/', company: 'https://elegso.ru/' };
+export const sources = { review: 'https://www.vsrf.ru/documents/all/30477/' };

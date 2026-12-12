@@ -32,6 +32,20 @@ exec 9>"$root/.publish.lock"
 flock 9
 remote_digest=$(cd "$stage" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
 test "$remote_digest" = "$digest"
+# Every linked court document must be present before changing the preview release.
+python3 - "$stage" <<'PYTHON'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+projection = Path("/srv/www/elegso.ru/generated/current").resolve(strict=True)
+hrefs = {href for page in (root / "cases").glob("*/index.html")
+         for href in re.findall(r'href="(/cases/[^"]+/materials/[^"]+)"', page.read_text())}
+for href in hrefs:
+    assert re.fullmatch(r"/cases/[a-z0-9-]+/materials/[a-zA-Z0-9_-]+\.pdf", href), href
+    with (projection / href[1:]).open("rb") as stream:
+        assert stream.read(5) == b"%PDF-", href
+print(f"Verified {len(hrefs)} public documents")
+PYTHON
 chmod 755 "$stage"
 if [ -d "$root/releases/$digest" ]; then
     rm -r -- "$stage"

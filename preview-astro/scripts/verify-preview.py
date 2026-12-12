@@ -64,9 +64,12 @@ def check():
             pages[route] = page
         except AssertionError as exc:
             raise ValueError(f"{route} {exc}") from exc
+    cases = json.loads((ROOT / "src/data/published-practice.json").read_text())
+    materials = {doc["url"] for case in cases for doc in case["materials"]}
     links = 0
     for route, page in pages.items():
         for value in page.links + page.sources:
+            assert urlparse(value).hostname not in {"elegso.ru","www.elegso.ru","site.elegso.ru"}, f"Absolute internal URL: {route} -> {value}"
             link = urlparse(urljoin(ORIGIN + route, value))
             if link.netloc != "site.elegso.ru":
                 continue
@@ -76,9 +79,8 @@ def check():
                 if link.fragment:
                     assert unquote(link.fragment) in pages[dest].ids, f"{route} -> {value} fragment is missing"
             else:
-                assert (DIST / dest.lstrip("/")).is_file(), f"{route} -> {value} file is missing"
+                assert dest in materials or (DIST / dest.lstrip("/")).is_file(), f"{route} -> {value} file is missing"
             links += 1
-    cases = json.loads((ROOT / "src/data/published-practice.json").read_text())
     for case in cases:
         assert case["title"] in pages[HUB + "praktika/"].strong_text, f"Missing catalog title {case['slug']}"
         page = pages[f"/cases/{case['slug']}/"]

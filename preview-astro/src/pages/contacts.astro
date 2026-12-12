@@ -3,6 +3,9 @@ import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import { phone, dial, email } from '../data/practice';
+import pages from '../../../content/site-pages.json';
+const contact = pages.pages.find(page => page.slug === 'contacts')!;
+const details = contact.records.find(record => record.id === contact.hero.recordId)!.fields.find(field => field.field === 'text')!;
 ---
 
 <Desk
@@ -24,8 +27,9 @@ import { phone, dial, email } from '../data/practice';
     </div><div class="panel spacious">
       <h2 class="panel-head">Московский офис</h2><p>
         Москва, ул. Бутлерова, 17, БЦ Neo Geo, блок С, офис С01.
-      </p><a class="text-link more-link" href="https://elegso.ru/contacts/"
+      </p><a class="text-link more-link" href="#details"
         >Реквизиты организации <Icon name="external" size={15} /></a>
     </div>
+    <div class="panel spacious" id="details"><h2 class="panel-head">Реквизиты организации</h2><div class="body-copy" set:html={details.html}/></div>
   </section></Desk
 >

@@ -11,7 +11,7 @@ function route(url: string) {
   const t = topics.find((x) => x.old === url);
   if (t) return pathFor(t);
   if (url === hub || url === balanceUrl || articles.some((x) => articleUrl(x.slug) === url)) return url;
-  return url.startsWith('/') ? 'https://elegso.ru' + url : url;
+  return url.replace(/^https?:\/\/(?:www\.|site\.)?elegso\.ru(?=\/)/, '');
 }
 const adjust = (html: string) => html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + route(url) + '"');
 ---
@@ -47,7 +47,7 @@ const adjust = (html: string) => html.replace(/href="(\/[^"]*)"/g, (_, url) => '
         <h2 class="panel-head">Источники</h2><div class="link-list">
           {
             a.sources.map((x) => (
-              <a href={x.url}>
+              <a href={route(x.url)}>
                 {x.title}
                 <Icon name="external" size={15} />
               </a>

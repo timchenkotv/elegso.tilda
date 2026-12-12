@@ -53,7 +53,7 @@ export const searchPages = [
   { label: 'Юрист по лизингу', url: hub, scope: 'Практика', hint: 'лизинговые споры главная' },
   ...topics.map((t) => ({ label: t.question, url: pathFor(t), scope: t.menu, hint: t.intro })),
   { label: 'Калькулятор сальдо', url: balanceUrl, scope: 'Инструмент', hint: 'расчёт платежи аванс' },
-  { label: 'Калькулятор неустойки', url: penaltyUrl, scope: 'Инструмент', hint: 'пени проценты просрочка' },
+  { label: 'Калькулятор задолженности и неустойки', url: penaltyUrl, scope: 'Инструмент', hint: 'пени проценты просрочка начисления оплаты ставки печать' },
   { label: 'Стоимость услуг', url: hub + 'stoimost/', scope: 'Консультация', hint: 'цена сколько тариф' },
   {
     label: 'Команда · Тимченко Тимур Васильевич',

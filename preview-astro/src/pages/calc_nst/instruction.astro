@@ -1,0 +1,24 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import source from '../../../../www/calc_nst/instruction/index.html?raw';
+const content = source.split('<main id="content">')[1].split('</main>')[0]
+  .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, '')
+  .replace(/Нажмите <strong>«Новая строка»<\/strong>, если операций несколько\./g, 'Для следующей операции заполните свободную строку внизу таблицы.')
+  .replaceAll('Таблица сама пересортирует строки.', 'Заголовок «Дата» меняет порядок строк.')
+  .replaceAll('после сохранения калькулятор сортирует операции по дате', 'заголовок «Дата» сортирует операции')
+  .replaceAll('Импорт/Экспорт данных', 'Файл расчёта').replaceAll('Экспорт данных', 'Сохранить в файл').replaceAll('Импорт данных', 'Загрузить из файла')
+  .replace('<span class="key">Новая строка</span>', '').replaceAll('⋮ Меню строки','••• Действия со строкой');
+const sections = [...content.matchAll(/<section class="section" id="([^"]+)">[\s\S]*?<h2>([^<]+)<\/h2>/g)];
+---
+<Desk title="Как рассчитать задолженность и неустойку" description="Инструкция к таблицам, ставкам, отчёту и печатной форме ЭЛЕГСО." crumb="Инструкция" parent={{url:'/calc_nst/', label:'Калькулятор'}}>
+  <Hero title="Как пользоваться калькулятором" eyebrow="Инструкция" compact/>
+  <div class="area guide"><a class="btn primary" href="/calc_nst/">Перейти к расчёту</a><nav class="guide-nav" aria-label="Содержание">{sections.map(s=><a href={'#'+s[1]}>{s[2]}</a>)}</nav><div set:html={content}/></div>
+</Desk>
+<style is:global>
+  .guide {max-width:1050px}.guide-nav {display:grid;gap:5px;margin:16px 0}.guide section {padding:20px 0;border-top:1px solid var(--line)}
+  .guide h2,.guide h3 {color:var(--blue-dark);margin:.5em 0}.guide p,.guide ol,.guide ul,.guide .faq {margin:8px 0}
+  .guide .step-label,.guide figcaption {color:var(--muted);font-size:.88rem}.guide .doc-card,.guide .metric,.guide .flow-card,.guide .compact-rule,.guide .callout {padding:12px 15px;margin:9px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+  .guide :is(.doc-card,.metric,.flow-card,.callout) > strong {display:block}.guide .example-table {overflow:auto}.guide table {border-collapse:collapse;width:100%;font-size:.9rem}.guide td,.guide th {border:1px solid var(--line);padding:7px}.guide th {background:#edf2fb}
+  .guide .key {display:inline-block;margin:3px;padding:4px 8px;border:1px solid var(--line);border-radius:4px}
+</style>

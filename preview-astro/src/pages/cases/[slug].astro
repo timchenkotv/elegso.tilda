@@ -2,7 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
-import { cases, casesUrl, caseUrl } from '../../data/catalog';
+import { cases, casesUrl } from '../../data/catalog';
 import { hub } from '../../data/practice';
 export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 const { item: c } = Astro.props;
@@ -100,8 +100,7 @@ function actLabel(filename: string) {
       <div class="link-list panel">
         <a href={casesUrl}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={hub}
           >Лизинговые споры <Icon name="arrow" size={16} /></a
-        ><a href={'https://elegso.ru' + caseUrl(c.slug)}
-          >Публикация ЭЛЕГСО <Icon name="external" size={15} /></a>
+        >
       </div>
     </aside>
   </div>

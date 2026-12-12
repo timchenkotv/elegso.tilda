@@ -41,7 +41,7 @@ const extra = [
           open={
             i === 0 ||
             topics.some((t) => t.group === i && (route === pathFor(t) || route === t.old)) ||
-            (i === 1 && [balanceUrl, penaltyUrl].includes(route))
+            (i === 1 && [balanceUrl, penaltyUrl, '/calc_nst/', '/calc_nst/instruction/'].includes(route))
           }
         >
           <summary title={label}>
@@ -64,7 +64,7 @@ const extra = [
                 <a href={balanceUrl} aria-current={current(balanceUrl)}>
                   Калькулятор сальдо
                 </a>
-                <a href={penaltyUrl} aria-current={current(penaltyUrl)}>
+                <a href={penaltyUrl} aria-current={current(penaltyUrl) || current('/calc_nst/')}>
                   Калькулятор неустойки
                 </a>
               </>

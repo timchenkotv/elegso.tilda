@@ -1,0 +1,17 @@
+.print-action {
+  margin: 8px;
+  padding: 8px 14px;
+  background: #133da6;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+@media print {
+  .print-action { display: none; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  tr { break-inside: avoid; }
+  tbody td, thead tr.sub th, tfoot td { font-size: 8pt; padding: 2px; }
+  thead tr.grp th { font-size: 8.5pt; }
+}

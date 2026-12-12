@@ -1,0 +1,21 @@
+[Unit]
+Description=ELEGSO preview calculator
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=elegso_calc_preview
+Group=elegso_calc_preview
+WorkingDirectory=/opt/elegso-calc-preview/current
+ExecStart=/usr/bin/python3 -B /opt/elegso-calc-preview/current/serve.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

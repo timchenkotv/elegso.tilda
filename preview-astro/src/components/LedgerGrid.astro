@@ -1,0 +1,39 @@
+---
+import { labels } from '../calculator/api.js';
+const { rates = false } = Astro.props;
+const tabs = rates ? ['penalty','cb_rate','avg_loan_rate','yield_rate'] : ['accruals','payments'];
+const id = rates ? 'elegso-indicators' : 'elegso-charges-payments';
+const title = rates ? 'Ставки и показатели' : 'Начисления и оплаты';
+---
+<section class="calc-panel ledger" id={id} data-ledger={tabs[0]}>
+  <div class="calc-head"><h2>{title}</h2><span class="elegso-actions"></span></div>
+  <p class="calc-note">{rates ? 'Укажите дату начала действия и единицу измерения. Для новой ставки заполните следующую строку.' : 'Введите дату и сумму прямо в ячейки. Следующая строка появится автоматически.'}</p>
+  <div class="elegso-tabs ledger-tabs" role="tablist" aria-label={title}>
+    {tabs.map((key,i) => <button type="button" role="tab" id={'tabbtn-'+key} aria-controls={id+'-panel'} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1} data-tab={key}>{labels[key]}</button>)}
+  </div>
+  <div id={id+'-panel'} role="tabpanel" aria-labelledby={'tabbtn-'+tabs[0]}>
+    <div class="ledger-scroll" role="region" aria-label={title} tabindex="0">
+      <table>
+        <colgroup><col class="c-index"/><col class="c-date"/><col class="c-number"/>{rates && <col class="c-unit"/>}<col class="c-comment"/><col class="c-action"/></colgroup>
+        <thead><tr><th scope="col">№</th><th scope="col" aria-sort="ascending"><button type="button" data-sort title="Изменить порядок по дате">Дата <span>↑</span></button></th><th scope="col">{rates ? 'Значение' : 'Сумма, ₽'}</th>{rates && <th scope="col">Единица измерения</th>}<th scope="col">Комментарий</th><th scope="col"><span class="sr-grid">Действия со строкой</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="ledger-foot"><p role="status" data-grid-status>Загружаем таблицу…</p><button data-retry hidden type="button">Повторить</button><button type="button" data-clear>Очистить таблицу</button></div>
+  <template>
+    <tr><th scope="row" data-index></th><td><input type="date" aria-label="Дата" data-field="dt" min="1900-01-01" max="2200-12-31"/></td>
+    <td><div class="number-cell"><input type="text" inputmode="decimal" autocomplete="off" aria-label={rates?'Значение':'Сумма'} data-field="value" placeholder="0,00"/><button type="button" data-expr title="Арифметическое выражение" aria-label="Вычислить значение">=</button></div></td>
+    {rates && <td><select aria-label="Единица измерения" data-field="unit_code"></select></td>}
+    <td><input type="text" data-field="comment" aria-label="Комментарий" placeholder="Комментарий"/></td>
+    <td><button class="row-menu" type="button" aria-label="Действия со строкой" aria-haspopup="dialog" data-row-menu>•••</button></td></tr>
+  </template>
+  <dialog data-row-dialog aria-label="Действия со строкой"><form method="dialog">
+    <h3>Действия со строкой</h3>
+    <button value="above">Вставить строку выше</button><button value="below">Вставить строку ниже</button><button value="clone">Скопировать на следующий месяц</button><button value="delete">Удалить строку</button><button value="cancel">Закрыть</button>
+  </form></dialog>
+  <dialog data-expr-dialog aria-label="Вычислить значение"><form method="dialog">
+    <h3>Вычислить значение</h3><label>Выражение<input data-expression placeholder="1000 + 200 × 1,2" autocomplete="off"/></label>
+    <p data-math-error role="alert"></p><button value="apply" class="btn primary">Вычислить</button><button value="cancel" formnovalidate>Отмена</button>
+  </form></dialog>
+</section>

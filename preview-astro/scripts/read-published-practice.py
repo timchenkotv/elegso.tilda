@@ -87,7 +87,7 @@ def read_detail(item):
                 # The public tree gives every file a descriptive name before its preview slide.
                 label = next((n.plain() for n in link.nodes() if n.tag == "b" and n.plain()), None)
                 name = label or link.attrs.get("download") or Path(path.path).name
-                materials.append({"url": url,"name": name})
+                materials.append({"url": path.path,"name": name})
                 seen.add(url)
     if not sections: raise ValueError(f"Missing public text for {slug}")
     return {key:item.get(key) for key in ("slug","title","excerpt","outcome_label","document_date","formatted_date","case_number","category","protected_interest_label")} | {"sections": sections, "materials": materials}
