@@ -43,7 +43,10 @@ const companyLinks = [companyPage, missionPage, teamPage];
   <div class="side-bottom">
     <a href={dial} class="side-phone" title={phone}><Icon name="phone" size={20}/><strong>{phone}</strong></a>
     <a class="side-office" href="https://law.elegso.ru/" title="Личный кабинет"><Icon name="account" size={19}/><span>Личный кабинет</span><Icon name="external" size={13}/></a>
-    <button class="side-fold" type="button" aria-expanded="true" aria-label="Свернуть меню"><Icon name="collapse" size={17}/><span>Свернуть меню</span></button>
+    <div class="side-actions">
+      <button class="side-tool side-fold" type="button" aria-controls="navigation" aria-expanded="true" aria-label="Свернуть меню" hidden><Icon name="collapse" size={19}/></button>
+      <a class="side-tool side-top" href="#page-top" aria-label="В начало страницы"><Icon name="top" size={19}/></a>
+    </div>
   </div>
 </aside>
 <a class="shade" href="#main" aria-label="Закрыть меню" tabindex="-1"></a>

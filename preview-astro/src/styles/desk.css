@@ -340,8 +340,7 @@ h2[id] {
 }
 .nav-main,
 .nav-branch summary,
-.side-bottom > a,
-.side-fold {
+.side-bottom > a {
   color: inherit;
   display: flex;
   align-items: center;
@@ -353,8 +352,7 @@ h2[id] {
   border-radius: 5px;
 }
 .sidebar a:hover,
-.nav-branch summary:hover,
-.side-fold:hover {
+.nav-branch summary:hover {
   color: white;
   background: #ffffff0d;
   text-decoration: none;
@@ -414,17 +412,51 @@ h2[id] {
   margin-left: auto;
   width: 13px;
 }
-.side-bottom .side-fold {
-  background: none;
-  border: 0;
-  color: #aeb9c9;
-  font-size: 0.72rem;
-  min-height: 32px;
-  width: 100%;
-  margin-top: 2px;
+.side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0 1px;
 }
-.side-fold svg {
-  width: 16px;
+.side-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #627083;
+  border-radius: 50%;
+  background: #ffffff06;
+  color: #edf0f6;
+}
+.side-tool::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  bottom: calc(100% + 5px);
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #f5f7fb;
+  color: #172032;
+  box-shadow: 0 1px 6px #0003;
+  font: 500 .78rem/1.4 var(--sans);
+  pointer-events: none;
+  visibility: hidden;
+}
+.side-tool:focus-visible::after {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .side-tool:hover {
+    border-color: #bdcce1;
+    background: #ffffff12;
+  }
+  .side-tool:hover::after {
+    visibility: visible;
+  }
 }
 .topbar {
   min-height: 46px;
@@ -1109,9 +1141,17 @@ h2[id] {
   .folded .side-search,
   .folded .nav-main,
   .folded .nav-branch summary,
-  .folded .side-bottom > a,
-  .folded .side-fold {
+  .folded .side-bottom > a {
     justify-content: center;
+  }
+  .folded .side-actions {
+    justify-content: center;
+    margin-inline: -9px;
+    gap: 3px;
+  }
+  .folded .side-tool {
+    width: 35px;
+    height: 35px;
   }
   .folded .side-fold svg {
     rotate: 180deg;
@@ -1244,8 +1284,9 @@ h2[id] {
   .contact-top {
     font-size: 0.73rem;
   }
-  .side-bottom .side-fold {
-    display: none;
+  .side-tool {
+    width: 44px;
+    height: 44px;
   }
   .hero-copy h1 {
     font-size: clamp(3.25rem, 7.9vw, 5.5rem);

@@ -62,7 +62,7 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
   </head>
   <body
     ><a class="skip" href="#main">Перейти к содержанию</a><Sidebar />
-    <div class="workspace">
+    <div class="workspace" id="page-top">
       <header class="phone-header">
         <a
           class="drawer-open"
@@ -109,8 +109,15 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
       const content = document.querySelector<HTMLElement>('.workspace')!;
       const fold = panel.querySelector<HTMLButtonElement>('.side-fold')!;
       const mobile = matchMedia('(max-width: 980px)');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      function syncFoldControl() {
+        const expanded = mobile.matches ? document.body.classList.contains('drawer-on') : !document.body.classList.contains('folded');
+        fold.setAttribute('aria-expanded', String(expanded));
+        fold.setAttribute('aria-label', mobile.matches ? 'Закрыть меню' : expanded ? 'Свернуть меню' : 'Развернуть меню');
+      }
       function drawer(open: boolean, focus = true) {
         document.body.classList.toggle('drawer-on', open);
+        syncFoldControl();
         opener.setAttribute('aria-expanded', String(open));
         content.inert = open;
         panel.inert = mobile.matches && !open;
@@ -135,7 +142,16 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
         });
       panel.addEventListener('click', (e) => {
         const a = (e.target as Element).closest('a');
-        if (a && a !== closer && document.body.classList.contains('drawer-on')) drawer(false, false);
+        if (!a || a === closer || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (document.body.classList.contains('drawer-on')) drawer(false, false);
+        if (a.classList.contains('side-top')) {
+          e.preventDefault();
+          // Let the mobile drawer release its document scroll lock first.
+          requestAnimationFrame(() => {
+            document.getElementById('main')!.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+          });
+        }
       });
       document.addEventListener('keydown', (e) => {
         if (!document.body.classList.contains('drawer-on')) return;
@@ -159,14 +175,16 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
       });
       function setFold(value: boolean) {
         document.body.classList.toggle('folded', value);
-        fold.setAttribute('aria-expanded', String(!value));
-        fold.setAttribute('aria-label', value ? 'Развернуть меню' : 'Свернуть меню');
-        fold.title = fold.getAttribute('aria-label')!;
+        syncFoldControl();
       }
       try {
         setFold(localStorage.getItem('elegso.practice.sidebar') === 'folded');
       } catch {}
       fold.addEventListener('click', () => {
+        if (mobile.matches) {
+          drawer(false);
+          return;
+        }
         const v = !document.body.classList.contains('folded');
         setFold(v);
         try {
@@ -184,5 +202,6 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
         });
       mobile.addEventListener('change', () => drawer(false, false));
       drawer(false, false);
+      fold.hidden = false;
     </script></body>
 </html>
