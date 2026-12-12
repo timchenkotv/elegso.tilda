@@ -197,6 +197,7 @@ class CasePublisherTests(unittest.TestCase):
         (release / "cases").mkdir(parents=True)
         (release / "cases/index.html").write_text("catalogue", encoding="utf-8")
         (release / "cases/carousel.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
+        (release / "cases/search-index.json").write_text('{"version":1,"items":[]}', encoding="utf-8")
         (release / "sitemap.xml").write_text("<urlset/>", encoding="utf-8")
         manifest = {
             "light_check_version": publisher.LIGHT_CHECK_VERSION,

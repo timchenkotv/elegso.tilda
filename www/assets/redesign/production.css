@@ -39,8 +39,9 @@ body.elegso-redesign :is(.new-service-section,#contact,#service-content){scroll-
   }
 }
 
-/* One compact header; native details menus stay available without a UI library. */
-body.elegso-redesign #allrecords .site-header{position:sticky;top:0;z-index:80;display:block;height:var(--header);width:100%;margin:0;padding:0;border:0;border-bottom:1px solid var(--white-line);border-radius:18px 18px 0 0;background:linear-gradient(100deg,#07352b,#092d25 75%,#12392f);color:#f1eddf;font-family:Ubuntu,Arial,sans-serif}
+/* The shell clips the masthead's corners at the top of the page. Once sticky,
+   the masthead needs opaque square corners over the scrolling content. */
+body.elegso-redesign #allrecords .site-header{position:sticky;top:0;z-index:80;display:block;height:var(--header);width:100%;margin:0;padding:0;border:0;border-bottom:1px solid var(--white-line);border-radius:0;background:linear-gradient(100deg,#07352b,#092d25 75%,#12392f);color:#f1eddf;font-family:Ubuntu,Arial,sans-serif}
 body.elegso-redesign .site-header .header-inner{height:100%;gap:clamp(16px,1.8vw,28px);position:static;display:flex;align-items:center}
 body.elegso-redesign .site-header .brand{min-width:166px;gap:10px;color:#f1eee2}
 body.elegso-redesign .site-header .brand img{width:33px;height:44px;object-fit:contain}
@@ -235,7 +236,6 @@ body.elegso-redesign .new-service-sources a{color:#8c3c2d;text-underline-offset:
 @media(max-width:767px){
  body.elegso-redesign{--header:65px;--public-gutter:20px;padding:0;background:#062c24}
  body.elegso-redesign #allrecords.site-shell{width:100%;border:0;border-radius:0;box-shadow:none}
- body.elegso-redesign #allrecords .site-header{border-radius:0}
  body.elegso-redesign .site-header .brand{min-width:0;gap:8px}
  body.elegso-redesign .site-header .brand img{width:29px;height:39px}
  body.elegso-redesign .site-header .brand-word{font-size:20px}

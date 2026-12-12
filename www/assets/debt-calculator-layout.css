@@ -9,6 +9,12 @@
   letter-spacing: -.035em;
 }
 
+.debt-calculator-explanation {
+  text-align: center;
+  background: linear-gradient(rgba(229, 220, 208, .9), rgba(229, 220, 208, .9)),
+    url('/_external/static.tildacdn.com/tild6636-3964-4461-b137-336337656463/---2.jpg') center / cover;
+}
+
 .debt-calculator-guide {
   margin: 0;
   padding: 12px var(--public-gutter, 20px);

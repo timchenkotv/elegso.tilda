@@ -26,10 +26,12 @@ from typing import Any, Iterable
 
 SITE_ORIGIN = "https://elegso.ru"
 DEFAULT_API_BASE = "https://law.elegso.ru/api/v1/public/legal-case-announcements"
-ASSET_VERSION = "20261104-static-materials-1"
+ASSET_VERSION = "20261210-card-thumbnails-search-1"
 CASE_ILLUSTRATION_FALLBACK = "/assets/redesign/leasing-balance.webp"
+CARD_THUMBNAIL_VERSION = "webp-720x405-q78-v1"
+CARD_THUMBNAIL_SIZE = (720, 405)
 MAX_PUBLIC_MATERIAL_BYTES = 64 * 1024 * 1024
-LIGHT_CHECK_VERSION = 1
+LIGHT_CHECK_VERSION = 2
 MATERIAL_CONTENT_TYPES = {
     "application/pdf": "pdf",
     "image/jpeg": "jpg",
@@ -597,6 +599,17 @@ def card_search_text(case: dict[str, Any]) -> str:
     return plain_text(" ".join(str(value or "") for value in values)).lower()
 
 
+def render_search_index(cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Keep full public case text searchable without repeating it in card HTML."""
+    return {
+        "version": 1,
+        "items": [
+            {"slug": case["public_slug"], "search": card_search_text(case)}
+            for case in validate_cases(cases)
+        ],
+    }
+
+
 def metric(icon: str, label: str, value: str) -> str:
     return (
         '<div class="case-metric">'
@@ -614,10 +627,10 @@ def render_case_card(case: dict[str, Any], index: int) -> str:
     protected = decimal(case.get("protected_interest_amount"))
     duration = case.get("duration_days")
     instances = case.get("court_instance_count")
-    search = card_search_text(case)
     number = str(case.get("court_case_number") or "").strip()
     number_label = f"Дело № {number.lstrip('№ ').strip()}" if number else "Практика ЭЛЕГСО"
     illustration_url = case_illustration_url(case)
+    card_image_url = case_card_illustration_url(case)
     illustration_alt = (
         first_text(case["illustration"].get("illustration_alt"), case.get("public_title"), fallback="Иллюстрация дела")
         if illustration_url else "Иллюстрация юридической практики"
@@ -632,9 +645,9 @@ def render_case_card(case: dict[str, Any], index: int) -> str:
     if not metrics:
         metrics.append(metric("§", "Результат", outcome_label(case.get("outcome_kind"))))
     return f"""
-      <article class="case-card" id="case-{escape(slug)}" tabindex="-1" data-case-card data-category="{escape(category.lower())}" data-search="{escape(search)}" style="--case-order:{index}">
+      <article class="case-card" id="case-{escape(slug)}" tabindex="-1" data-case-card data-category="{escape(category.lower())}" style="--case-order:{index}">
         <a class="case-card__surface" href="/cases/{escape(slug)}/" aria-label="Открыть историю дела: {escape(title)}">
-          <img class="case-card__image" src="{escape(illustration_url or CASE_ILLUSTRATION_FALLBACK)}" alt="{escape(illustration_alt)}" width="1600" height="900" loading="lazy" decoding="async">
+          <img class="case-card__image" src="{escape(card_image_url or CASE_ILLUSTRATION_FALLBACK)}" alt="{escape(illustration_alt)}" width="720" height="405" loading="lazy" decoding="async">
           <span class="case-card__badge" aria-hidden="true">{escape(number_label)}</span>
           <div class="case-card__top">
             <span class="case-outcome case-outcome--{escape(case.get('outcome_kind') or 'other')}">{escape(outcome_label(case.get('outcome_kind')))}</span>
@@ -1369,13 +1382,63 @@ def case_illustration_url(case: dict[str, Any]) -> str | None:
     return f"/cases/{case['public_slug']}/{filename}" if filename else None
 
 
+def card_thumbnail_filename(case: dict[str, Any]) -> str | None:
+    """Stable, versioned URL for a derivative; the ERP original keeps its SHA name."""
+    original = illustration_filename(case)
+    if not original:
+        return None
+    digest = hashlib.sha256(f"{CARD_THUMBNAIL_VERSION}:{original}".encode("ascii")).hexdigest()
+    return f"illustration-{digest}.webp"
+
+
+def case_card_illustration_url(case: dict[str, Any]) -> str | None:
+    filename = card_thumbnail_filename(case)
+    return f"/cases/{case['public_slug']}/{filename}" if filename else None
+
+
+def generate_card_thumbnail(case: dict[str, Any], destination: Path, previous: Path | None = None) -> None:
+    """Make a small browser image only after the exact original was verified."""
+    original_name = illustration_filename(case)
+    thumbnail_name = card_thumbnail_filename(case)
+    if not original_name or not thumbnail_name:
+        return
+    try:
+        from PIL import Image, ImageOps, UnidentifiedImageError
+    except ImportError as exc:
+        raise RuntimeError("Case thumbnails require python3-pil on the publisher host") from exc
+    cached = previous / "cases" / case["public_slug"] / thumbnail_name if previous else None
+    if cached and cached.is_file() and not cached.is_symlink() and 0 < cached.stat().st_size <= 1024 * 1024:
+        try:
+            with Image.open(cached) as image:
+                if image.format == "WEBP" and 0 < image.width <= CARD_THUMBNAIL_SIZE[0] and 0 < image.height <= CARD_THUMBNAIL_SIZE[1]:
+                    image.load()
+                    shutil.copyfile(cached, destination / thumbnail_name)
+                    return
+        except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+            # A damaged derivative can be rebuilt from the verified original.
+            pass
+    try:
+        with Image.open(destination / original_name) as original:
+            if original.width * original.height > 36_000_000:
+                raise ValueError("Published case illustration is too large to process")
+            original.load()
+            oriented = ImageOps.exif_transpose(original)
+            has_alpha = oriented.mode in {"RGBA", "LA"} or "transparency" in oriented.info
+            thumbnail = oriented.convert("RGBA" if has_alpha else "RGB")
+            thumbnail.thumbnail(CARD_THUMBNAIL_SIZE, Image.Resampling.LANCZOS, reducing_gap=3.0)
+            thumbnail.save(destination / thumbnail_name, format="WEBP", quality=78, method=6)
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
+        raise ValueError("Invalid published case illustration image; previous release retained") from exc
+
+
 def render_illustration(case: dict[str, Any]) -> str:
     href = case_illustration_url(case)
     if not href:
         return ""
+    thumbnail = case_card_illustration_url(case)
     alt = case["illustration"].get("illustration_alt") or case.get("public_title") or "Иллюстрация дела"
     return (f'<figure class="case-illustration"><a href="{escape(href)}" target="_blank" rel="noopener" title="Открыть оригинал">'
-        f'<img src="{escape(href)}" alt="{escape(alt)}" decoding="async"></a></figure>')
+        f'<img src="{escape(thumbnail)}" alt="{escape(alt)}" width="720" height="405" decoding="async"></a></figure>')
 
 
 def download_illustration(case: dict[str, Any], api_base: str, destination: Path, previous: Path | None = None) -> None:
@@ -1428,7 +1491,7 @@ def render_carousel_feed(cases: list[dict[str, Any]]) -> dict[str, Any]:
         currency = str(case.get("currency_code") or "RUB")
         duration = carousel_count(case.get("duration_days"))
         instances = carousel_count(case.get("court_instance_count"))
-        illustration_url = case_illustration_url(case)
+        illustration_url = case_card_illustration_url(case)
         illustration = (
             {
                 "url": illustration_url,
@@ -1684,6 +1747,7 @@ def light_check_release(
         required = [
             active / "cases" / "index.html",
             active / "cases" / "carousel.json",
+            active / "cases" / "search-index.json",
             active / "sitemap.xml",
         ]
         if (
@@ -1749,6 +1813,7 @@ def write_release(
                 destination = cases_dir / str(case["public_slug"])
                 destination.mkdir()
                 download_illustration(case, api_base, destination, current.resolve() if current.is_symlink() else None)
+                generate_card_thumbnail(case, destination, current.resolve() if current.is_symlink() else None)
                 mirror_case_materials(case, api_base, destination, current.resolve() if current.is_symlink() else None)
                 (destination / "index.html").write_text(
                     render_detail(chrome, case, api_base), encoding="utf-8"
@@ -1758,6 +1823,10 @@ def write_release(
             # A failed download/check never exposes a partial static projection.
             (cases_dir / "carousel.json").write_text(
                 json.dumps(render_carousel_feed(cases), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "\n",
+                encoding="utf-8",
+            )
+            (cases_dir / "search-index.json").write_text(
+                json.dumps(render_search_index(cases), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + "\n",
                 encoding="utf-8",
             )
             (temp / "sitemap.xml").write_text(render_sitemap(source_root, cases), encoding="utf-8")

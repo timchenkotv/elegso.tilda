@@ -11,12 +11,29 @@ unchanged. No employee/client IP is used.
 Case illustrations are selected separately in the announcement's Publication and
 SEO tab in INELSIBI.PRAVO. The publisher receives only an explicitly published
 descriptor, downloads the exact original into the generated case directory and
-checks byte size and SHA-256. It never resizes or re-encodes the binary. A small
-left-aligned image appears at the start of the case summary; clicking opens the
-original. Same-SHA originals are reused from the preceding release, and a failed
-download/check retains the whole previous release. Clearing the selection removes
-the image on the next successful publication. Existing public caches are not a
-confidential-file revocation mechanism.
+checks byte size and SHA-256. The original is never resized or re-encoded. After
+verification, the publisher creates a separate, versioned 720 × 405 WebP
+thumbnail for catalogue cards, the shared carousel feed and the displayed image
+on case detail pages. Clicking a detail image opens the exact original. Same-SHA
+originals and valid version-matched WebP thumbnails are reused from the preceding
+release; any failed download, verification or thumbnail conversion
+retains the whole previous release. Clearing the selection removes both files on
+the next successful publication. Existing public caches are not a confidential-file
+revocation mechanism.
+
+The publisher host needs the system Python Pillow package with WebP support before
+deploying this version:
+
+```bash
+sudo apt-get install python3-pil
+/usr/bin/python3 -c 'from PIL import Image; assert Image.registered_extensions()[".webp"] == "WEBP"'
+```
+
+The catalogue HTML contains titles, summaries and metadata. Full public case
+search text lives in `/cases/search-index.json` and is requested only when a
+visitor types a search term. Category filtering does not request that file.
+The search index is built inside the same atomic release as the cards, carousel
+feed and case pages.
 
 `publish.py` reads only the anonymous public API of INELSIBI.PRAVO. Drafts,
 unreviewed announcements and unpublished material nodes cannot enter the site

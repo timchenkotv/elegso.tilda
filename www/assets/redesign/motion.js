@@ -14,6 +14,7 @@
   try { enabled = localStorage.getItem('previewmotion') !== 'off'; } catch {}
   let visible = false;
   let frameId = 0;
+  let scrollTimer = 0;
   let previous = 0;
   let time = 0;
   let width = 1;
@@ -52,12 +53,13 @@
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    if (canvas && context) {
+    if (canvas && context && (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr))) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     const count = coarse.matches || width < 768 ? 9 : 21;
+    if (particles.length === count) return;
     particles = Array.from({ length: count }, () => ({
       x: Math.random() - .5,
       y: Math.random() * 2 - 1,
@@ -93,7 +95,7 @@
 
   function render(timestamp) {
     frameId = 0;
-    if (!canAnimate()) return;
+    if (!canAnimate() || scrollTimer) return;
     if (timestamp - previous >= 1000 / 30) {
       const delta = Math.min((timestamp - previous) / 1000 || 0, .08);
       previous = timestamp;
@@ -125,6 +127,26 @@
     for (const name of ['--card-rx','--card-ry','--card-light-x','--card-light-y']) card.style.removeProperty(name);
   }
 
+  function startFrames() {
+    if (!canAnimate() || scrollTimer || frameId) return;
+    previous = performance.now();
+    frameId = requestAnimationFrame(render);
+  }
+
+  // Keep the exact frame on screen during native scrolling, including touch inertia.
+  // Hiding or resetting the light layers here would itself produce a flash.
+  function freezeWhileScrolling() {
+    if (!canAnimate()) return;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      scrollTimer = 0;
+      startFrames();
+    }, 180);
+  }
+  window.addEventListener('scroll', freezeWhileScrolling, { passive: true });
+
   function reconcile() {
     const active = canAnimate();
     root.dataset.previewMotion = enabled && !reduced.matches ? 'on' : 'off';
@@ -136,7 +158,7 @@
       const label = button.querySelector('[data-motion-label]');
       if (label) label.textContent = enabled && !reduced.matches ? 'Движение: вкл.' : 'Движение: выкл.';
     }
-    if (active && !frameId) { previous = performance.now(); frameId = requestAnimationFrame(render); }
+    if (active) startFrames();
     if (!active && frameId) { cancelAnimationFrame(frameId); frameId = 0; }
     if (!active) airProperties.forEach(name => hero.style.removeProperty(name));
     if (!enabled || reduced.matches) {
@@ -149,7 +171,7 @@
   }
 
   hero.addEventListener('pointermove', event => {
-    if (!enabled || reduced.matches || coarse.matches || event.pointerType === 'touch') return;
+    if (scrollTimer || !enabled || reduced.matches || coarse.matches || event.pointerType === 'touch') return;
     const rect = hero.getBoundingClientRect();
     targetX = clamp((event.clientX - rect.left) / rect.width * 2 - 1, -1, 1);
     targetY = clamp((event.clientY - rect.top) / rect.height * 2 - 1, -1, 1);

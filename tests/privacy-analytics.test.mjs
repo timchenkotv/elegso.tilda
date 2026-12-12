@@ -17,6 +17,10 @@ function node() {
   return {
     events, attrs: {}, children: [], textContent: '', isConnected: true, hidden: false, checked: false,
     setAttribute(name, value) { this.attrs[name] = value; },
+    getAttribute(name) { return this.attrs[name] ?? null; },
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
+    removeAttribute(name) { delete this.attrs[name]; },
+    toggleAttribute(name, force) { if (force) this.attrs[name] = ''; else delete this.attrs[name]; },
     addEventListener(name, callback) { events.set(name, [...(events.get(name) || []), callback]); },
     emit(name, event = {}) { (events.get(name) || []).forEach(callback => callback(event)); },
     appendChild(child) { this.children.push(child); child.parentNode = this; },
@@ -42,7 +46,8 @@ function runtime({ inline = config, published = null, stored = null, storageBloc
     createElement(tag) {
       const result = node(); result.tagName = tag;
       if (tag === 'section') {
-        for (const key of ['analytics', 'settings', 'status', 'accept', 'reject', 'save', 'close', 'dismiss', 'notice', 'title']) controls.set(`[data-esp-${key}]`, node());
+        for (const key of ['analytics', 'settings', 'status', 'accept', 'reject', 'save', 'close', 'dismiss', 'notice', 'title', 'expand']) controls.set(`[data-esp-${key}]`, node());
+        controls.get('[data-esp-expand]').hidden = true;
         controls.set('[id="esp-options"]', Object.assign(node(), { hidden: true }));
         result.querySelector = selector => controls.get(selector);
       }
@@ -50,6 +55,7 @@ function runtime({ inline = config, published = null, stored = null, storageBloc
     },
   });
   const window = Object.assign(node(), {
+    scrollY: 0,
     location: {
       href: 'https://elegso.ru/calc_nst/?private=value#report', origin: 'https://elegso.ru', pathname: '/calc_nst/',
       assigned: '', assign(value) { this.assigned = value; },
@@ -149,6 +155,20 @@ test('acceptance and rejection persist the panel choice but never gate analytics
   assert.ok(second.loader());
 });
 
+test('unanswered cookie notice shrinks on scroll and remains reopenable', () => {
+  const state = runtime();
+  assert.equal(state.panel.hidden, false);
+  state.window.scrollY = 400;
+  state.window.emit('scroll');
+  assert.ok(Object.hasOwn(state.panel.attrs, 'data-collapsed'));
+  assert.equal(state.controls.get('[data-esp-expand]').hidden, false);
+  state.click('expand');
+  assert.equal(Object.hasOwn(state.panel.attrs, 'data-collapsed'), false);
+  state.click('reject');
+  assert.equal(state.panel.hidden, true);
+  assert.ok(state.loader());
+});
+
 test('stored choice hides the automatic panel while footer settings can reopen it', () => {
   const now = Date.now();
   const stored = { version: config.consentVersion, necessary: true, analytics: false, choiceId: randomUUID(),
@@ -227,6 +247,17 @@ test('local fonts and future case/finalize generators cannot reintroduce Google 
   const fonts = fs.readFileSync(path.join(root, 'www/assets/site-fonts.css'), 'utf8');
   assert.ok(!/https?:|@import/.test(fonts));
   for (const match of fonts.matchAll(/url\('([^']+)'\)/g)) assert.ok(fs.existsSync(path.join(root, 'www', match[1])));
+  for (const face of ['Ubuntu-Light', 'Ubuntu-Regular', 'Ubuntu-Medium', 'Ubuntu-Bold', 'Ubuntu-LightItalic', 'Ubuntu-Italic', 'Ubuntu-MediumItalic', 'Ubuntu-BoldItalic', 'Prata-Regular']) {
+    const woff = `/assets/fonts/${face}-derivative-ELEGSO.woff2`;
+    const ttf = `/assets/fonts/${face}.ttf`;
+    assert.ok(fonts.includes(`src:url('${woff}') format('woff2'),url('${ttf}') format('truetype')`), `${face}: WOFF2 before legacy TTF`);
+    assert.equal(fs.readFileSync(path.join(root, 'www', woff)).toString('ascii', 0, 4), 'wOF2', `${face}: valid WOFF2 signature`);
+  }
+  assert.doesNotMatch(fonts, /unicode-range/i, 'each weight uses one complete WOFF2 face');
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'www/assets/redesign/ui.css'), 'utf8'), /@font-face/i, 'the redesign must not duplicate full font-face declarations');
+  const leasingPage = applyPrivacyAnalytics('<html><head></head><body data-page="leasing_lawyer"></body></html>', build);
+  assert.equal((leasingPage.match(/href="\/assets\/site-fonts\.css/g) || []).length, 1);
+  assert.doesNotMatch(leasingPage, /leasing-fonts\.css/, 'the leasing page must use the shared font sheet only');
   assert.ok(fs.existsSync(path.join(root, 'www/assets/fonts/Ubuntu-LICENCE.txt')));
   assert.ok(fs.existsSync(path.join(root, 'www/assets/fonts/Prata-OFL.txt')));
   const cases = fs.readFileSync(path.join(root, 'ops/case-publisher/publish.py'), 'utf8');
