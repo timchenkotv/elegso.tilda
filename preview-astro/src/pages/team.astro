@@ -4,16 +4,136 @@ import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import { members } from '../data/company';
-import { dial } from '../data/practice';
+
+const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
 ---
-<Desk title="Команда ЭЛЕГСО — Тимченко Тимур Васильевич" description="Руководитель юридической группы ЭЛЕГСО. Стратегия экономических споров и судебное представительство." crumb="Команда">
+<Desk title="Руководящий состав ООО «ЮК ЭЛЕГСО»" description="Кто руководит юридической компанией ЭЛЕГСО, как распределена работа по делам и как связаться с командой." crumb="Команда">
   <Hero title="Команда" accent="ЭЛЕГСО" eyebrow="О компании" compact/>
-  {members.map(member=><section id={member.id} class="area profile-grid">
-    <Image src={member.photo} widths={[320,480,690]} sizes="(max-width:620px) 85vw, 32vw" alt={member.name} loading="lazy"/>
-    <div><p class="label">{member.role}</p><h2 class="section-title">{member.name}</h2><p class="body-copy">{member.intro}</p>
-      <h3 class="sub-heading" id="approach">Стратегия и личное участие.</h3><ul class="detail-list">{member.work.map(w=><li><Icon name={w.icon}/><div><strong>{w.title}</strong><p>{w.text}</p></div></li>)}</ul>
-      <details class="disclosure"><summary>Профессиональный путь</summary><div class="body-copy" set:html={member.bio}/></details>
-      <div class="row-links more-link"><a href={dial} class="btn primary">Обсудить дело <Icon name="phone" size={15}/></a><a href="/cases/" class="btn secondary">Успешный опыт <Icon name="arrow" size={16}/></a></div>
+  <section class="area roster" aria-labelledby="leaders">
+    <div class="roster-intro">
+      <h2 id="leaders" class="section-title">Руководящий состав ООО «ЮК ЭЛЕГСО»</h2>
+      <p>Над делом клиента работают юристы и помощники нескольких отделов. Здесь можно познакомиться с руководителями и узнать, за что отвечает каждый из них.</p>
     </div>
-  </section>)}
+    <div class="roster-grid">
+      {members.map(member => (
+        <details class="team-member" id={member.id} name="team-profiles">
+          <summary>
+            <Image class="member-thumb" src={member.photo} width={156} height={156} quality={80} alt="" loading="lazy"/>
+            <span class="member-heading">
+              <strong>{member.name}</strong>
+              <span>{member.role}</span>
+            </span>
+            <span class="member-toggle"><Icon name="chevron" size={17}/></span>
+          </summary>
+          <div class="member-profile" id={member.id === 'timchenko' ? 'expert' : undefined}>
+            <figure class="member-frame">
+              <template><Image src={member.photo} widths={[320, 480, 690]} sizes={portraitSizes} quality={85} alt={member.name} loading="lazy"/></template>
+              <noscript><Image src={member.photo} widths={[320, 480, 690]} sizes={portraitSizes} quality={85} alt={member.name} loading="lazy"/></noscript>
+            </figure>
+            <div class="member-copy">
+              <h3>Роль в команде</h3>
+              <p>{member.intro}</p>
+              {member.joined && <p class="member-since">В компании с <time datetime={member.joined.date}>{member.joined.label}</time>.</p>}
+              {member.education && <div><h3>Образование</h3>{member.education.map(item => <p>{item}</p>)}</div>}
+              {member.training && <div><h3>Дополнительная подготовка</h3>{member.training.map(item => <p>{item}</p>)}</div>}
+              {member.work && <div id="approach"><h3>Стратегия и личное участие</h3><ul class="detail-list">
+                {member.work.map(item => <li><Icon name={item.icon}/><div><strong>{item.title}</strong><p>{item.text}</p></div></li>)}
+              </ul></div>}
+              {member.bio && <details class="disclosure professional-path"><summary>Профессиональный путь</summary><div class="body-copy" set:html={member.bio}/></details>}
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="area pale team-method" id="legal-technology" aria-labelledby="method-title">
+    <div class="roster-intro">
+      <h2 class="section-title" id="method-title">Наша юридическая технология</h2>
+      <p>По каждому спору мы связываем три вещи — документы, движение денег и действия в суде. Так юрист может показать клиенту, откуда взялась спорная сумма и какими доказательствами подкреплена позиция.</p>
+    </div>
+    <ol class="method-steps">
+      <li><Icon name="docs"/><h3>Восстанавливаем события</h3><p>Сверяем договор, переписку и платежи. Собираем хронологию и отмечаем, каких документов ещё не хватает.</p></li>
+      <li><Icon name="calc"/><h3>Проверяем позицию</h3><p>Юристы проверяют расчёт и доводы обеих сторон. Обсуждаем с клиентом возможные требования, риски и цель спора.</p></li>
+      <li><Icon name="scale"/><h3>Ведём дело в суде</h3><p>Готовим документы к подаче, отслеживаем сроки и заседания. Когда суд выносит решение, разбираем его с клиентом.</p></li>
+    </ol>
+    <div class="team-practice">
+      <div><h3>Как это выглядит в конкретном деле</h3><p>В судебной практике ЭЛЕГСО собраны истории с исходной задачей, аргументами сторон и результатом.</p></div>
+      <a class="btn secondary" href="/cases/">Судебная практика <Icon name="arrow" size={16}/></a>
+    </div>
+  </section>
+  <section class="area team-practice" aria-labelledby="discuss-title">
+    <div><h2 id="discuss-title" class="section-title">Обсудить спор с командой</h2><p>Позвоните нам и расскажите, что произошло. Мы подскажем, какие документы подготовить и кто из юристов займётся вашим вопросом.</p></div>
+    <a class="btn primary" href="#contact">Связаться с нами <Icon name="down" size={16}/></a>
+  </section>
 </Desk>
+
+<script>
+  // Closed profiles only need a thumbnail, even in browsers that preload lazy images in disclosures.
+  for (const profile of document.querySelectorAll<HTMLDetailsElement>('.team-member')) {
+    const portrait = profile.querySelector('template')!;
+    function loadPortrait() {
+      if (!profile.open) return;
+      portrait.replaceWith(portrait.content);
+      profile.removeEventListener('toggle', loadPortrait);
+    }
+    profile.addEventListener('toggle', loadPortrait);
+    loadPortrait();
+  }
+</script>
+
+<style>
+  .roster-intro { max-width: 76ch; margin-bottom: clamp(18px, 2vw, 30px); }
+  .roster-intro p, .team-practice p { color: var(--muted); margin-top: .65rem; }
+  .roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .team-member { border: 1px solid var(--line); border-radius: 10px; background: white; }
+  .team-member[open] { grid-column: 1/-1; border-color: #a7b9d6; }
+  .team-member > summary {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+    gap: clamp(10px, 1.2vw, 20px); padding: clamp(12px, 1.4vw, 22px); cursor: pointer; list-style: none;
+    border-radius: inherit; min-height: 108px;
+  }
+  .team-member > summary::-webkit-details-marker { display: none; }
+  .team-member > summary:hover, .team-member[open] > summary { background: var(--surface); }
+  .team-member[open] > summary { border-radius: 9px 9px 0 0; }
+  .member-thumb { width: clamp(64px, 5.6vw, 80px); height: auto; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); }
+  .member-heading { display: grid; gap: 4px; }
+  .member-heading strong { color: var(--blue-dark); font: 400 clamp(1.03rem, 1.35vw, 1.4rem)/1.28 var(--serif); overflow-wrap: anywhere; }
+  .member-heading > span { font-size: .89rem; line-height: 1.35; color: var(--muted); }
+  .member-toggle { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; color: var(--blue); }
+  .team-member[open] .member-toggle { transform: rotate(180deg); }
+  .member-profile { display: grid; grid-template-columns: minmax(170px, .8fr) minmax(0, 1.65fr); align-items: start;
+    gap: clamp(20px, 3vw, 44px); padding: clamp(16px, 2.5vw, 36px); border-top: 1px solid var(--line); }
+  .member-frame { width: 100%; max-width: 315px; aspect-ratio: 1; margin-inline: auto; padding: 5px; border: 1px solid var(--line);
+    background: white; border-radius: 11px; box-shadow: 0 4px 16px #23325310; }
+  .member-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 6px; }
+  .member-copy { display: grid; gap: 14px; max-width: 72ch; }
+  .member-copy h3, .method-steps h3, .team-practice h3 { color: var(--ink); font: 500 1.06rem/1.35 var(--sans); }
+  .member-copy h3 + p { margin-top: 4px; }
+  .member-copy > h3 + p { margin-top: -10px; }
+  .member-since, .method-steps p { color: var(--muted); }
+  .member-copy .detail-list { margin-top: 8px; }
+  .professional-path { margin: 0; }
+  .method-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; }
+  .method-steps li { padding: clamp(16px, 1.7vw, 26px); border: 1px solid var(--line); background: white; border-radius: 9px; }
+  .method-steps svg { color: var(--blue); margin-bottom: 12px; }
+  .method-steps p { margin-top: 6px; font-size: .94rem; }
+  .team-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px 26px; }
+  .team-practice > div { flex: 1 1 320px; max-width: 72ch; }
+  .team-method .team-practice { margin-top: 22px; }
+  @media (max-width: 780px) {
+    .method-steps { grid-template-columns: 1fr; }
+    .method-steps li { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; }
+    .method-steps svg { grid-row: span 2; margin: 0; }
+    .method-steps p { margin: 0; }
+  }
+  @media (max-width: 640px) {
+    .roster-grid, .member-profile { grid-template-columns: minmax(0, 1fr); }
+    .team-member > summary { min-height: 92px; }
+    .member-frame { max-width: 300px; }
+  }
+  @media (max-width: 370px) {
+    .member-thumb { width: 50px; }
+    .team-member > summary { padding: 10px; gap: 8px; }
+  }
+</style>

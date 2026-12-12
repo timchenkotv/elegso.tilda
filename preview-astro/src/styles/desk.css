@@ -1027,20 +1027,6 @@ h2[id] {
 .muted {
   color: var(--muted);
 }
-.profile-grid {
-  display: grid;
-  grid-template-columns: minmax(180px, 0.77fr) minmax(0, 1.5fr);
-  gap: clamp(24px, 4vw, 65px);
-  align-items: start;
-}
-.profile-grid > img {
-  width: 100%;
-  max-width: 430px;
-  border-radius: 8px;
-}
-.profile-grid .section-title {
-  margin: 9px 0 13px;
-}
 .intro-line {
   max-width: 72ch;
   margin: 8px 0 18px;
@@ -1468,8 +1454,7 @@ h2[id] {
   .area {
     padding-block: 25px;
   }
-  .content-columns,
-  .profile-grid {
+  .content-columns {
     grid-template-columns: minmax(0, 1fr);
   }
   .card-grid {
@@ -1533,9 +1518,6 @@ h2[id] {
   .route-tabs a {
     font-size: 0.8rem;
     padding-block: 11px;
-  }
-  .profile-grid > img {
-    max-width: 320px;
   }
   .tool-form {
     grid-template-columns: 1fr;
