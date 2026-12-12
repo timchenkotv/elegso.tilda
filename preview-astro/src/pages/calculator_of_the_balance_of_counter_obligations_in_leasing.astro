@@ -1,16 +1,17 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
+import { balanceTitle } from '../data/practice';
 import { renderLeaseBalanceForm } from '../../../www/assets/lease-balance-form.js';
 import '../../../www/assets/lease-balance-calculator.css';
 ---
 
 <Desk
-  title="Калькулятор сальдо встречных обязательств по лизингу"
+  title={balanceTitle}
   description="Расчёт по договору выкупного лизинга с учётом аванса, платежей, цены реализации и затрат. Можно сохранить и распечатать результат."
-  crumb="Калькулятор сальдо"
+  crumb={balanceTitle}
 >
-  <Hero title="Калькулятор сальдо" eyebrow="Инструменты практики" compact />
+  <Hero title={balanceTitle} eyebrow="Инструменты практики" compact />
   <section id="rec1164640016" class="area lease-calculator-section" aria-label="Расчёт по договору">
     <div class="elegso-lease-shell" set:html={renderLeaseBalanceForm()} />
     <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>

@@ -4,7 +4,7 @@ import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import Situations from '../../components/Situations.astro';
 import CaseCards from '../../components/CaseCards.astro';
-import { hub, balanceUrl, penaltyTitle, penaltyUrl } from '../../data/practice';
+import { hub, balanceCardTitle, balanceTitle, balanceUrl, penaltyTitle, penaltyUrl } from '../../data/practice';
 import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from '../../data/catalog';
 ---
 
@@ -28,8 +28,8 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
           [
             balanceUrl,
             'calc',
-            'Сальдо после расторжения',
-            'Сведите платежи сторон и стоимость возвращённого предмета.',
+            balanceCardTitle,
+            'Расчёт сальдо встречных обязательств после расторжения договора лизинга.',
           ],
           [
             penaltyUrl,
@@ -126,7 +126,7 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
     <details class="disclosure">
       <summary>Можно ли вернуть часть внесённых платежей?</summary><div>
         После расторжения сопоставляют взаимные предоставления сторон. Для предварительной оценки понадобятся
-        график, выписки и данные о продаже предмета. <a href={balanceUrl}>Перейти к расчёту сальдо</a>
+        график, выписки и данные о продаже предмета. <a href={balanceUrl}>{balanceTitle}</a>
       </div>
     </details>
     <details class="disclosure">

@@ -1,7 +1,7 @@
 import decisions from './published-practice.json';
 import publications from '../../../content/publications/leasing.json';
 import originals from '../../../content/site-pages.json';
-import { balanceUrl, hub, pathFor, penaltyTitle, penaltyUrl, topics, type Topic } from './practice';
+import { balanceTitle, balanceUrl, hub, pathFor, penaltyTitle, penaltyUrl, topics, type Topic } from './practice';
 export const cases = decisions;
 export const leasingCases = cases.filter((c) => /лизинг|leasing/i.test(c.category + ' ' + c.title));
 export const articles = publications;
@@ -52,7 +52,7 @@ export const otherPractices = [
 export const searchPages = [
   { label: 'Юрист по лизингу', url: hub, scope: 'Практика', hint: 'лизинговые споры главная' },
   ...topics.map((t) => ({ label: t.question, url: pathFor(t), scope: t.menu, hint: t.intro })),
-  { label: 'Калькулятор сальдо', url: balanceUrl, scope: 'Инструмент', hint: 'расчёт платежи аванс' },
+  { label: balanceTitle, url: balanceUrl, scope: 'Инструмент', hint: 'расчёт после расторжения платежи аванс DL ДЛ' },
   { label: penaltyTitle, url: penaltyUrl, scope: 'Инструмент', hint: 'пени проценты просрочка начисления оплаты ставки печать контррасчёт несоразмерность снижение неустойки' },
   { label: 'Стоимость услуг', url: hub + 'stoimost/', scope: 'Консультация', hint: 'цена сколько тариф' },
   {

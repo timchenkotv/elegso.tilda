@@ -3,7 +3,7 @@ import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import { articles, libraryUrl, articleUrl } from '../../data/catalog';
-import { hub, balanceUrl, topics, pathFor } from '../../data/practice';
+import { hub, balanceTitle, balanceUrl, topics, pathFor } from '../../data/practice';
 export const getStaticPaths = () =>
   articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 const { article: a } = Astro.props;
@@ -13,7 +13,12 @@ function route(url: string) {
   if (url === hub || url === balanceUrl || articles.some((x) => articleUrl(x.slug) === url)) return url;
   return url.replace(/^https?:\/\/(?:www\.|site\.)?elegso\.ru(?=\/)/, '');
 }
-const adjust = (html: string) => html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + route(url) + '"');
+function adjust(html: string) {
+  const routed = html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + route(url) + '"');
+  return routed.replace(/(<a\b[^>]*\bhref="([^"]+)"[^>]*>)(калькулятор сальдо[^<]*)(<\/a>)/gi,
+    (link, open, url, label, close) =>
+      url === balanceUrl ? open + (label.startsWith('к') ? balanceTitle.toLowerCase() : balanceTitle) + close : link);
+}
 ---
 
 <Desk
@@ -73,7 +78,7 @@ const adjust = (html: string) => html.replace(/href="(\/[^"]*)"/g, (_, url) => '
           {
             a.relatedServices.map((s) => (
               <a href={route(s.url)}>
-                {s.title}
+                {s.url === balanceUrl ? balanceTitle : s.title}
                 <Icon name="arrow" size={16} />
               </a>
             ))
