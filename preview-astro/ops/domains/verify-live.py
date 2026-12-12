@@ -40,8 +40,10 @@ def document(job):
     if rel=='api/getfeed/index.html':return
     route='/'+rel.removesuffix('index.html')
     status,h,raw=get(base,route)
-    if name=='legacy' and (route in ['/oferta-fiz/'] or '/page' in route):
-        assert status in (200,301) and 'noindex' in h.get('X-Robots-Tag',''),route
+    if name=='legacy' and status==301:
+        assert route not in old and 'noindex' in h.get('X-Robots-Tag',''),route
+        follow=urlsplit(urljoin(reference,h['Location']))
+        assert follow.netloc=='site.elegso.ru' and get(reference,follow.path,'HEAD')[0]==200,route
         return
     assert status==200 and hashlib.sha256(raw).digest()==hashlib.sha256(page.read_bytes()).digest(),(base,route,status)
     if name=='legacy': assert 'noindex' in h.get('X-Robots-Tag',''),route
