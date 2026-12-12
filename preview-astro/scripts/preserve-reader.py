@@ -91,7 +91,7 @@ def preserve(route, source, html):
         if any(n.tag in {"footer","nav","header","button","form","template","script"} or n.classes() & CHROME for n in lineage): continue
         # Preserve the editable current hero and tool instructions, including new approved wording.
         if any("hero" in n.classes() for n in lineage):
-            scope = "hero-lead" in node.classes() and route not in {"/", "/leasing_lawyer/"}
+            scope = "hero-lead" in node.classes() and route not in {"/", "/leasing_lawyer/", "/contacts/"}
             if not scope and "бесплатн" not in node.plain().lower(): continue
         value = node.plain()
         key = normalized(value)

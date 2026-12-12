@@ -14,7 +14,7 @@ const resources = [
 ---
 <figure class="workflow">
   <figcaption>
-    <div><strong>Путь дела между отделами</strong><small>Выберите этап, чтобы увидеть документы, ответственных и результат.</small></div>
+    <div><strong>Путь дела от обращения до суда</strong><small>Первые два этапа ведёт служба координации и аналитики под руководством Армине Адамян. На каждом этапе координатор сообщает вам о ходе дела. Выберите этап для подробностей.</small></div>
     <span class="notation">IDEF0</span>
   </figcaption>
   <div class="narrow-route">
@@ -25,7 +25,7 @@ const resources = [
       </a></li>)}
     </ol>
     <p class="mobile-offer"><strong>После анализа.</strong> Вы получаете коммерческое предложение и согласуете дальнейшую работу.</p>
-    <p><strong>Обратная связь.</strong> Разработчики консультируют аналитиков. После заседания судебный юрист передаёт аналитикам новые факты, а разработчикам — вопросы к позиции.</p>
+    <p><strong>Обратная связь.</strong> Разработчики помогают юристам-аналитикам проверить выводы. После заседания судебный юрист обсуждает с коллегами новые факты и вопросы суда.</p>
     <p class="mobile-resource"><strong>На всех этапах.</strong> Юристы и помощники ведут дело в ERP. Кадровая служба распределяет нагрузку, директор участвует в сложных решениях.</p>
   </div>
   <input class="map-toggle" id="full-workflow" type="checkbox" aria-controls="workflow-graphic"/>
@@ -33,7 +33,7 @@ const resources = [
   <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Схема ведения дела. На узком экране прокручивается по горизонтали">
     <svg class="process-map" viewBox="0 0 1080 595" role="group" aria-labelledby="workflow-title workflow-desc">
       <title id="workflow-title">Ведение дела в ЭЛЕГСО. Функциональная схема IDEF0</title>
-      <desc id="workflow-desc">Обращение клиента проходит координацию, анализ, разработку позиции и судебную работу. Аналитики выдают коммерческое предложение. Разработка консультирует аналитику. Судебный отдел возвращает новые факты аналитикам и вопросы суда разработчикам. Сверху в блоки входят условия работы, снизу — люди и юридическая ERP.</desc>
+      <desc id="workflow-desc">Служба координации и аналитики под руководством Армине Адамян принимает обращение, анализирует дело и готовит коммерческое предложение. Разработчики консультируют службу и готовят позицию для суда. Судебные юристы защищают интересы клиента в заседаниях и обсуждают с коллегами новые факты и доводы. Координатор сообщает клиенту о ходе дела и решениях команды. Сверху в блоки входят условия работы, снизу — люди и юридическая ERP.</desc>
       <defs>
         {Object.entries(colors).map(([kind,color]) => <marker id={'arrow-'+kind} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 9 5 0 10z" fill={color}/></marker>)}
       </defs>
@@ -46,7 +46,7 @@ const resources = [
         <path class="tip" d="M970 383H1006V78H480V233"/>
         <text x="742" y="71">Новые факты и вопросы к клиенту</text>
         <path class="tip" d="M736 316H750V109H438V233"/>
-        <text x="496" y="102">Консультация по выводам аналитиков</text>
+        <text x="496" y="102">Консультация по выводам анализа</text>
         <path class="tip" d="M970 395H985V146H686V300"/>
         <text x="720" y="139">Вопросы суда к позиции</text>
       </g>
@@ -64,7 +64,7 @@ const resources = [
         <path class="tip" d="M268 202H296V271H337"/><text x="286" y="253" text-anchor="end">Карточка</text><text x="286" y="270" text-anchor="end">дела</text>
         <path class="tip" d="M503 271H535V338H570"/><text x="502" y="326" text-anchor="end">Согласованная</text><text x="502" y="343" text-anchor="end">задача</text>
         <path class="tip" d="M736 338H767V406H804"/><text x="752" y="393" text-anchor="end">Комплект</text><text x="752" y="410" text-anchor="end">документов</text>
-        <path class="tip" d="M970 411H1069"/><text x="1020" y="435" text-anchor="middle">Итог и</text><text x="1020" y="452" text-anchor="middle">план клиенту</text>
+        <path class="tip" d="M970 411H1069"/><text x="1020" y="435" text-anchor="middle">Координатор</text><text x="1020" y="452" text-anchor="middle">сообщает вам</text><text x="1020" y="469" text-anchor="middle">итог и план</text>
         <path class="tip" d="M503 287H517V418H488"/>
       </g>
       <g class="offer">
