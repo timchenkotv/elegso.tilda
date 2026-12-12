@@ -1,5 +1,5 @@
 type Channel = 'phone' | 'email';
-type Interaction = 'movement' | 'focus' | 'tap' | 'click';
+type Interaction = 'movement' | 'tap' | 'click';
 declare global {
   interface Window { elegsoTrackContactInterest?: (channel: Channel, action: Interaction) => boolean }
 }
@@ -28,79 +28,99 @@ document.addEventListener('load', e => {
   }
 }, true);
 
-const valueSelector = '[data-contact-value]';
-const linkSelector = 'a[href^="tel:" i],a[href^="mailto:" i]';
-const selector = valueSelector + ',' + linkSelector;
-const contacts = /[\w.%+-]+@[\w.-]+\.[a-zа-я]{2,}|(?:\+7|\b8)(?:[\s()-]*\d){10}(?!\d)/gi;
-const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-  acceptNode(node) {
-    if (!/[+@8]/.test(node.textContent || '') || node.parentElement?.closest(
-      'script,style,noscript,template,textarea,input,pre,code,option,.o2c-block,[contenteditable="true"],[data-contact-value]'
-    )) return NodeFilter.FILTER_REJECT;
-    return NodeFilter.FILTER_ACCEPT;
+const triggerSelector = 'a[data-contact-trigger]';
+const directSelector = 'a[data-contact-direct]';
+const nativeSelector = 'a[href^="tel:" i],a[href^="mailto:" i]';
+
+function linkAt(event: Event, selector: string) {
+  return event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(selector) : null;
+}
+
+function reveal(trigger: HTMLAnchorElement, interaction: Interaction, focus: boolean) {
+  const link = trigger.nextElementSibling;
+  if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute('data-contact-link')) return;
+  trackContact(link.dataset.contactLink === 'phone' ? 'phone' : 'email', interaction);
+  link.hidden = false;
+  trigger.hidden = true;
+  if (focus) link.focus({ preventScroll: true });
+}
+
+function activate(trigger: HTMLAnchorElement, action: Interaction) {
+  // In the folded rail the phone icon is a direct call action.
+  if (trigger.classList.contains('side-phone') && document.body.classList.contains('folded')
+    && matchMedia('(min-width: 981px)').matches) {
+    trackContact('phone', action);
+    const link = trigger.nextElementSibling;
+    if (link instanceof HTMLAnchorElement) link.click();
+    return;
   }
-});
-const nodes: Text[] = [];
-while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-for (const node of nodes) {
-  const text = node.data;
-  const matches = [...text.matchAll(contacts)];
-  if (!matches.length) continue;
-  const fragment = document.createDocumentFragment();
-  let start = 0;
-  for (const match of matches) {
-    const value = match[0], index = match.index!;
-    fragment.append(text.slice(start, index));
-    const existingLink = node.parentElement?.closest('a');
-    const mark = document.createElement(existingLink ? 'span' : 'a');
-    const kind = value.includes('@') ? 'email' : 'phone';
-    if (mark instanceof HTMLAnchorElement) mark.href = kind === 'email' ? 'mailto:' + value : 'tel:' + value.replace(/^8/, '+7').replace(/[^\d+]/g, '');
-    mark.dataset.contactValue = kind;
-    mark.textContent = value;
-    fragment.append(mark);
-    start = index + value.length;
-  }
-  fragment.append(text.slice(start));
-  node.replaceWith(fragment);
+  reveal(trigger, action, true);
 }
-function target(event: Event) {
-  if (!(event.target instanceof Element)) return null;
-  const el = event.target.closest<HTMLElement>(selector);
-  return el?.closest<HTMLElement>(linkSelector) || el;
+
+// Capture an activation that reached a fragment while the module was loading.
+function revealFragment() {
+  const link = document.querySelector<HTMLAnchorElement>('a[data-contact-link]:target');
+  const trigger = link?.previousElementSibling;
+  if (trigger instanceof HTMLAnchorElement && !trigger.hidden) reveal(trigger, 'click', true);
 }
-function values(el: HTMLElement) {
-  return el.matches(valueSelector) ? [el] : Array.from(el.querySelectorAll<HTMLElement>(valueSelector));
-}
-function reveal(el: HTMLElement, action: Interaction) {
-  for (const value of values(el)) value.classList.add('contact-shown');
-  const email = el.dataset.contactValue === 'email' || (el instanceof HTMLAnchorElement && el.protocol === 'mailto:');
-  trackContact(email ? 'email' : 'phone', action);
-}
-let pointer: { el: HTMLElement; x: number; y: number; distance: number } | null = null;
-let touch = false;
-document.addEventListener('pointerover', e => {
-  const el = target(e);
-  if (el !== pointer?.el) pointer = el ? { el, x: e.clientX, y: e.clientY, distance: 0 } : null;
-}, { passive: true });
+window.addEventListener('hashchange', revealFragment);
+revealFragment();
+
+// A quick pass across a card, simply resting the pointer, scrolling and Tab
+// navigation are not contact intent. Count a mouse gesture inside the label.
+let pointer: { trigger: HTMLAnchorElement; x: number; y: number; entered: number; distance: number } | null = null;
 document.addEventListener('pointermove', e => {
-  if (!pointer || e.pointerType === 'touch' || target(e) !== pointer.el) return;
+  const trigger = linkAt(e, triggerSelector);
+  if (!trigger || e.pointerType !== 'mouse' || !(e.target instanceof Element && e.target.closest('.contact-mask'))) {
+    pointer = null;
+    return;
+  }
+  if (!pointer || pointer.trigger !== trigger) {
+    pointer = { trigger, x: e.clientX, y: e.clientY, entered: e.timeStamp, distance: 0 };
+    return;
+  }
   pointer.distance += Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y);
-  pointer.x = e.clientX; pointer.y = e.clientY;
-  if (pointer.distance >= 10) { reveal(pointer.el, 'movement'); pointer = null; }
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  if (e.timeStamp - pointer.entered >= 350 && pointer.distance >= 10) {
+    pointer = null;
+    reveal(trigger, 'movement', trigger.matches(':focus'));
+  }
 }, { passive: true });
-document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, { passive: true });
-document.addEventListener('keydown', () => { touch = false; });
-document.addEventListener('focusin', e => {
-  const el = target(e);
-  if (el && !touch && el.matches(':focus-visible')) reveal(el, 'focus');
+document.addEventListener('pointerout', e => {
+  if (pointer && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('.contact-mask')?.closest(triggerSelector) === pointer.trigger)) pointer = null;
+}, { passive: true });
+
+let lastPointer = '';
+document.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, { passive: true });
+document.addEventListener('keydown', e => {
+  lastPointer = '';
+  const trigger = linkAt(e, triggerSelector);
+  if (trigger && e.key === ' ') {
+    e.preventDefault();
+    if (!e.repeat) activate(trigger, 'click');
+  }
 });
 document.addEventListener('click', e => {
-  const el = target(e);
-  if (!el) return;
-  // Only a tap on the masked text is spent revealing it. Explicit call and
-  // mail buttons, icons, the second tap and all desktop clicks work natively.
-  const hiddenValue = e.target instanceof Element && e.target.closest(valueSelector + ':not(.contact-shown)');
-  if (touch && hiddenValue) e.preventDefault();
-  reveal(el, touch ? 'tap' : 'click');
-  touch = false;
-});
+  const action = lastPointer === 'touch' ? 'tap' : 'click';
+  lastPointer = '';
+  const trigger = linkAt(e, triggerSelector);
+  if (trigger) {
+    e.preventDefault();
+    activate(trigger, action);
+    return;
+  }
+  const direct = linkAt(e, directSelector);
+  if (direct) {
+    const href = direct.dataset.contactDirect!;
+    if (!/^(?:tel|mailto):/i.test(href)) return;
+    trackContact(/^tel:/i.test(href) ? 'phone' : 'email', action);
+    // Let the browser handle the user's activation natively. Restore the safe
+    // hover destination once default navigation has consumed the actual URI.
+    direct.href = href;
+    setTimeout(() => direct.setAttribute('href', '#contact'), 0);
+    return;
+  }
+  const native = linkAt(e, nativeSelector);
+  if (native) trackContact(native.protocol === 'tel:' ? 'phone' : 'email', action);
+}, { capture: true });

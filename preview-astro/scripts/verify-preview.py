@@ -1,6 +1,7 @@
 """Check the static preview as a crawler would, including every in-page link."""
 import os
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -8,6 +9,37 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlparse
 
 from published_seo import SearchHead
+from public_html import Tree
+
+CONTACT_TEXT = re.compile(r"[\w.%+-]+@[\w.-]+\.[^\W\d_]{2,}|(?<![\w])(?:\+7|8)(?:[\s().–—‑-]*\d){10}(?!\d)", re.I)
+
+
+def verify_contacts(html):
+    tree = Tree()
+    tree.feed(html)
+    body = next(node for node in tree.root.nodes() if node.tag == "body")
+    contacts = {}
+    triggers = {}
+    for node in body.nodes():
+        attrs = node.attrs
+        if "data-contact-trigger" in attrs:
+            target = attrs["aria-controls"]
+            assert attrs.get("href") == "#" + target and target not in triggers, "Invalid contact disclosure target"
+            triggers[target] = attrs["data-contact-trigger"]
+        if "data-contact-link" in attrs:
+            assert "hidden" in attrs and attrs.get("href"), "Contact link visible on first paint"
+            contacts[attrs["id"]] = attrs["data-contact-link"]
+        if "data-contact-direct" in attrs:
+            assert attrs.get("href") == "#contact" and attrs["data-contact-direct"].lower().startswith(("tel:", "mailto:")), "Invalid direct contact action"
+        if any(n.tag in {"script", "style", "noscript", "svg", "template", "textarea", "input", "pre", "code", "option"}
+               or "hidden" in n.attrs for n in (node, *node.parents())):
+            continue
+        text = "".join(child for child in node.children if isinstance(child, str))
+        assert not CONTACT_TEXT.search(text), "Contact is readable before disclosure"
+        for key in ("href", "title", "aria-label", "alt", "placeholder"):
+            assert not CONTACT_TEXT.search(attrs.get(key) or ""), f"Contact visible in {key}"
+    assert triggers == contacts and {"phone", "email"} <= set(contacts.values()), "Missing paired phone or email disclosure"
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -92,6 +124,7 @@ def check():
         try:
             html = file.read_text()
             page = Page(html)
+            verify_contacts(html)
             assert page.tracking_tags == [("https://one2click.ru/t.js", "o2c1a8c3307ca", True)], "One2Click installation missing or duplicated"
             assert page.privacy_configs == page.cms_configs == page.runtimes == 1, "Missing or duplicate privacy/analytics runtime"
             assert '"counterId":87831358' in html and 'id="demo-cookies"' not in html, "Incorrect counter or second banner"

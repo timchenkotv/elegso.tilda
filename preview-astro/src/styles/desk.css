@@ -1834,17 +1834,35 @@ h2[id] {
 
 .disclosure > summary > :is(h2,h3), .fact-list dt h3 { display: inline; margin: 0; font: inherit; color: inherit; }
 
-[data-contact-value] {
-  color: inherit;
-  filter: blur(1.6px);
-  transition: filter 120ms ease-out;
+[data-contact-trigger][hidden], [data-contact-link][hidden] { display: none !important; }
+/* Fragment navigation also reveals the contact before JS loads or with scripting off. */
+[data-contact-link][hidden]:target { display: revert !important; }
+.side-bottom > [data-contact-link][hidden]:target, .btn[data-contact-link][hidden]:target { display: flex !important; }
+.resource-card[data-contact-link][hidden]:target, footer .actions > [data-contact-link][hidden]:target { display: grid !important; }
+[data-contact-trigger]:has(+ [data-contact-link]:target) { display: none !important; }
+.contact-mask {
+  display: inline-block;
+  max-width: 100%;
+  font: 500 .84em/1.35 var(--sans);
+  letter-spacing: normal;
+  text-decoration: underline dotted;
+  text-underline-offset: .2em;
 }
-[data-contact-value].contact-shown, a:focus-visible [data-contact-value], [data-contact-value]:focus-visible { filter: none; }
+.contact-mask::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: .47em;
+  margin-inline-end: .35em;
+  border-radius: .3em;
+  vertical-align: .06em;
+  background: radial-gradient(circle, currentColor 45%, transparent 52%) 0 50% / .36em .36em repeat-x;
+  opacity: .65;
+}
+@media (forced-colors: active) { .contact-mask::before { display: none; } }
 .esp-panel { color: var(--ink); font-family: var(--sans); }
 .esp-panel h2 { font-family: inherit; }
 .esp-panel .esp-actions .esp-accept, .esp-panel .esp-save { background: var(--blue-dark); color: white; }
-@media (prefers-reduced-motion: reduce) { [data-contact-value] { transition: none; } }
-@media print, (prefers-reduced-transparency: reduce), (forced-colors: active) { [data-contact-value] { filter: none; } }
 
 .reader-image { margin: 15px 0; }
 .reader-image img { display: block; width: 100%; height: auto; border-radius: 6px; }

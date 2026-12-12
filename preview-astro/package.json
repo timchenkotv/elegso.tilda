@@ -8,14 +8,15 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && python3 scripts/preserve-reader.py",
+    "build": "astro build && python3 scripts/preserve-reader.py && node scripts/mask-contacts.mjs",
     "build:published": "sh scripts/build-published.sh",
     "preview": "astro preview",
     "verify": "python3 scripts/verify-preview.py",
     "refresh:cases": "python3 scripts/read-published-practice.py"
   },
   "dependencies": {
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "parse5": "8.0.0"
   },
   "devDependencies": {
     "sharp": "0.35.6"
