@@ -2,6 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import TechnologyLink from '../../components/TechnologyLink.astro';
 import SourceSections from '../../components/SourceSections.astro';
 import originals from '../../../../content/site-pages.json';
 import Situations from '../../components/Situations.astro';
@@ -85,7 +86,7 @@ const original = originals.pages.find(p=>p.route===hub)!;
           </div>
         ))
       }
-    </div>
+    </div><TechnologyLink/>
   </section>
   <section class="area" id="prices">
     <div class="content-columns">

@@ -1,4 +1,5 @@
 ---
+import TechnologyLink from '../../components/TechnologyLink.astro';
 import editorial from '../../data/published-case-editorial.json';
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
@@ -92,7 +93,7 @@ const caseWithActs = cases.find(c => c.materials.length > 0);
     </section>
     <section class="area catalog-method" id="case-method">
       <p class="label">{method.label}</p><h2 class="section-title">{method.title}</h2><p>{method.intro}</p>
-      <ol>{method.steps.map(step => <li>{step}</li>)}</ol>
+      <ol>{method.steps.map(step => <li>{step}</li>)}</ol><TechnologyLink/>
     </section>
   </div>
 </Desk>

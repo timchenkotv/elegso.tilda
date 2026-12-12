@@ -13,6 +13,8 @@ export const practicesPage = link('/practices/', 'Практики');
 export const leasingPage = link(hub, 'Юрист по лизингу');
 export const companyPage = link('/about/', 'О компании');
 export const teamPage = link('/team/', 'Команда');
+export const technologyPage = link('/legal-technology/', 'Юридическая технология');
+export const researchPage = link('/legal-technology/research/', 'Качество юридической работы');
 export const missionPage = link('/mission/', 'Миссия и принципы');
 export const caseIndex = link('/cases/', 'Успешный опыт');
 export const articleIndex = link('/articles/', 'Публикации');
@@ -67,7 +69,8 @@ export function pageTrail(url: string, label: string, parent?: SiteLink): SiteLi
     if (url === penaltyUrl || url === '/calc_nst/') last.label = penaltyTitle;
     return [...trail, last];
   }
-  if ([teamPage.url, '/our_team/', missionPage.url].includes(url)) return [homePage, companyPage, last];
+  if (url === researchPage.url) return [homePage, companyPage, technologyPage, last];
+  if ([teamPage.url, '/our_team/', missionPage.url, technologyPage.url].includes(url)) return [homePage, companyPage, last];
   if (parent && (url.startsWith('/articles/') || url.startsWith('/cases/')) && parent.url !== url)
     return [...pageTrail(parent.url, parent.label), last];
   if (url.startsWith('/cases/') && url !== caseIndex.url) return [homePage, caseIndex, last];

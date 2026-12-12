@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+import { stages } from '../data/legal-technology';
+interface Props { detailsPath?: string }
+const { detailsPath = '' } = Astro.props;
+const positions = [[104,166], [339,235], [572,302], [806,370]];
+const colors = { handoff: '#2354ac', control: '#946017', feedback: '#804877', resource: '#147367' };
+const resources = [
+  { x: 38, width: 212, title: 'Управление персоналом', detail: 'Загрузка и замещение' },
+  { x: 279, width: 220, title: 'Руководители и юристы', detail: 'Работа отделов и помощников' },
+  { x: 527, width: 222, title: 'Генеральный директор', detail: 'Разбор сложных решений' },
+  { x: 777, width: 245, title: 'Юридическая ERP', detail: 'Задачи, сроки, материалы' },
+];
+---
+<figure class="workflow">
+  <figcaption>
+    <div><strong>Путь дела между отделами</strong><small>Выберите этап, чтобы увидеть документы, ответственных и результат.</small></div>
+    <span class="notation">IDEF0</span>
+  </figcaption>
+  <div class="narrow-route">
+    <ol>
+      {stages.map(stage => <li><a href={detailsPath + '#' + stage.id}>
+        <span class="mobile-icon"><Icon name={stage.icon} size={20}/></span>
+        <span><small>{stage.short}</small><strong>{stage.lines.join(' ')}</strong></span><Icon name="arrow" size={16}/>
+      </a></li>)}
+    </ol>
+    <p class="mobile-offer"><strong>После анализа.</strong> Вы получаете коммерческое предложение и согласуете дальнейшую работу.</p>
+    <p><strong>Обратная связь.</strong> Разработчики консультируют аналитиков. После заседания судебный юрист передаёт аналитикам новые факты, а разработчикам — вопросы к позиции.</p>
+    <p class="mobile-resource"><strong>На всех этапах.</strong> Юристы и помощники ведут дело в ERP. Кадровая служба распределяет нагрузку, директор участвует в сложных решениях.</p>
+  </div>
+  <input class="map-toggle" id="full-workflow" type="checkbox" aria-controls="workflow-graphic"/>
+  <label class="map-label" for="full-workflow"><Icon name="grid" size={17}/> Полная схема со стрелками <Icon name="chevron" size={15}/></label>
+  <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Схема ведения дела. На узком экране прокручивается по горизонтали">
+    <svg class="process-map" viewBox="0 0 1080 595" role="group" aria-labelledby="workflow-title workflow-desc">
+      <title id="workflow-title">Ведение дела в ЭЛЕГСО. Функциональная схема IDEF0</title>
+      <desc id="workflow-desc">Обращение клиента проходит координацию, анализ, разработку позиции и судебную работу. Аналитики выдают коммерческое предложение. Разработка консультирует аналитику. Судебный отдел возвращает новые факты аналитикам и вопросы суда разработчикам. Сверху в блоки входят условия работы, снизу — люди и юридическая ERP.</desc>
+      <defs>
+        {Object.entries(colors).map(([kind,color]) => <marker id={'arrow-'+kind} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 9 5 0 10z" fill={color}/></marker>)}
+      </defs>
+      <g class="control">
+        <text x="18" y="27">Цель клиента, процессуальные сроки и правила проверки</text>
+        <path d="M175 44H855"/>
+        {[ [175,166], [385,235], [616,302], [855,370] ].map(([x,y]) => <path class="tip" d={`M${x} 44V${y-2}`}/>)}
+      </g>
+      <g class="feedback">
+        <path class="tip" d="M970 383H1006V78H480V233"/>
+        <text x="742" y="71">Новые факты и вопросы к клиенту</text>
+        <path class="tip" d="M736 316H750V109H438V233"/>
+        <text x="496" y="102">Консультация по выводам аналитиков</text>
+        <path class="tip" d="M970 395H985V146H686V300"/>
+        <text x="720" y="139">Вопросы суда к позиции</text>
+      </g>
+      <g class="resource">
+        <path d="M144 500H900"/>
+        {resources.map(r => <path d={`M${r.x + r.width/2} 528V500`}/>)}
+        <path class="tip" d="M182 500V240"/><path class="tip" d="M270 500V365H383V309"/>
+        <path class="tip" d="M625 500V376"/><path class="tip" d="M880 500V444"/>
+        {resources.map(r => <g class="resource-card" transform={`translate(${r.x} 528)`}>
+          <rect width={r.width} height="55" rx="7"/><text x="13" y="23">{r.title}</text><text x="13" y="43">{r.detail}</text>
+        </g>)}
+      </g>
+      <g class="handoff">
+        <path class="tip" d="M12 202H102"/><text x="12" y="173">Обращение</text><text x="12" y="190">и документы</text>
+        <path class="tip" d="M268 202H296V271H337"/><text x="286" y="253" text-anchor="end">Карточка</text><text x="286" y="270" text-anchor="end">дела</text>
+        <path class="tip" d="M503 271H535V338H570"/><text x="502" y="326" text-anchor="end">Согласованная</text><text x="502" y="343" text-anchor="end">задача</text>
+        <path class="tip" d="M736 338H767V406H804"/><text x="752" y="393" text-anchor="end">Комплект</text><text x="752" y="410" text-anchor="end">документов</text>
+        <path class="tip" d="M970 411H1069"/><text x="1020" y="435" text-anchor="middle">Итог и</text><text x="1020" y="452" text-anchor="middle">план клиенту</text>
+        <path class="tip" d="M503 287H517V418H488"/>
+      </g>
+      <g class="offer">
+        <rect x="277" y="390" width="210" height="56" rx="8"/>
+        <text x="290" y="412">Клиенту</text><text x="290" y="433">Коммерческое предложение</text>
+      </g>
+      {stages.map((stage,i) => <a class="func" href={detailsPath+'#'+stage.id} aria-label={stage.code+' — '+stage.title}>
+        <g transform={`translate(${positions[i][0]} ${positions[i][1]})`}>
+          <rect class="block" width="164" height="72" rx="9"/>
+          <text class="block-action" x="13" y="28">{stage.lines[0]}</text><text class="block-action" x="13" y="52">{stage.lines[1]}</text>
+          <text class="block-code" x="150" y="60" text-anchor="end">{stage.code}</text>
+        </g>
+      </a>)}
+    </svg>
+  </div>
+  <ul class="map-key" aria-label="Типы стрелок">
+    <li><i class="key-flow"></i>Вход и результат</li><li><i class="key-control"></i>Управление</li>
+    <li><i class="key-feedback"></i>Обратная связь</li><li><i class="key-resource"></i>Люди и инструменты</li>
+  </ul>
+</figure>
+<style>
+  .workflow { container-type: inline-size; margin: 0; min-width: 0; overflow: hidden; border: 1px solid #c8d7e7;
+    border-radius: 13px; background: white; box-shadow: 0 5px 20px #173c6810; }
+  figcaption { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px 21px;
+    border-bottom: 1px solid var(--line); background: #f3f7fd; }
+  figcaption strong { display: block; color: var(--blue-dark); font: 500 1.13rem/1.4 var(--sans); }
+  figcaption small { display: block; color: var(--muted); margin-top: 3px; font-size: .9rem; }
+  .notation { color: var(--blue); font: 500 .78rem/1.4 var(--sans); letter-spacing: .06em; border: 1px solid #bdcfe9; border-radius: 4px; padding: 3px 7px; }
+  .map-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: radial-gradient(#dfe7ef .8px, transparent .9px) 0 0 / 15px 15px; }
+  .process-map { display: block; width: 100%; min-width: 875px; max-width: 1390px; margin: auto; }
+  .process-map text { font: 500 14px var(--sans); }
+  .process-map g > path { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linejoin: round; }
+  .control { color: #946017; fill: #805114; } .control path { stroke-dasharray: 7 3; } .control .tip { marker-end: url(#arrow-control); }
+  .feedback { color: #804877; fill: #75416b; } .feedback path { stroke-dasharray: 4 3; } .feedback .tip { marker-end: url(#arrow-feedback); }
+  .resource { color: #147367; fill: #0c675d; } .resource .tip { marker-end: url(#arrow-resource); }
+  .resource-card rect { fill: #edf7f3; stroke: #aacac1; } .resource-card text:first-of-type { font-size: 15px; } .resource-card text:last-child { font-weight: 400; font-size: 13px; }
+  .handoff { color: #2354ac; fill: #20498a; } .handoff .tip { marker-end: url(#arrow-handoff); }
+  .process-map .control text, .process-map .feedback text, .process-map .handoff text { paint-order:stroke; stroke:white; stroke-width:4px; stroke-linejoin:round; }
+  .offer rect { fill: #e9f6f2; stroke: #9fc5bc; } .offer text { fill: #185d52; }
+  .offer text:last-child { font-size: 13px; }
+  .block { fill: #edf3ff; stroke: #627fae; stroke-width: 1.5; }
+  .process-map .block-action { fill: #153774; font: 500 20px var(--sans); }
+  .process-map .block-code { fill: #536b8e; font-size: 13px; }
+  .func:hover .block, .func:focus .block { fill: #dce9ff; stroke: var(--blue); stroke-width: 3; }
+  .map-key { display: flex; flex-wrap: wrap; gap: 7px 20px; list-style: none; margin: 0; padding: 12px 21px; border-top: 1px solid var(--line); }
+  .map-key li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .82rem; }
+  .map-key i { width: 17px; border-top: 3px solid; } .key-flow { color: #2354ac; }
+  .map-key .key-control { color: #946017; border-top-style: dashed; } .map-key .key-feedback { color: #804877; border-top-style: dotted; } .key-resource { color: #147367; }
+  .map-toggle, .map-label, .narrow-route { display: none; }
+  @container (max-width: 870px) {
+    figcaption, .map-key { padding-inline: 14px; }
+    .narrow-route { display: block; padding: 10px 14px 4px; }
+    .narrow-route ol { list-style: none; padding: 0; }
+    .narrow-route li { position: relative; }
+    .narrow-route li:not(:last-child)::before { content: ''; position: absolute; top: 42px; bottom: -10px; left: 19px; border-left: 2px solid #b6c8e5; }
+    .narrow-route a { position: relative; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 13px; min-height: 58px; color: var(--blue-dark); }
+    .narrow-route a small, .narrow-route a strong { display: block; line-height: 1.35; }
+    .narrow-route small { color: var(--muted); } .mobile-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #bdcee5; border-radius: 8px; background: #f0f5fe; }
+    .narrow-route p { margin: 10px 0 3px; padding-left: 11px; border-left: 3px dotted #804877; color: #555061; font-size: .91rem; }
+    .narrow-route .mobile-offer { border-left: 3px solid #2354ac; } .narrow-route .mobile-resource { border-left: 3px solid #147367; }
+    .map-toggle { display: block; position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .map-label { display: flex; gap: 9px; align-items: center; min-height: 46px; width: fit-content; margin-inline: 14px; cursor: pointer; color: var(--blue); font-weight: 500; }
+    .map-toggle:focus-visible + .map-label { outline: 2px solid currentColor; outline-offset: 2px; }
+    .map-toggle:checked + .map-label svg:last-child { transform: rotate(180deg); }
+    .map-toggle:not(:checked) ~ .map-viewport, .map-toggle:not(:checked) ~ .map-key { display: none; }
+  }
+</style>

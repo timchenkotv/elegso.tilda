@@ -1,0 +1,77 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import CaseWorkflow from '../../components/CaseWorkflow.astro';
+import { stages } from '../../data/legal-technology';
+import { technologyPage, researchPage } from '../../data/navigation';
+import { cases, caseUrl } from '../../data/catalog';
+import '../../styles/technology.css';
+const example = cases.find(c => c.case_number === 'А40-220284/2025' && c.materials.length);
+---
+<Desk title="Юридическая технология ЭЛЕГСО — как команда ведёт ваше дело" crumb={technologyPage.label}
+  description="Кто анализирует документы, разрабатывает позицию и выступает в суде. Схема работы отделов ЭЛЕГСО, связь с арбитражными судами и личный кабинет клиента.">
+  <Hero title="Юридическая технология" accent="ЭЛЕГСО" eyebrow="Как мы работаем" compact/>
+  <nav class="route-tabs" aria-label="На странице технологии"><a href="#workflow">Схема дела</a><a href="#people">Команда</a><a href="#court-exchange">ERP и суд</a><a href="#client-office">Личный кабинет</a></nav>
+  <section class="area tech-opening">
+    <div><h2 class="section-title">Кто займётся вашим делом, пока ваш юрист в суде?</h2>
+      <p>Когда все документы и договорённости сосредоточены у одного специалиста, даже простой вопрос может ждать конца заседания. А коллеге, который подключится позже, придётся заново восстанавливать историю.</p>
+      <p>В ЭЛЕГСО у вас есть координатор и команда с разными задачами. Пока судебный юрист выступает, разработчик может готовить ответ на возражения, а координатор — получить от вас нужный документ. Все трое работают с одной версией дела.</p></div>
+    <aside class="tech-note"><Icon name="layers" size={26}/><h3>Что вы получаете на руки</h3>
+      <ul><li>После анализа — предложение с объёмом работы и стоимостью.</li><li>При подготовке — понятную позицию и обоснование суммы требований.</li><li>После заседания — его итог и план дальнейших действий.</li></ul></aside>
+  </section>
+  <section class="area pale tech-section" id="workflow" aria-labelledby="workflow-heading">
+    <div class="tech-heading"><h2 class="section-title" id="workflow-heading">Как движется ваше дело</h2>
+      <p>По главным стрелкам можно пройти от первого обращения до заседания. Обратные стрелки показывают, кому возвращается вопрос, когда появляются новые обстоятельства.</p></div>
+    <CaseWorkflow/>
+    <details class="tech-explain"><summary>Как читать схему IDEF0</summary><p>IDEF0 — нотация функционального моделирования. Слева в блок входит то, с чем предстоит работать. Справа выходит результат. Сверху показано, чем руководствуются исполнители, снизу — люди и инструменты. Например, для разработчика заданием служат материалы анализа, ориентиром — цель клиента, результатом — правовая позиция и документы.</p>
+      <a class="text-link" href="https://www.iso.org/standard/60615.html">Стандарт ISO/IEC/IEEE 31320-1:2012 <Icon name="external" size={14}/></a></details>
+  </section>
+  <section class="area tech-section" id="people">
+    <div class="tech-heading"><h2 class="section-title">За что отвечает каждый отдел</h2><p>У каждого этапа есть исполнитель, руководитель и результат, который может проверить коллега.</p></div>
+    <div class="stage-grid">{stages.map(stage => <section class="stage-card" id={stage.id}>
+      <div class="stage-tag"><Icon name={stage.icon} size={19}/><span>{stage.code} · {stage.short}</span></div>
+      <h3>{stage.title}</h3><p>{stage.action}</p>
+      <dl><div><dt>Кто ведёт</dt><dd>{stage.unit}. <a href={'/team/#'+stage.profile}>{stage.person}</a>{stage.id==='analysis' ? ' координирует связь с клиентом.' : ' — руководитель.'}</dd></div>
+        <div><dt>Что проверяем</dt><dd>{stage.check}</dd></div><div><dt>Результат этапа</dt><dd>{stage.result}</dd></div></dl>
+    </section>)}</div>
+    <div class="support-grid">
+      <section><Icon name="team"/><h3>Кто следит за нагрузкой</h3><p>Отдел управления персоналом вместе с руководителями сверяет загрузку юристов и помощников, планирует замещение и подбор специалистов. При срочном запросе видно, у кого есть нужный опыт и время.</p><a class="text-link" href="/team/#deev">Святослав Деев <Icon name="arrow" size={15}/></a></section>
+      <section><Icon name="target"/><h3>Кто помогает со сложным решением</h3><p>Генеральный директор подключается к разбору спорных вопросов и выбору стратегии. Например, если формально сильное требование экономически невыгодно клиенту, команда обсуждает с ним переговорный и судебный варианты.</p><a class="text-link" href="/team/#timchenko">Тимур Тимченко <Icon name="arrow" size={15}/></a></section>
+    </div>
+  </section>
+  <section class="area pale tech-section" id="court-exchange">
+    <div class="tech-heading"><h2 class="section-title">Как юридическая ERP связана с арбитражными судами РФ</h2>
+      <p>В собственной информационной системе ЭЛЕГСО команда связывает поручение клиента с номером судебного дела. Это позволяет сверить документ, дату заседания и следующий шаг в одной истории.</p></div>
+    <div class="exchange">
+      <section><div class="exchange-path"><span>ЭЛЕГСО</span><Icon name="arrow"/><span>Арбитражный суд</span></div>
+        <h3>Комплект на подачу</h3><p>Разработчик передаёт позицию и приложения судебному юристу. Тот проверяет адресата, полномочия и состав комплекта, направляет документы через «Мой арбитр» и проверяет статус подачи.</p>
+        <p class="exchange-status"><strong>В разработке</strong> Прямая отправка комплекта из нашей ERP через сервис электронной подачи.</p>
+        <a class="text-link" href="https://my.arbitr.ru/">Сервис «Мой арбитр» <Icon name="external" size={14}/></a></section>
+      <section><div class="exchange-path inbound"><span>Картотека арбитражных дел</span><Icon name="arrow"/><span>ЭЛЕГСО</span></div>
+        <h3>Сведения из суда</h3><p>ERP по номеру дела автоматически сверяет опубликованные в Картотеке события, даты заседаний и доступные судебные акты. Новые сведения попадают в карточку при очередном обновлении.</p>
+        <p class="exchange-status"><strong>В работе</strong> Судебный юрист изучает изменения, уточняет срок и передаёт команде дальнейшую задачу.</p>
+        <a class="text-link" href="https://kad.arbitr.ru/">Картотека арбитражных дел <Icon name="external" size={14}/></a></section>
+    </div>
+  </section>
+  <section class="area tech-opening" id="client-office">
+    <div><h2 class="section-title">Что вы видите в личном кабинете</h2>
+      <p>Откройте своё юридическое задание. В плане видны намеченные действия, в разделе выполненной работы — что команда уже сделала. В материалах дела можно открыть или скачать предоставленные вам документы.</p>
+      <p>Если по заседанию есть аудиозапись, вы сможете открыть её онлайн после получения и размещения файла командой в доступных вам материалах. За пояснением по записи, судебному акту или ближайшему сроку можно обратиться к координатору.</p>
+      <a class="btn primary more-link" href="https://law.elegso.ru/">Войти в личный кабинет <Icon name="external" size={15}/></a></div>
+    <aside class="tech-note example"><h3>Например, суд запросил уточнённый расчёт</h3>
+      <p>Судебный юрист фиксирует вопрос и срок. Аналитик выясняет, к какому платежу относится спорная сумма. Разработчик уточняет расчёт и проверяет его по выписке. Координатор сообщает вам, какой документ нужен и когда команда подаст пояснения.</p>
+      <a class="text-link" href="/team/#adamyan">Кто координирует работу <Icon name="arrow" size={15}/></a></aside>
+  </section>
+  <section class="area pale tech-section">
+    <h2 class="section-title">Как оценить качество работы</h2>
+    <div class="support-grid">
+      <section><Icon name="scale"/><h3>Посмотреть дело и судебный акт</h3><p>{example ? example.title + '. В карточке опубликованы ход разбирательства и судебные материалы.' : 'В опубликованных делах можно сопоставить исходные требования, работу юристов и выводы суда.'}</p>
+        <a class="text-link" href={example ? caseUrl(example.slug) : '/cases/'}>{example ? 'Дело № '+example.case_number : 'Судебная практика'} <Icon name="arrow" size={15}/></a></section>
+      <section><Icon name="book"/><h3>Почему работа распределена именно так</h3><p>Как оценивают организацию работы российских юридических служб, чем полезна проверка коллегой и что можно измерить в конкретном деле.</p>
+        <a class="text-link" href={researchPage.url}>Исследования и практика управления <Icon name="arrow" size={15}/></a></section>
+    </div>
+    <p>Расскажите нам о споре. Координатор уточнит ближайший срок и подскажет, какие материалы понадобятся для первичного разбора.</p>
+    <a class="btn primary" href="#contact">Обсудить ваше дело <Icon name="arrow" size={16}/></a>
+  </section>
+</Desk>

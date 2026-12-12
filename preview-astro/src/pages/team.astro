@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
+import CaseWorkflow from '../components/CaseWorkflow.astro';
+import { technologyPage } from '../data/navigation';
 import { members } from '../data/company';
 import { dial } from '../data/practice';
 
@@ -71,13 +73,10 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
   <section class="area pale team-method" id="legal-technology" aria-labelledby="method-title">
     <div class="roster-intro">
       <h2 class="section-title" id="method-title">Наша юридическая технология</h2>
-      <p>По каждому спору мы связываем три вещи — документы, движение денег и действия в суде. Так юрист может показать клиенту, откуда взялась спорная сумма и какими доказательствами подкреплена позиция.</p>
+      <p>Координатор остаётся на связи с вами, аналитики сверяют факты и деньги, разработчики готовят позицию, а судебные юристы проверяют её в заседаниях. Если суд запрашивает новый документ, вопрос возвращается именно к тем, кто готовил дело.</p>
     </div>
-    <ol class="method-steps">
-      <li><Icon name="docs"/><h3>Восстанавливаем события</h3><p>Сверяем договор, переписку и платежи. Собираем хронологию и отмечаем, каких документов ещё не хватает.</p></li>
-      <li><Icon name="calc"/><h3>Проверяем позицию</h3><p>Юристы проверяют расчёт и доводы обеих сторон. Обсуждаем с клиентом возможные требования, риски и цель спора.</p></li>
-      <li><Icon name="scale"/><h3>Ведём дело в суде</h3><p>Готовим документы к подаче, отслеживаем сроки и заседания. Когда суд выносит решение, разбираем его с клиентом.</p></li>
-    </ol>
+    <CaseWorkflow detailsPath={technologyPage.url}/>
+    <a class="btn primary more-link" href={technologyPage.url}>Как устроена работа над делом <Icon name="arrow" size={16}/></a>
     <div class="team-practice">
       <div><h3>Как это выглядит в конкретном деле</h3><p>В судебной практике ЭЛЕГСО собраны истории с исходной задачей, аргументами сторон и результатом.</p></div>
       <a class="btn secondary" href="/cases/">Судебная практика <Icon name="arrow" size={16}/></a>
@@ -134,25 +133,15 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
     border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--blue); }
   .member-contact > span { min-width: 0; color: var(--muted); font: 400 .82rem/1.4 var(--sans); }
   .member-contact strong { display: block; color: var(--blue-dark); font-size: .95rem; overflow-wrap: anywhere; }
-  .member-copy h3, .method-steps h3, .team-practice h3 { color: var(--ink); font: 500 1.06rem/1.35 var(--sans); }
+  .member-copy h3, .team-practice h3 { color: var(--ink); font: 500 1.06rem/1.35 var(--sans); }
   .member-copy h3 + p { margin-top: 4px; }
   .member-copy > h3 + p { margin-top: -10px; }
-  .member-since, .method-steps p { color: var(--muted); }
+  .member-since { color: var(--muted); }
   .member-copy .detail-list { margin-top: 8px; }
   .professional-path { margin: 0; }
-  .method-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; }
-  .method-steps li { padding: clamp(16px, 1.7vw, 26px); border: 1px solid var(--line); background: white; border-radius: 9px; }
-  .method-steps svg { color: var(--blue); margin-bottom: 12px; }
-  .method-steps p { margin-top: 6px; font-size: .94rem; }
   .team-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px 26px; }
   .team-practice > div { flex: 1 1 320px; max-width: 72ch; }
   .team-method .team-practice { margin-top: 22px; }
-  @media (max-width: 780px) {
-    .method-steps { grid-template-columns: 1fr; }
-    .method-steps li { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; }
-    .method-steps svg { grid-row: span 2; margin: 0; }
-    .method-steps p { margin: 0; }
-  }
   @media (max-width: 640px) {
     .roster-grid, .member-profile { grid-template-columns: minmax(0, 1fr); }
     .team-member > summary { min-height: 92px; }

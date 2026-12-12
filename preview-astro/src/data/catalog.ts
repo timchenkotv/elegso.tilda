@@ -1,7 +1,7 @@
 import decisions from './published-practice.json';
 import leasingPublications from '../../../content/publications/leasing.json';
 import publicationList from '../../../config/publications.json';
-import { practices, caseIndex, articleIndex, companyPage, missionPage } from './navigation';
+import { practices, caseIndex, articleIndex, companyPage, missionPage, technologyPage, researchPage } from './navigation';
 import originals from '../../../content/site-pages.json';
 import { balanceTitle, balanceUrl, hub, pathFor, penaltyTitle, penaltyUrl, topics, type Topic } from './practice';
 export const cases = decisions;
@@ -41,6 +41,8 @@ export function matchesFor(topic: Topic) {
     .map((row) => row.c);
 }
 export const searchPages = [
+  { ...technologyPage, scope:'Компания', hint:'как мы работаем ведём дело этапы схема IDEF0 отделы команда ERP суд кабинет' },
+  { ...researchPage, scope:'Юридическая технология', hint:'эффективность организация дела бережливое производство исследования стандарты Lexcel качество' },
   { label:'Главная ЭЛЕГСО', url:'/', scope:'Компания', hint:'юридическое сопровождение бизнеса' },
   ...[companyPage, missionPage, articleIndex].map(p => ({...p, scope:'Компания', hint:p.label})),
   ...practices.filter(p => p.url !== hub).flatMap(p => [p,...p.children].map(item => ({

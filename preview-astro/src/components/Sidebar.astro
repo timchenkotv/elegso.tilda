@@ -1,12 +1,12 @@
 ---
 import { hub, groups, topics, pathFor, phone, dial, balanceUrl, penaltyUrl } from '../data/practice';
-import { practices, practiceFor, companyPage, missionPage, teamPage, caseIndex, articleIndex, documentIndex } from '../data/navigation';
+import { practices, practiceFor, companyPage, missionPage, teamPage, technologyPage, researchPage, caseIndex, articleIndex, documentIndex } from '../data/navigation';
 import Icon from './Icon.astro';
 import Brand from './Brand.astro';
 const route = Astro.url.pathname;
 const active = (url: string) => route === url ? 'page' : undefined;
 const inPractice = practiceFor(route);
-const companyLinks = [companyPage, missionPage, teamPage];
+const companyLinks = [companyPage, missionPage, teamPage, technologyPage];
 ---
 <aside class="sidebar" id="navigation" aria-label="Навигация по сайту">
   <div class="side-head"><Brand /><a class="drawer-close" href="#main" aria-label="Закрыть меню"><Icon name="close"/></a></div>
@@ -36,7 +36,7 @@ const companyLinks = [companyPage, missionPage, teamPage];
     <div class="nav-rule"></div>
     {[{...caseIndex,icon:'scale'},{...articleIndex,icon:'book'}].map(s=><a class="nav-main" href={s.url} title={s.label} aria-current={active(s.url)}><Icon name={s.icon}/><span>{s.label}</span></a>)}
     <span class="source-bookmark" id="submenu:aboutus" aria-hidden="true"></span>
-    <details class="nav-branch" open={companyLinks.some(s=>s.url===route)}><summary title="О компании"><Icon name="team"/><span>О компании</span><Icon name="chevron" class="twist" size={16}/></summary><div class="subnav">{companyLinks.map(s=><a href={s.url} aria-current={active(s.url)}>{s.url===companyPage.url?'Компания ЭЛЕГСО':s.label}</a>)}</div></details>
+    <details class="nav-branch" open={companyLinks.some(s=>s.url===route) || route===researchPage.url}><summary title="О компании"><Icon name="team"/><span>О компании</span><Icon name="chevron" class="twist" size={16}/></summary><div class="subnav">{companyLinks.map(s=><a href={s.url} aria-current={active(s.url)}>{s.url===companyPage.url?'Компания ЭЛЕГСО':s.label}</a>)}</div></details>
     <a class="nav-main" href="/contacts/" title="Контакты" aria-current={active('/contacts/')}><Icon name="pin"/><span>Контакты</span></a>
     <a class="nav-main" href={documentIndex.url} title={documentIndex.label} aria-current={active(documentIndex.url)}><Icon name="docs"/><span>{documentIndex.label}</span></a>
   </nav>

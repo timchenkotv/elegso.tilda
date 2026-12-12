@@ -232,6 +232,15 @@ def check():
     urls = {node.text for node in ET.parse(DIST / "sitemap.xml").iterfind(".//{*}loc")}
     assert all(url.startswith(ORIGIN + "/") for url in urls), "Sitemap host mismatch"
     indexed = {urlparse(url).path for url in urls}
+    technology = "/legal-technology/"
+    research = technology + "research/"
+    assert {technology, research} <= indexed, "Missing public technology pages"
+    for route in ("/team/", technology):
+        prefix = technology if route == "/team/" else ""
+        for stage in ("coordination", "analysis", "strategy", "litigation"):
+            # The overview and the small-screen route must lead to the same explanation.
+            assert pages[route].links.count(prefix + "#" + stage) >= 2, (route, stage)
+    assert research in pages[technology].links and technology + "#workflow" in pages[research].links
     assert {moves.get(p,p) for p in baseline}.issubset(indexed), "Missing indexed public page"
     for field in (0, 1):
         seen = {}

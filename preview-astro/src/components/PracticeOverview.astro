@@ -2,6 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
 import Icon from './Icon.astro';
+import TechnologyLink from './TechnologyLink.astro';
 import SourceSections from './SourceSections.astro';
 import base from '../../../content/site-pages.json';
 import expanded from '../../../content/new-service-pages.json';
@@ -16,6 +17,7 @@ const title = service?.h1 || original!.heading;
 const seoTitle = (service?.title || original!.title).replace(/\s*\|\s*ЭЛЕГСО$/,'');
 const lead = service?.lead || original!.description;
 const siblings = practice.children.filter(p=>p.url!==page.url);
+const workflowSection = service?.sections.find(s => ['workflow', 'project', 'delivery'].includes(s.id));
 ---
 <Desk title={seoTitle} description={service?.description || original!.description} crumb={page.label}>
   <Hero title={title} eyebrow={practice.label} compact/>
@@ -30,8 +32,8 @@ const siblings = practice.children.filter(p=>p.url!==page.url);
       </div></section>}
       {original && <SourceSections page={original}/>}
       {service && <>
-        {service.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html.replace(/href="([^"]+)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/></section>)}
-        <section class="panel"><h2 class="panel-head">Сильная позиция начинается с деталей.</h2><dl class="fact-list">{service.utps.map(u=><div><dt><h3>{u.title}</h3></dt><dd>{u.text}</dd></div>)}</dl></section>
+        {service.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html.replace(/href="([^"]+)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>{s===workflowSection && <TechnologyLink/>}</section>)}
+        <section class="panel"><h2 class="panel-head">Сильная позиция начинается с деталей.</h2><dl class="fact-list">{service.utps.map(u=><div><dt><h3>{u.title}</h3></dt><dd>{u.text}</dd></div>)}</dl>{!workflowSection && <TechnologyLink/>}</section>
         <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{service.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
         <section class="panel"><h2 class="panel-head">Правовая основа</h2><div class="link-list">{service.sources.map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="external" size={15}/></a>)}</div></section>
       </>}

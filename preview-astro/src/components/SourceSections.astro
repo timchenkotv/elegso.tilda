@@ -1,6 +1,7 @@
 ---
 import originals from '../../../content/site-pages.json';
 import { siteHref } from '../data/practice';
+import TechnologyLink from './TechnologyLink.astro';
 interface Props { page: (typeof originals.pages)[number]; occupied?: string[] }
 const {page, occupied = []} = Astro.props;
 function target(value: string) {
@@ -35,4 +36,5 @@ const sections = page.records.flatMap((record,index) => {
       </div>
     </details>;
   })}</div> : r.fields.filter(f=>f.kind==='body').map(f=><div class="body-copy" set:html={rich(f.html)}/>)}
+  {/этапы (нашей )?работы/i.test(title) && <TechnologyLink/>}
 </section>)}

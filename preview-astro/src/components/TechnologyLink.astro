@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { technologyPage } from '../data/navigation';
+---
+<a class="technology-link" href={technologyPage.url}>
+  <Icon name="layers" size={19}/><span>Как команда ЭЛЕГСО ведёт ваше дело</span><Icon name="arrow" size={17}/>
+</a>
+<style>
+  .technology-link { display: inline-flex; align-items: center; gap: .7em; max-width: 100%; min-height: 44px;
+    margin-top: .8rem; color: var(--blue-dark); font: 500 .95rem/1.35 var(--sans); }
+  .technology-link svg { flex: none; }
+</style>
