@@ -14,14 +14,9 @@ const documentBody = isCookiePage ? body.replace('id="choice"', 'id="document-ch
   <Hero title={doc.title} eyebrow="Правовые документы" compact />
   <div id={doc.route.startsWith('oferta')?'offer-content':'legal-content'} class="area document-reader">
     {isCookiePage && <section id="choice" class="eo-notice cookie-guide" tabindex="-1" aria-labelledby="cookie-guide-title">
-      <h2 id="cookie-guide-title">Зачем нужны cookie и что нажать</h2>
+      <h2 id="cookie-guide-title">О файлах cookie</h2>
       <p>Cookie — небольшие записи в вашем браузере. Например, по такой записи калькулятор задолженности находит ваш расчёт, когда вы обновляете страницу.</p>
-      <ul>
-        <li><b>Принять все</b> — сохранить согласие на аналитические cookie.</li>
-        <li><b>Отклонить</b> — сохранить отказ. Калькулятор доступен при любом выборе.</li>
-        <li><b>Настроить</b> — посмотреть варианты и указать свой выбор.</li>
-      </ul>
-      <p>Крестик закрывает уведомление без сохранения выбора. Вернуться к настройкам можно внизу любой страницы.</p>
+      <p>Кнопка «Принять» в уведомлении сохраняет согласие на аналитические cookie. Чтобы отклонить их или изменить выбор, откройте настройки ниже. Они также доступны в подвале каждой страницы.</p>
       <button type="button" class="eo-button" data-elegso-cookie-settings hidden>Открыть настройки cookie</button>
     </section>}
     <Fragment set:html={documentBody}/>

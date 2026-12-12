@@ -5,8 +5,9 @@
   const panel = document.createElement('section');
   panel.className = 'esp-panel';
   panel.tabIndex = -1;
-  panel.setAttribute('aria-labelledby', 'reference-cookie-title');
-  panel.innerHTML = '<h2 id="reference-cookie-title">Зачем сайту файлы cookie</h2><p>Cookie помогают калькулятору восстановить ваш расчёт после обновления страницы. Нажмите «Понятно», чтобы закрыть уведомление. <a href="/cookies/#choice">Подробнее о cookie и кнопке</a></p><div class="esp-actions"><button type="button" class="esp-accept">Понятно</button></div>';
+  panel.setAttribute('aria-label', 'Файлы cookie');
+  panel.dataset.mode = 'notice';
+  panel.innerHTML = '<div class="esp-notice"><p>Для полноценной работы сайта примите cookie. <a href="/cookies/#choice">Подробнее о cookie</a></p><button type="button" class="esp-accept">Принять</button></div>';
   document.body.append(panel);
   document.querySelectorAll('[data-elegso-cookie-settings][hidden]').forEach(button => { button.hidden = false; });
   let opener;

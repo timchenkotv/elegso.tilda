@@ -9,9 +9,11 @@ test "$(git -C "$project" rev-parse HEAD)" = "$revision"
 # backend version, databases and both publication services remain independent.
 backend=$(ssh -F /home/queen/.ssh/config tilda-sites 'git --git-dir=/srv/git/elegso.tilda.git rev-parse refs/heads/main')
 git -C "$project" cat-file -e "$backend^{commit}"
-# Astro bundles this shared browser asset with a content hash. The reference
-# build substitutes its own local notice; neither release runs this code on the VM backend.
-git -C "$project" diff --quiet "$backend" "$revision" -- . ':(exclude)preview-astro/**' ':(exclude)ops/nginx/elegso.conf' ':(exclude)www/assets/site-privacy.js' || {
+# Both builds package the notice on WLAB. Its browser tests and documentation stay in Git.
+git -C "$project" diff --quiet "$backend" "$revision" -- . \
+    ':(exclude)preview-astro/**' ':(exclude)ops/nginx/elegso.conf' \
+    ':(exclude)www/assets/site-privacy.js' ':(exclude)www/assets/site-privacy.css' \
+    ':(exclude)tests/privacy-analytics.test.mjs' ':(exclude)docs/privacy-analytics.md' || {
     echo 'The selected frontend requires separate backend changes.' >&2; exit 1;
 }
 python3 "$project/preview-astro/ops/domains/verify.py" "$dir"

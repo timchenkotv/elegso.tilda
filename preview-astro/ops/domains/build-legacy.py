@@ -50,9 +50,9 @@ def add_cookie_guide(html):
     # Keep in-document navigation separate from the public help bookmark.
     html = html.replace('id="choice"', 'id="document-choice"').replace('href="#choice"', 'href="#document-choice"')
     guide = """<section id="choice" class="eo-notice cookie-guide" tabindex="-1" aria-labelledby="cookie-guide-title">
-      <h2 id="cookie-guide-title">Зачем нужны cookie и что нажать</h2>
+      <h2 id="cookie-guide-title">О файлах cookie</h2>
       <p>Cookie — небольшие записи в вашем браузере. Например, по такой записи калькулятор задолженности находит ваш расчёт после обновления страницы.</p>
-      <p>Нажмите «Понятно», чтобы закрыть уведомление. Браузер запомнит, что вы его прочитали. Если очистить данные сайта или зайти с другого устройства, уведомление появится снова.</p>
+      <p>Нажмите «Принять», чтобы закрыть уведомление. Браузер запомнит ваш выбор. Если очистить данные сайта или зайти с другого устройства, уведомление появится снова.</p>
       <button type="button" class="eo-button" data-elegso-cookie-settings hidden>Открыть уведомление о cookie</button>
     </section>"""
     return html.replace(actions, guide + actions)

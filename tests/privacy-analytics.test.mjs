@@ -46,7 +46,7 @@ function runtime({ inline = config, published = null, stored = null, storageBloc
     createElement(tag) {
       const result = node(); result.tagName = tag;
       if (tag === 'section') {
-        for (const key of ['analytics', 'settings', 'status', 'accept', 'reject', 'save', 'close', 'dismiss', 'notice', 'title', 'expand']) controls.set(`[data-esp-${key}]`, node());
+        for (const key of ['analytics', 'status', 'accept', 'reject', 'save', 'close', 'notice', 'expand']) controls.set(`[data-esp-${key}]`, node());
         controls.get('[data-esp-expand]').hidden = true;
         controls.set('[id="esp-options"]', Object.assign(node(), { hidden: true }));
         result.querySelector = selector => controls.get(selector);
@@ -97,8 +97,12 @@ test('every page view requests Yandex Metrika immediately while a new visitor se
   assert.equal(state.window.__elegsoMetrikaMode, 'always-on');
   assert.equal(typeof state.window.ym, 'function');
   assert.equal(state.panel.hidden, false);
-  assert.match(state.panel.innerHTML, /data-esp-accept>Принять все/);
-  assert.match(state.panel.innerHTML, /data-esp-reject>Отклонить/);
+  const notice = state.panel.innerHTML.split('<div class="esp-options"')[0];
+  assert.match(notice, /Для полноценной работы сайта примите cookie\./);
+  assert.match(notice, /href="\/cookies\/#choice">Подробнее о cookie<\/a>/);
+  assert.match(notice, /data-esp-accept>Принять<\/button>/);
+  assert.equal((notice.match(/<button\b/g) || []).length, 1);
+  assert.doesNotMatch(notice, /<h2|data-esp-reject/);
   assert.equal(state.requests.length, 0);
 });
 
@@ -140,6 +144,7 @@ test('contact-interest goals are available after load and never accept contact v
 test('acceptance and rejection persist the panel choice but never gate analytics', () => {
   const state = runtime();
   assert.ok(state.loader());
+  state.openSettings();
   state.click('reject');
   assert.equal(state.panel.hidden, true);
   assert.equal(JSON.parse(state.storage.get(config.storageKey)).analytics, false);
@@ -164,7 +169,7 @@ test('unanswered cookie notice shrinks on scroll and remains reopenable', () => 
   assert.equal(state.controls.get('[data-esp-expand]').hidden, false);
   state.click('expand');
   assert.equal(Object.hasOwn(state.panel.attrs, 'data-collapsed'), false);
-  state.click('reject');
+  state.click('accept');
   assert.equal(state.panel.hidden, true);
   assert.ok(state.loader());
 });
@@ -178,7 +183,7 @@ test('stored choice hides the automatic panel while footer settings can reopen i
   const trigger = state.openSettings();
   assert.equal(state.panel.hidden, false);
   assert.equal(state.controls.get('[id="esp-options"]').hidden, false);
-  state.click('dismiss');
+  state.click('close');
   assert.equal(state.panel.hidden, true);
   assert.equal(trigger.focused, true);
   assert.ok(state.loader());

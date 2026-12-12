@@ -1842,7 +1842,7 @@ html:not(.contact-scripting) [data-contact-trigger]:has(+ [data-contact-link]:ta
 }
 .esp-panel { color: var(--ink); font-family: var(--sans); }
 .esp-panel h2 { font-family: inherit; }
-.esp-panel .esp-actions .esp-accept, .esp-panel .esp-save { background: var(--blue-dark); color: white; }
+.esp-panel .esp-notice .esp-accept, .esp-panel .esp-save { background: var(--blue-dark); color: white; }
 
 .reader-image { margin: 15px 0; }
 .reader-image img { display: block; width: 100%; height: auto; border-radius: 6px; }
