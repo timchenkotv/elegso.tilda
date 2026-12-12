@@ -80,6 +80,7 @@ def preserve(route, source, html):
     if not main: return html, 0
     new_main = next(n for n in new.nodes() if n.tag == "main")
     content = normalized(reader_text(new_main))
+    rendered_fields = {n.attrs["data-source-key"] for n in new_main.nodes() if n.attrs.get("data-source-key")}
     ids = {n.attrs["id"] for n in new.nodes() if n.attrs.get("id")}
     source_nodes = {n.attrs["id"]:n for n in main.nodes() if n.attrs.get("id")}
     groups, seen, additions = defaultdict(list), set(), 0
@@ -88,6 +89,7 @@ def preserve(route, source, html):
         if node.tag not in PROSE and not (node.classes() & {"t-descr","source-field"} and node.tag == "div"): continue
         if any(c is not node and c.tag in PROSE for c in node.nodes()): continue
         lineage = [node, *node.parents()]
+        if any(n.attrs.get("data-source-key") in rendered_fields for n in lineage): continue
         if any(n.tag in {"footer","nav","header","button","form","template","script"} or n.classes() & CHROME for n in lineage): continue
         # The Astro templates supply these legacy contact cards. Other paragraphs,
         # including the calculator instructions and the article itself, still migrate.

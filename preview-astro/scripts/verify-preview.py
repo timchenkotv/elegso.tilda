@@ -24,6 +24,11 @@ def verify_contacts(html):
     assert destination.attrs.get("tabindex") == "-1", "Contact destination cannot receive keyboard focus"
     assert sorted(n.attrs["data-contact-trigger"] for n in destination.nodes() if "data-contact-trigger" in n.attrs) == ["email", "phone"]
     assert any(n.attrs.get("href") == "#contact" and "contact-top" in n.classes() for n in body.nodes()), "Missing contact shortcut"
+    main = next(n for n in body.nodes() if n.tag == "main")
+    for link in (n for n in main.nodes() if n.tag == "a"):
+        href = link.attrs.get("href", "")
+        if urlparse(href).fragment in {"contact", "send_a_request", "elegso-contact"}:
+            assert href == "#contact" and link.plain() == "Связаться с нами", "Imported or misdirected contact invitation"
     contacts = {}
     triggers = {}
     for node in body.nodes():

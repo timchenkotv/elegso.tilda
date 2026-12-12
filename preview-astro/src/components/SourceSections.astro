@@ -31,7 +31,8 @@ const sections = page.records.flatMap((record,index) => {
 {sections.map(({record:r,title,anchor})=><section class="panel source-section" id={occupied.includes(anchor) ? anchor+"-details" : anchor}>
   <h2 class="panel-head">{title}</h2>
   {r.type==='997' && <div class="body-copy" set:html={rich(page.hero.intro.html)}/>}
-  {r.items?.length ? <div class="source-items">{r.items.filter(item => !omitItems.includes(item.id)).map(item=>{
+  {r.items?.length ? <div class="source-items">{r.items.map(item=>{
+    if (omitItems.includes(item.id)) return null;
     const heading = item.fields.find(f=>f.kind==='subheading'||f.kind==='heading');
     const question = r.type==='665' ? item.fields.find(f=>f.kind==='body') : undefined;
     const price = item.fields.find(f=>f.kind==='price');
@@ -39,7 +40,9 @@ const sections = page.records.flatMap((record,index) => {
     return <details class="disclosure">
       <summary><h3>{question?.text || heading?.text || item.title}</h3>{price && <span class="source-price">{price.text}</span>}</summary>
       <div>{item.fields.filter(f=>f!==heading && f!==price && f!==question && f.kind!=='button').map(f=>
-          f.kind==='subheading' || f.kind==='heading' ? <strong>{f.text}</strong> : <div class="body-copy" set:html={rich(f.html)}/>)}
+          f.kind==='subheading' || f.kind==='heading' ? <strong>{f.text}</strong> : <div class="body-copy"
+            data-source-key={f.html.includes('href="#send_a_request"') ? r.id + ':' + r.fields.findIndex(field => field.field === f.field) : undefined}
+            set:html={rich(f.html)}/>)}
         {destination && <a class="text-link" href={destination}>{item.title} →</a>}
         {item.fields.some(f=>f.html.includes('href="#send_a_request"')) && destination !== '#contact' && <ContactLink class="text-link more-link"/>}
       </div>
