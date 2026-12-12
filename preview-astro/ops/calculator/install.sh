@@ -69,6 +69,11 @@ if ! cmp -s "$stage/site.elegso.ru.conf" "$conf"; then
         exit 1
     fi
 fi
-curl -fsS -H 'Host: site.elegso.ru' http://127.0.0.1/calc_nst/service/health
+attempt=0
+until curl -fsS -H 'Host: site.elegso.ru' http://127.0.0.1/calc_nst/service/health; do
+    attempt=$((attempt + 1))
+    [ "$attempt" -lt 8 ] || exit 1
+    sleep 1
+done
 printf '\nCalculator preview release %s\n' "$digest"
 REMOTE
