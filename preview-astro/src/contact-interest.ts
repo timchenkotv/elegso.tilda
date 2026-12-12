@@ -57,14 +57,16 @@ function activate(trigger: HTMLAnchorElement, action: Interaction) {
   reveal(trigger, action, true);
 }
 
-// Capture an activation that reached a fragment while the module was loading.
-function revealFragment() {
-  const link = document.querySelector<HTMLAnchorElement>('a[data-contact-link]:target');
-  const trigger = link?.previousElementSibling;
-  if (trigger instanceof HTMLAnchorElement && !trigger.hidden) reveal(trigger, 'click', true);
+// Only a disclosure clicked in this document can be replayed on startup.
+// A bookmark or shared URL must not register contact interest on arrival.
+const fragment = document.querySelector<HTMLAnchorElement>('a[data-contact-link]:target');
+if (fragment) {
+  const trigger = fragment.previousElementSibling;
+  if (trigger instanceof HTMLAnchorElement && trigger.hasAttribute('data-contact-trigger')) {
+    if (trigger.hasAttribute('data-contact-activated')) reveal(trigger, 'click', true);
+    else history.replaceState(history.state, '', location.pathname + location.search);
+  }
 }
-window.addEventListener('hashchange', revealFragment);
-revealFragment();
 
 // A quick pass across a card, simply resting the pointer, scrolling and Tab
 // navigation are not contact intent. Count a mouse gesture inside the label.

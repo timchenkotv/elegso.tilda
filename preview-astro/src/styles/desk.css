@@ -1835,11 +1835,12 @@ h2[id] {
 .disclosure > summary > :is(h2,h3), .fact-list dt h3 { display: inline; margin: 0; font: inherit; color: inherit; }
 
 [data-contact-trigger][hidden], [data-contact-link][hidden] { display: none !important; }
-/* Fragment navigation also reveals the contact before JS loads or with scripting off. */
-[data-contact-link][hidden]:target { display: revert !important; }
-.side-bottom > [data-contact-link][hidden]:target, .btn[data-contact-link][hidden]:target { display: flex !important; }
-.resource-card[data-contact-link][hidden]:target, footer .actions > [data-contact-link][hidden]:target { display: grid !important; }
-[data-contact-trigger]:has(+ [data-contact-link]:target) { display: none !important; }
+/* Native fragment navigation works during loading and with scripting off.
+   An incoming fragment is not itself permission to display the contact. */
+html:not(.contact-scripting) [data-contact-link][hidden]:target,
+[data-contact-trigger][data-contact-activated] + [data-contact-link][hidden]:target { display: revert !important; }
+html:not(.contact-scripting) [data-contact-trigger]:has(+ [data-contact-link]:target),
+[data-contact-trigger][data-contact-activated]:has(+ [data-contact-link]:target) { display: none !important; }
 .contact-mask {
   display: inline-block;
   max-width: 100%;

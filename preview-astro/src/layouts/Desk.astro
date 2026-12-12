@@ -39,6 +39,15 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="format-detection" content="telephone=no,email=no"/>
+    <script is:inline>
+      // Remember a user activation even if the deferred enhancement is still loading.
+      document.documentElement.classList.add('contact-scripting');
+      document.addEventListener('click', event => {
+        if (event.isTrusted && event.target instanceof Element) {
+          event.target.closest('[data-contact-trigger]')?.setAttribute('data-contact-activated', '');
+        }
+      }, true);
+    </script>
     <title>{searchTitle}</title>
     <meta name="description" content={descriptionText}/>
     <meta name="robots" content={robots}/>
