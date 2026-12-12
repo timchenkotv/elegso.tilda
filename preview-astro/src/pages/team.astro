@@ -4,6 +4,7 @@ import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import { members } from '../data/company';
+import { dial } from '../data/practice';
 
 const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
 ---
@@ -33,6 +34,26 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
             <div class="member-copy">
               <h3>Роль в команде</h3>
               <p>{member.intro}</p>
+              <div class="member-contacts" data-contact-department={member.department}>
+                <div>
+                  <a class="member-contact" href={'#staff-email-' + member.id} data-contact-trigger="email" aria-controls={'staff-email-' + member.id}
+                    aria-label={'Показать рабочую почту — ' + member.name}>
+                    <Icon name="mail" size={18}/><span>Рабочая почта<strong class="contact-mask"><span class="contact-mask-dots">••••@</span>{member.email.split('@')[1]}</strong></span>
+                  </a>
+                  <a class="member-contact" id={'staff-email-' + member.id} href={'mailto:' + member.email} data-contact-link="email" hidden>
+                    <Icon name="mail" size={18}/><span>Написать письмо<strong>{member.email}</strong></span>
+                  </a>
+                </div>
+                <div>
+                  <a class="member-contact" href={'#staff-phone-' + member.id} data-contact-trigger="phone" aria-controls={'staff-phone-' + member.id}
+                    aria-label={'Показать добавочный номер — ' + member.name}>
+                    <Icon name="phone" size={18}/><span>Добавочный номер<strong class="contact-mask"><span class="contact-mask-dots">•••</span></strong></span>
+                  </a>
+                  <a class="member-contact" id={'staff-phone-' + member.id} href={dial + ';ext=' + member.extension} data-contact-link="phone" hidden>
+                    <Icon name="phone" size={18}/><span>Позвонить через офис<strong>Доб. {member.extension}</strong></span>
+                  </a>
+                </div>
+              </div>
               {member.joined && <p class="member-since">В компании с <time datetime={member.joined.date}>{member.joined.label}</time>.</p>}
               {member.education && <div><h3>Образование</h3>{member.education.map(item => <p>{item}</p>)}</div>}
               {member.training && <div><h3>Дополнительная подготовка</h3>{member.training.map(item => <p>{item}</p>)}</div>}
@@ -108,6 +129,11 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
     background: white; border-radius: 11px; box-shadow: 0 4px 16px #23325310; }
   .member-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 6px; }
   .member-copy { display: grid; gap: 14px; max-width: 72ch; }
+  .member-contacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 8px; }
+  .member-contact { display: flex; align-items: center; gap: 10px; min-height: 50px; height: 100%; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--blue); }
+  .member-contact > span { min-width: 0; color: var(--muted); font: 400 .82rem/1.4 var(--sans); }
+  .member-contact strong { display: block; color: var(--blue-dark); font-size: .95rem; overflow-wrap: anywhere; }
   .member-copy h3, .method-steps h3, .team-practice h3 { color: var(--ink); font: 500 1.06rem/1.35 var(--sans); }
   .member-copy h3 + p { margin-top: 4px; }
   .member-copy > h3 + p { margin-top: -10px; }

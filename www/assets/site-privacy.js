@@ -28,12 +28,14 @@
     } catch { return ''; }
   }
 
-  // Contact values are never sent: only the channel and interaction type.
-  window.elegsoTrackContactInterest = (kind, action) => {
+  const teamDepartments = new Set(['directorate', 'marketing', 'hr', 'coordination', 'legal_strategy', 'litigation']);
+  window.elegsoTrackContactInterest = (kind, action, department) => {
     if (!active || typeof window.ym !== 'function'
       || !['phone', 'email'].includes(kind) || !['movement', 'click', 'tap', 'focus'].includes(action)) return false;
     try {
-      window.ym(counter, 'reachGoal', 'contact_interest', { contact_type: kind, interaction: action });
+      const params = { contact_type: kind, interaction: action };
+      if (teamDepartments.has(department)) params.department = department;
+      window.ym(counter, 'reachGoal', 'contact_interest', params);
       return true;
     } catch { return false; }
   };

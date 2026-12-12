@@ -1,23 +1,25 @@
 type Channel = 'phone' | 'email';
 type Interaction = 'tap' | 'click';
 declare global {
-  interface Window { elegsoTrackContactInterest?: (channel: Channel, action: Interaction) => boolean }
+  interface Window { elegsoTrackContactInterest?: (channel: Channel, action: Interaction, department?: string) => boolean }
 }
 
-const sent = new Set<Channel>();
-const pending = new Map<Channel, Interaction>();
+const sent = new Set<string>();
+const pending = new Map<string, { channel: Channel; action: Interaction; department?: string }>();
 
 function flush() {
-  for (const [contact_type, interaction] of pending) {
-    if (!window.elegsoTrackContactInterest?.(contact_type, interaction)) continue;
-    pending.delete(contact_type);
-    sent.add(contact_type);
-    window.dispatchEvent(new CustomEvent('elegso:contact-interest', { detail: { contact_type, interaction } }));
+  for (const [key, { channel, action, department }] of pending) {
+    if (!window.elegsoTrackContactInterest?.(channel, action, department)) continue;
+    pending.delete(key);
+    sent.add(key);
+    window.dispatchEvent(new CustomEvent('elegso:contact-interest', { detail: { contact_type: channel, interaction: action } }));
   }
 }
-export function trackContact(channel: Channel, action: Interaction) {
-  if (sent.has(channel)) return;
-  if (!pending.has(channel)) pending.set(channel, action);
+export function trackContact(channel: Channel, action: Interaction, link?: HTMLAnchorElement) {
+  const department = link?.closest<HTMLElement>('[data-contact-department]')?.dataset.contactDepartment;
+  const key = department && link?.id ? link.id : channel;
+  if (sent.has(key)) return;
+  if (!pending.has(key)) pending.set(key, { channel, action, department });
   flush();
 }
 // The shared counter initializes on the vendor's load event. A slow tag must
@@ -39,7 +41,7 @@ function linkAt(event: Event, selector: string) {
 function reveal(trigger: HTMLAnchorElement, interaction: Interaction) {
   const link = trigger.nextElementSibling;
   if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute('data-contact-link')) return;
-  trackContact(link.dataset.contactLink === 'phone' ? 'phone' : 'email', interaction);
+  trackContact(link.dataset.contactLink === 'phone' ? 'phone' : 'email', interaction, link);
   link.hidden = false;
   trigger.hidden = true;
   link.focus({ preventScroll: true });
@@ -101,5 +103,5 @@ document.addEventListener('click', e => {
     return;
   }
   const native = linkAt(e, nativeSelector);
-  if (native) trackContact(native.protocol === 'tel:' ? 'phone' : 'email', action);
+  if (native) trackContact(native.protocol === 'tel:' ? 'phone' : 'email', action, native);
 }, { capture: true });

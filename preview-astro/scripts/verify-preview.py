@@ -50,6 +50,29 @@ def verify_contacts(html):
         for key in ("href", "title", "aria-label", "alt", "placeholder"):
             assert not CONTACT_TEXT.search(attrs.get(key) or ""), f"Contact visible in {key}"
     assert triggers == contacts and {"phone", "email"} <= set(contacts.values()), "Missing paired phone or email disclosure"
+    return body
+
+
+def verify_team_contacts(body):
+    profiles = [node for node in body.nodes() if node.tag == "details" and "team-member" in node.classes()]
+    assert profiles, "Missing team profiles"
+    for profile in profiles:
+        groups = [node for node in profile.nodes() if "data-contact-department" in node.attrs]
+        assert len(groups) == 1 and groups[0].attrs["data-contact-department"], profile.attrs["id"]
+        links = [node for node in groups[0].nodes() if "data-contact-link" in node.attrs]
+        assert sorted(node.attrs["data-contact-link"] for node in links) == ["email", "phone"], profile.attrs["id"]
+        for node in links:
+            href = node.attrs["href"]
+            if node.attrs["data-contact-link"] == "phone":
+                match = re.fullmatch(r"tel:\+[1-9]\d{6,14};ext=(\d+)", href)
+                assert match and re.findall(r"\d+", node.plain()) == [match[1]], "Profile must show only its dialable extension"
+            else:
+                assert re.fullmatch(r"mailto:[\w.%+-]+@elegso\.ru", href) and href[7:] in node.plain(), "Invalid work mailbox"
+        for node in groups[0].nodes():
+            if any("hidden" in parent.attrs for parent in (node, *node.parents())):
+                continue
+            text = "".join(c for c in node.children if isinstance(c, str))
+            assert not re.search(r"\d", text), "Profile exposes phone digits before activation"
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,7 +158,9 @@ def check():
         try:
             html = file.read_text()
             page = Page(html)
-            verify_contacts(html)
+            body = verify_contacts(html)
+            if route == "/team/":
+                verify_team_contacts(body)
             assert page.tracking_tags == [("https://one2click.ru/t.js", "o2c1a8c3307ca", True)], "One2Click installation missing or duplicated"
             assert page.privacy_configs == page.cms_configs == page.runtimes == 1, "Missing or duplicate privacy/analytics runtime"
             assert '"counterId":87831358' in html and 'id="demo-cookies"' not in html, "Incorrect counter or second banner"

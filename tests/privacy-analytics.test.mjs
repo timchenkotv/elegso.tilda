@@ -139,6 +139,12 @@ test('contact-interest goals are available after load and never accept contact v
     ['reachGoal', 'contact_interest', 'phone', 'movement'],
     ['reachGoal', 'contact_interest', 'email', 'tap'],
   ]);
+  state.window.elegsoTrackContactInterest('email', 'tap', 'marketing');
+  assert.deepEqual({ ...state.calls.at(-1)[3] }, { contact_type: 'email', interaction: 'tap', department: 'marketing' });
+  for (const value of ['999', 'example@elegso.ru']) {
+    state.window.elegsoTrackContactInterest('phone', 'click', value);
+    assert.deepEqual({ ...state.calls.at(-1)[3] }, { contact_type: 'phone', interaction: 'click' });
+  }
 });
 
 test('acceptance and rejection persist the panel choice but never gate analytics', () => {
