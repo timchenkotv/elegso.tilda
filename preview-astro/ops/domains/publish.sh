@@ -5,6 +5,13 @@ dir=$(realpath "$1")
 project=$(CDPATH='' cd "$(dirname "$0")/../../.." && pwd)
 revision=$(cat "$dir/revision")
 test "$(git -C "$project" rev-parse HEAD)" = "$revision"
+# This release changes public files and virtual hosts only. The VM Git hook,
+# backend version, databases and both publication services remain independent.
+backend=$(ssh -F /home/queen/.ssh/config tilda-sites 'git --git-dir=/srv/git/elegso.tilda.git rev-parse refs/heads/main')
+git -C "$project" cat-file -e "$backend^{commit}"
+git -C "$project" diff --quiet "$backend" "$revision" -- . ':(exclude)preview-astro/**' ':(exclude)ops/nginx/elegso.conf' || {
+    echo 'The selected frontend requires separate backend changes.' >&2; exit 1;
+}
 python3 "$project/preview-astro/ops/domains/verify.py" "$dir"
 root=/srv/www/elegso-public
 stage=$(ssh -F /home/queen/.ssh/config tilda-sites "install -d -m 755 $root/releases; mktemp -d $root/releases/.incoming.XXXXXXXX")
@@ -14,12 +21,13 @@ previous=$(ssh -F /home/queen/.ssh/config tilda-sites "readlink $root/current ||
 rsync -rpt --chmod=D755,F644 -e 'ssh -F /home/queen/.ssh/config' "$dir/" "tilda-sites:$stage/site/"
 rsync -rt -e 'ssh -F /home/queen/.ssh/config' "$project/ops/nginx/elegso.conf" "$project/preview-astro/ops/domains/legacy-routing.conf" "tilda-sites:$stage/"
 digest=$(cd "$dir" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" "$digest" "$previous" <<'REMOTE'
+ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" "$digest" "$previous" "$backend" <<'REMOTE'
 set -eu
 root=/srv/www/elegso-public
 stage=$1
 digest=$2
 previous=$3
+backend=$4
 main=/etc/nginx/sites-available/elegso.conf
 ref=/etc/nginx/sites-available/site.elegso.ru.conf
 exec 9>"$root/.publish.lock"
@@ -27,7 +35,7 @@ flock 9
 exec 8>/srv/www/elegso.ru/.deploy.lock
 flock 8
 test "$(readlink "$root/current" || :)" = "$previous"
-test "$(git --git-dir=/srv/git/elegso.tilda.git rev-parse refs/heads/main)" = "$(cat "$stage/site/revision")"
+test "$(git --git-dir=/srv/git/elegso.tilda.git rev-parse refs/heads/main)" = "$backend"
 test "$(readlink -f /etc/nginx/sites-enabled/elegso.conf)" = "$main"
 test "$(readlink -f /etc/nginx/sites-enabled/site.elegso.ru.conf)" = "$ref"
 test "$(cd "$stage/site" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)" = "$digest"
