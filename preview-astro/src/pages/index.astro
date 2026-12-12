@@ -11,7 +11,7 @@ import { homeSource, companyMission } from '../data/company';
 ---
 <Desk title={homeSource.title} description={homeSource.description} crumb="Главная">
   <div class="company-hero"><Hero title="Юридическое" accent="сопровождение бизнеса" home
-    subtitle="Защищаем имущественные интересы компаний и предпринимателей в арбитражных судах РФ."
+    subtitle={'Защищаем имущественные интересы компаний и предпринимателей в арбитражных судах Российской\u00a0Федерации.'}
     intro="Проверяем договоры и расчёты, ведём переговоры и представляем бизнес в суде."
     secondary={{url:'#practices',label:'Выбрать практику'}}/></div>
   <section class="area" id="practices"><div class="section-head"><h2 class="section-title">Выберите вашу задачу.</h2><a class="text-link" href={practicesPage.url}>Все практики <Icon name="arrow" size={16}/></a></div><PracticeCards/></section>
