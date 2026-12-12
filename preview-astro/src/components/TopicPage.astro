@@ -8,6 +8,7 @@ import {
   topicBy,
   groups,
   balanceUrl,
+  penaltyTitle,
   penaltyUrl,
   sources,
   type Topic,
@@ -94,7 +95,7 @@ const article = articles.find((a) => a.slug === t.article)!;
                 </a>
               ))
           }<a href={t.slug.includes('neustoyk') ? penaltyUrl : balanceUrl}
-            >{t.slug.includes('neustoyk') ? 'Калькулятор неустойки' : 'Калькулятор сальдо'}<Icon
+            >{t.slug.includes('neustoyk') ? penaltyTitle : 'Калькулятор сальдо'}<Icon
               name="calc"
               size={16}
             /></a>

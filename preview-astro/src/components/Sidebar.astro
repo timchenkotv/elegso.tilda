@@ -1,5 +1,5 @@
 ---
-import { hub, groups, topics, pathFor, phone, dial, balanceUrl, penaltyUrl } from '../data/practice';
+import { hub, groups, topics, pathFor, phone, dial, balanceUrl, penaltyTitle, penaltyUrl } from '../data/practice';
 import { libraryUrl, casesUrl } from '../data/catalog';
 import Icon from './Icon.astro';
 import Brand from './Brand.astro';
@@ -65,7 +65,7 @@ const extra = [
                   Калькулятор сальдо
                 </a>
                 <a href={penaltyUrl} aria-current={current(penaltyUrl) || current('/calc_nst/')}>
-                  Калькулятор неустойки
+                  {penaltyTitle}
                 </a>
               </>
             )}

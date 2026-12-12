@@ -4,7 +4,7 @@ import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import Situations from '../../components/Situations.astro';
 import CaseCards from '../../components/CaseCards.astro';
-import { hub, balanceUrl, penaltyUrl } from '../../data/practice';
+import { hub, balanceUrl, penaltyTitle, penaltyUrl } from '../../data/practice';
 import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from '../../data/catalog';
 ---
 
@@ -34,8 +34,8 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
           [
             penaltyUrl,
             'percent',
-            'Задолженность и неустойка',
-            'Сведите начисления, оплаты и ставки. Сформируйте и распечатайте отчёт.',
+            penaltyTitle,
+            'Сверьте требование контрагента с платежами и подготовьте контррасчёт.',
           ],
         ].map(([url, icon, label, sub]) => (
           <a class="resource-card" href={url}>

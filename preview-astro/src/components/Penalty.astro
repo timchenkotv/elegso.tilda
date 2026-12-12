@@ -3,14 +3,43 @@ import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
 import Grid from './LedgerGrid.astro';
 import Icon from './Icon.astro';
+import { dial, penaltyTitle, phone } from '../data/practice';
 import { labels } from '../calculator/api.js';
 import { engineName, reportHtml, printHtml } from '../calculator/reports.mjs';
 import '../styles/penalty.css';
 ---
-<Desk title="Калькулятор задолженности и неустойки" description="Начисления, платежи и ставки в одном расчёте. Сформируйте отчёт по периодам и печатный документ." crumb="Калькулятор неустойки">
-  <Hero title="Калькулятор задолженности и неустойки" eyebrow="Инструменты практики" compact />
-  <nav class="route-tabs" aria-label="Разделы калькулятора"><a href="#elegso-charges-payments">Операции</a><a href="#elegso-indicators">Ставки</a><a href="#report">Отчёт</a><a href="#print">Печать</a><a href="#transfer">Файл расчёта</a><a href="/calc_nst/instruction/">Инструкция <Icon name="book" size={15}/></a></nav>
+<Desk title={penaltyTitle} description="Проверьте долг и пени по датам и платежам. Подготовьте контррасчёт и отчёт для обоснования несоразмерности неустойки в суде." crumb={penaltyTitle}>
+  <Hero title={penaltyTitle} eyebrow="Инструменты практики" compact
+    intro="Лизингодатель или другой контрагент требует уплатить неустойку? Проверьте, как он учёл ваши платежи и за какие дни начислил пени." />
+  <nav class="route-tabs" aria-label="Разделы калькулятора">
+    <a class="calc-start" href="#elegso-charges-payments">Перейти к расчёту <Icon name="down" size={15}/></a>
+    <a href="#elegso-indicators">Ставки</a><a href="#report">Отчёт</a><a href="#print">Печать</a><a href="#transfer">Файл расчёта</a><a href="/calc_nst/instruction/">Инструкция <Icon name="book" size={15}/></a>
+  </nav>
   <div class="area calc-desk">
+    <section class="calc-panel calc-intro" aria-labelledby="why-check">
+      <div class="calc-explainer">
+        <h2 id="why-check">Почему стоит проверить требование</h2>
+        <p>Допустим, часть вашего платежа контрагент списал в счёт пеней. В его расчёте осталось больше основного долга, и на этот остаток продолжили начислять неустойку. При длительном договоре одна просрочка может закрыться, а затем возникнуть новая. Тогда ошибка в дате одного платежа может заметно изменить итог.</p>
+        <p>В ЭЛЕГСО мы проверяем такие требования по каждой операции. Введите суммы по графику и платежи из выписки. Отчёт покажет остаток долга за каждый период и поможет подготовить доказательства для вашего дела.</p>
+      </div>
+      <details class="disclosure calc-evidence">
+        <summary>Как показать суду, что неустойка несоразмерна?</summary>
+        <div id="court-evidence">
+          <ol>
+            <li><strong>Покажите, как получилась сумма.</strong> Сформируйте <a href="#report">отчёт по периодам</a>. Если расчёты разошлись, отметьте конкретную строку и приложите к контррасчёту договор, график платежей, банковскую выписку и расчёт кредитора.</li>
+            <li><strong>Сравните стоимость просрочки.</strong> За те же даты сопоставьте договорные пени с суммой по ключевой ставке Банка России и по средней ставке краткосрочных кредитов, доступных бизнесу в месте нахождения кредитора. Если для вашего дела важна доходность, укажите её источник и объясните, почему показатель подходит для сравнения.</li>
+            <li><strong>Обоснуйте просьбу о снижении.</strong> Даже при верном расчёте бизнес может попросить суд снизить договорную неустойку по статье 333 ГК РФ. Покажите, почему сумма явно несоразмерна последствиям просрочки и её взыскание может дать кредитору необоснованную выгоду. Приложите <a href="#print">печатную форму отчёта</a> и источники ставок. Суд оценит их вместе с остальными доказательствами по вашему делу.</li>
+          </ol>
+          <a href="https://vsrf.ru/documents/all/8478/">Разъяснения Верховного Суда РФ, постановление № 7 от 24 марта 2016 г., пункты 71, 73–75 и 77</a>
+        </div>
+      </details>
+      <aside class="calc-advice" aria-labelledby="calc-help-title">
+        <h3 id="calc-help-title">Суммы не сходятся?</h3>
+        <p>Если непонятно, куда зачли платёж или откуда взялись пени, позвоните. Юрист поможет сверить требование с вашими документами.</p>
+        <a class="btn secondary" href={dial} aria-label={'Позвонить юристу по номеру ' + phone}><Icon name="phone" size={16}/> {phone}</a>
+        <a class="text-link" href="/contacts/">Другие способы связи <Icon name="arrow" size={15}/></a>
+      </aside>
+    </section>
     <noscript>Для ввода данных и формирования отчёта включите JavaScript.</noscript>
     <Grid/><Grid rates/>
     <section class="calc-panel report-box" id="report">
@@ -19,7 +48,12 @@ import '../styles/penalty.css';
       </select></label></div>
       <Fragment set:html={reportHtml}/><p class="calc-note" data-report-status role="status">Прокручивайте таблицу вправо, чтобы увидеть все показатели.</p>
     </section>
-    <section class="calc-panel" id="print"><div class="calc-head"><h2>Печатная форма</h2><Icon name="file"/></div><p class="calc-note">Выберите показатели, укажите даты и откройте документ для печати или сохранения в PDF.</p><Fragment set:html={printHtml}/></section>
+    <section class="calc-panel" id="print">
+      <div class="calc-head"><h2>Печатная форма</h2><Icon name="file"/></div>
+      <p class="calc-note">Выберите показатели, укажите даты и откройте документ для печати или сохранения в PDF.</p>
+      <Fragment set:html={printHtml}/>
+      <a class="text-link evidence-link" href="#court-evidence">Как представить отчёт в суде <Icon name="arrow" size={15}/></a>
+    </section>
     <section class="calc-panel" id="transfer"><div class="calc-head"><h2>Файл расчёта</h2><Icon name="docs"/></div>
       <p class="calc-note">Сохраните расчёт на устройство или откройте файл ЭЛЕГСО. При загрузке заменятся только отмеченные таблицы, которые есть в файле.</p>
       <fieldset class="file-sets"><legend>Таблицы для переноса</legend>{Object.entries(labels).map(([key,label])=><label><input type="checkbox" value={key} checked/>{label}</label>)}</fieldset>

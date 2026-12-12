@@ -1,6 +1,7 @@
 export const hub = '/leasing_lawyer/';
 export const balanceUrl = '/calculator_of_the_balance_of_counter_obligations_in_leasing/';
 export const penaltyUrl = '/leasing_lawyer/calculator-neustoyki/';
+export const penaltyTitle = 'Калькулятор задолженности и реальной неустойки';
 export const phone = '+7 (495) 822-19-20';
 export const dial = 'tel:+74958221920';
 export const email = 'mail@elegso.ru';

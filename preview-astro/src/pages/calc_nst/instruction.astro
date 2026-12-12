@@ -1,6 +1,7 @@
 ---
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
+import { penaltyTitle, penaltyUrl } from '../../data/practice';
 import source from '../../../../www/calc_nst/instruction/index.html?raw';
 const content = source.split('<main id="content">')[1].split('</main>')[0]
   .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, '')
@@ -13,9 +14,9 @@ const content = source.split('<main id="content">')[1].split('</main>')[0]
   .replace('<span class="key">Новая строка</span>', '').replaceAll('⋮ Меню строки','••• Действия со строкой');
 const sections = [...content.matchAll(/<section class="section" id="([^"]+)">[\s\S]*?<h2>([^<]+)<\/h2>/g)];
 ---
-<Desk title="Как рассчитать задолженность и неустойку" description="Инструкция к таблицам, ставкам, отчёту и печатной форме ЭЛЕГСО." crumb="Инструкция" parent={{url:'/calc_nst/', label:'Калькулятор'}}>
+<Desk title={`Инструкция · ${penaltyTitle}`} description="Инструкция к таблицам, ставкам, отчёту и печатной форме ЭЛЕГСО." crumb="Инструкция" parent={{url:penaltyUrl, label:penaltyTitle}}>
   <Hero title="Как пользоваться калькулятором" eyebrow="Инструкция" compact/>
-  <div class="area guide"><a class="btn primary" href="/calc_nst/">Перейти к расчёту</a><nav class="guide-nav" aria-label="Содержание">{sections.map(s=><a href={'#'+s[1]}>{s[2]}</a>)}</nav><div set:html={content}/></div>
+  <div class="area guide"><a class="btn primary" href={penaltyUrl+'#elegso-charges-payments'}>Перейти к расчёту</a><nav class="guide-nav" aria-label="Содержание">{sections.map(s=><a href={'#'+s[1]}>{s[2]}</a>)}</nav><div set:html={content}/></div>
 </Desk>
 <style is:global>
   .guide {max-width:1050px}.guide-nav {display:grid;gap:5px;margin:16px 0}.guide section {padding:20px 0;border-top:1px solid var(--line)}
