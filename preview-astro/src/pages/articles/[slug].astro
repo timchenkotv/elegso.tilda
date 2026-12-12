@@ -9,6 +9,14 @@ export const getStaticPaths = () =>
   articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 const { article: a } = Astro.props;
 const edition = publicationList.publications.find(entry=>entry.slug===a.slug)!;
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+function responsiveImage(path: string) {
+  const small = path.replace(/\.webp$/, '-600.webp');
+  return existsSync(resolve('../www', '.' + small)) ? small + ' 600w, ' + path + ' 1200w' : undefined;
+}
+const plain = (a.lead + ' ' + a.sections.map(s=>s.html).join(' ')).replace(/<[^>]+>/g, ' ').trim();
+const minutes = Math.max(3,Math.ceil(plain.split(/\s+/).length/180));
 const published = edition.publishedAt || publicationList.section.publishedAt;
 const relatedArticles = articles.filter(item => item.slug !== a.slug).sort((left, right) =>
   Number(right.category === a.category) - Number(left.category === a.category)).slice(0, 3);
@@ -29,32 +37,35 @@ function adjust(html: string) {
 >
   <Hero title={a.title} eyebrow="Материалы практики" compact />
   <div class="area content-columns">
-    <article class="stack article-reader">
+    <article class="stack article-reader" id="publication-content">
       <div class="panel">
-        <p class="label">{edition.author ? <a href={siteHref(edition.author.url)}>{edition.author.name}</a> : publicationList.section.publisher} · <time datetime={published}>{new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(published))}</time></p>
+        <p class="label">{a.category} · {minutes} мин чтения · {edition.author ? <a href={siteHref(edition.author.url)}>{edition.author.name}</a> : publicationList.section.publisher} · <time datetime={published}>{new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(published))}</time></p>
+        <div class="reader-tools" hidden><button type="button" class="text-link" data-ep-print>Распечатать</button><button type="button" class="text-link" data-ep-copy>Скопировать ссылку</button><span role="status"></span></div>
         <p class="body-copy">{a.lead}</p><p class="notice-box spacious">{a.takeaway}</p>
       </div>
+      <figure class="reader-image"><img src={edition.image} srcset={responsiveImage(edition.image)} sizes="(max-width: 980px) 95vw, 52vw" width="1200" height="800" loading="lazy" decoding="async" alt={edition.imageAlt}/></figure>
       {
-        a.sections.map((s) => (
+        a.sections.map((s, i) => (
           <section class="panel" id={s.id}>
             <>
               <h2 class="panel-head">{s.title}</h2>
               <div class="body-copy" set:html={adjust(s.html)} />
+              {i===0 && edition.inlineImage && <figure class="reader-image"><img src={edition.inlineImage} srcset={responsiveImage(edition.inlineImage)} sizes="(max-width: 980px) 95vw, 52vw" width="1200" height="800" loading="lazy" decoding="async" alt={edition.inlineImageAlt}/></figure>}
             </>
           </section>
         ))
       }
       <section class="panel">
-        <h2 class="panel-head">Что подготовить для проверки ситуации</h2><ul class="doc-list">
+        <h2 class="panel-head" id="checklist">Что подготовить для проверки ситуации</h2><ul class="doc-list">
           {a.checklist.map((x) => <li>{x}</li>)}
         </ul>
       </section>
       <section class="panel">
-        <h2 class="panel-head">Правовые источники</h2><div class="link-list">
+        <h2 class="panel-head" id="sources">Правовые источники</h2><div class="link-list">
           {
             a.sources.map((x) => (
               <a href={siteHref(x.url)}>
-                {x.title}
+                <span>{x.title}{x.note && <small class="source-note">{x.note}</small>}</span>
                 <Icon name="external" size={15} />
               </a>
             ))
@@ -86,7 +97,21 @@ function adjust(html: string) {
           }
         </div>
       </div>
-      <section class="panel"><h2 class="panel-head">Связанные материалы</h2><div class="link-list">{relatedArticles.map(item => <a href={articleUrl(item.slug)}>{item.title}<Icon name="arrow" size={16}/></a>)}</div></section>
+      <section class="panel"><h2 class="panel-head">Связанные материалы</h2><div class="link-list">{relatedArticles.map(item => <a href={articleUrl(item.slug)}><span>{item.title}<small class="source-note">{item.description}</small></span><Icon name="arrow" size={16}/></a>)}</div></section>
     </aside>
   </div>
 </Desk>
+
+<script>
+  const tools = document.querySelector<HTMLElement>('.reader-tools')!;
+  tools.hidden = false;
+  tools.querySelector('[data-ep-print]')!.addEventListener('click', () => print());
+  const copy = tools.querySelector<HTMLButtonElement>('[data-ep-copy]')!;
+  copy.hidden = !navigator.clipboard?.writeText;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.origin + location.pathname);
+      tools.querySelector('[role=status]')!.textContent = 'Ссылка скопирована';
+    } catch { tools.querySelector('[role=status]')!.textContent = 'Скопируйте ссылку из адресной строки браузера.'; }
+  });
+</script>

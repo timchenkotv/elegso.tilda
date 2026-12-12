@@ -1667,7 +1667,7 @@ h2[id] {
 .story-stats dd {
   overflow-wrap: anywhere;
 }
-.drawer-on .cookies {
+.drawer-on .esp-panel {
   visibility: hidden;
 }
 @media (max-width: 620px) {
@@ -1792,3 +1792,32 @@ h2[id] {
 }
 
 .disclosure > summary > :is(h2,h3), .fact-list dt h3 { display: inline; margin: 0; font: inherit; color: inherit; }
+
+[data-contact-value] {
+  color: inherit;
+  filter: blur(1.6px);
+  transition: filter 120ms ease-out;
+}
+[data-contact-value].contact-shown, a:focus-visible [data-contact-value], [data-contact-value]:focus-visible { filter: none; }
+.esp-panel { color: var(--ink); font-family: var(--sans); }
+.esp-panel h2 { font-family: inherit; }
+.esp-panel .esp-actions .esp-accept, .esp-panel .esp-save { background: var(--blue-dark); color: white; }
+@media (prefers-reduced-motion: reduce) { [data-contact-value] { transition: none; } }
+@media print, (prefers-reduced-transparency: reduce), (forced-colors: active) { [data-contact-value] { filter: none; } }
+
+.reader-image { margin: 15px 0; }
+.reader-image img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.source-note { display: block; color: var(--muted); font-weight: 400; margin-top: .4em; }
+.reader-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 1em; margin: 1em 0; }
+.reader-tools button { background: transparent; padding: 0; border: 0; cursor: pointer; }
+.article-filter:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .75em; margin: 1em 0; }
+.article-filter select, .case-pdf select { max-width: 100%; padding: .45em; }
+.case-pdf { margin-top: 1em; }
+.case-pdf iframe { display: block; width: 100%; height: min(65vh, 760px); border: 1px solid var(--line); margin-top: .75em; }
+@media print { .reader-tools, .esp-panel, .article-filter { display: none !important; } }
+
+.source-reading > h2 { margin-bottom: .7em; }
+.source-reading > details + details { margin-top: .5em; }
+.source-reading .body-copy > p + p { margin-top: .75em; }
+.source-bookmark { position: absolute; width: 0; height: 0; pointer-events: none; scroll-margin-top: 65px; }
+details[id], a[id] { scroll-margin-top: 65px; }

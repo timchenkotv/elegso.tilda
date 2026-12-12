@@ -4,6 +4,7 @@ import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import { articles, leasingArticles, articleUrl } from '../../data/catalog';
 const general = Astro.url.pathname === '/articles/';
+const entries = general ? articles : leasingArticles;
 ---
 
 <Desk
@@ -16,11 +17,13 @@ const general = Astro.url.pathname === '/articles/';
     eyebrow="Библиотека практики"
     intro="Пошаговые материалы о платежах, рисках и доказательствах."
     compact
-  /><section class="area">
-    <div class="section-head"><h2 class="section-title">{general?'Материалы для руководителей и юристов':'Материалы юристов'}</h2>{general && <a class="text-link" href="/articles/rss.xml">RSS публикаций <Icon name="arrow" size={15}/></a>}</div><div class="case-list">
+  /><section class="area" id="publication-content">
+    <div class="section-head"><h2 class="section-title">{general?'Материалы для руководителей и юристов':'Материалы юристов'}</h2>{general && <a class="text-link" href="/articles/rss.xml">RSS публикаций <Icon name="arrow" size={15}/></a>}</div>
+    <div class="article-filter" hidden><label>Поиск публикаций <input type="search" placeholder="Найти нужную тему"/></label><label>Тема публикации <select><option value="">Все темы</option>{[...new Set(entries.map(a=>a.category))].map(c=><option value={c}>{c}</option>)}</select></label><span role="status"></span></div>
+    <div class="case-list" id="materials">
       {
-        (general ? articles : leasingArticles).map((a) => (
-          <a class="case-card" href={articleUrl(a.slug)}>
+        entries.map((a) => (
+          <a class="case-card" data-category={a.category} href={articleUrl(a.slug)}>
             <>
               <h3>{a.title}</h3>
               <Icon name="arrow" size={17} />
@@ -34,3 +37,22 @@ const general = Astro.url.pathname === '/articles/';
   {general && <section class="area pale"><h2 class="section-title">Сначала факты. Затем выводы.</h2><p class="body-copy more-link">Опираемся на документы, разъяснения Верховного суда и официальные источники. В конце каждого разбора приведены документы для проверки и ссылки на правовые источники.</p><a class="text-link more-link" href="/team/">Наша команда <Icon name="arrow" size={16}/></a></section>}
   </Desk
 >
+
+<script>
+  const filter = document.querySelector<HTMLElement>('.article-filter')!;
+  filter.hidden = false;
+  const select = filter.querySelector('select')!;
+  const input = filter.querySelector('input')!;
+  const folded = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
+  function apply() {
+    const words = folded(input.value.trim()).split(/\s+/);
+    let count = 0;
+    for (const card of document.querySelectorAll<HTMLElement>('.case-card[data-category]')) {
+      card.hidden = (!!select.value && select.value !== card.dataset.category) || !words.every(w=>folded(card.textContent || '').includes(w));
+      if (!card.hidden) count++;
+    }
+    filter.querySelector('[role=status]')!.textContent = count ? 'Материалов: ' + count : 'По запросу нет публикаций.';
+  }
+  input.addEventListener('input', apply);
+  select.addEventListener('change', apply);
+</script>

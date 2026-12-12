@@ -45,7 +45,7 @@ function actLabel(filename: string) {
           {
             [
               ['Результат', c.outcome_label],
-              ['Защищённый интерес', c.protected_interest_label],
+              ...c.metrics,
               ['Дата документа', c.formatted_date],
             ]
               .filter(([, v]) => v)
@@ -59,12 +59,13 @@ function actLabel(filename: string) {
               ))
           }
         </dl>
+        {c.illustration && <figure class="reader-image"><a href={c.illustration.full} target="_blank" rel="noopener" aria-label={'Открыть иллюстрацию · '+c.illustration.alt}><img src={c.illustration.src} width={c.illustration.width} height={c.illustration.height} alt={c.illustration.alt} loading="lazy" decoding="async"/></a></figure>}
         {c.category && <p class="confirm-note">{c.category}</p>}
       </section>
       {
         c.sections.map((section, i) => (
           <section class="panel" id={'part-' + i}>
-            <details class="disclosure case-section" open={i === 0}>
+            <details id={section.anchor} class="disclosure case-section" open={i === 0}>
               <>
                 <summary><h2>{section.heading}</h2></summary>
                 <div class="body-copy rich-case" set:html={section.html} />
@@ -78,7 +79,7 @@ function actLabel(filename: string) {
         c.materials.length > 0 && (
           <section class="panel" id="acts">
             <>
-              <h2 class="icon-heading">
+              <h2 class="icon-heading" id="materials">
                 <Icon name="file" />
                 Решения и подтверждения
               </h2>
@@ -90,10 +91,15 @@ function actLabel(filename: string) {
                   </a>
                 ))}
               </div>
+              <details class="disclosure case-pdf"><summary>Посмотреть документы на странице</summary>
+                <div><label>Судебный документ <select data-act-select>{c.materials.map(m=><option value={m.url}>{m.name}</option>)}</select></label>
+                <iframe title="Судебный документ" data-act-frame></iframe></div>
+              </details>
             </>
           </section>
         )
       }
+      {c.disclaimer && <p class="panel body-copy">{c.disclaimer}</p>}
       <div class="callout">
         <p class="label">Похожий спор</p><h2>Разберём факты до того, как они станут риском.</h2><p>
           Разберём ваш договор, требования и документы.
@@ -108,15 +114,18 @@ function actLabel(filename: string) {
   </div>
 </Desk>
 <script>
-  function openSection(hash: string) {
-    if (!hash.startsWith('#part-')) return;
-    const details = document.getElementById(hash.slice(1))?.querySelector('details');
-    if (details) details.open = true;
+  const viewer = document.querySelector<HTMLDetailsElement>('.case-pdf');
+  if (viewer) {
+    const select = viewer.querySelector('select')!, frame = viewer.querySelector('iframe')!;
+    const show = () => { if (viewer.open && frame.getAttribute('src') !== select.value) frame.src = select.value; };
+    viewer.addEventListener('toggle', show);
+    select.addEventListener('change', show);
   }
-  document.querySelector('.route-tabs')?.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest('a');
-    if (a) openSection(a.hash);
-  });
-  window.addEventListener('hashchange', () => openSection(location.hash));
-  openSection(location.hash);
+  function openSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    const details = target instanceof HTMLDetailsElement ? target : target?.querySelector('details.case-section');
+    if (details instanceof HTMLDetailsElement) details.open = true;
+  }
+  window.addEventListener('hashchange', openSection);
+  openSection();
 </script>

@@ -107,15 +107,27 @@ def main():
     cases = json.loads((PROJECT / "src/data/published-practice.json").read_text())
     materials = {m["url"] for item in cases for m in item["materials"]}
     pages = {"/"+f.relative_to(PROJECT / "dist").as_posix().removesuffix("index.html") for f in (PROJECT / "dist").rglob("*.html")}
+    images = {url for c in cases if c.get("illustration") for url in (c["illustration"]["full"],c["illustration"]["src"])}
+    def image(path):
+        status, headers, _ = request(PREVIEW + path, "HEAD")
+        assert status == 200 and headers.get_content_type().startswith("image/"), path
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        for fn, items in [(redirect, redirects.items()), (content, (pages - {"/404.html"}) | set(redirects.values()) | {"/robots.txt", "/articles/announcements.xml"}), (metadata, originals), (pdf, materials)]:
+        for fn, items in [(redirect, redirects.items()), (content, (pages - {"/404.html"}) | set(redirects.values()) | {"/robots.txt", "/articles/announcements.xml"}), (metadata, originals), (pdf, materials), (image, images)]:
             list(pool.map(fn, items))
     status, _, missing = request(PREVIEW + "/elegso-route-check-missing/")
     assert status == 404 and missing == (PROJECT / "dist/404.html").read_bytes()
     assert request(PREVIEW + "/calc_nst/service/health")[0] == 200
+    for path in ("/cases/carousel.json", "/cases/search-index.json", "/api/getfeed/"):
+        status, headers, data = request(PREVIEW + path)
+        assert status == 200 and headers.get_content_type() == "application/json", path
+        assert json.loads(data) == json.loads(request(MAIN + path, noindex=False)[2]), path
+    for path in ("/api/calc/health", "/calculator-data/health"):
+        assert request(PREVIEW + path)[0] == 200, path
+    assert request(PREVIEW + "/assets/legal-privacy-config.js")[2] == request(MAIN + "/assets/legal-privacy-config.js", noindex=False)[2]
     moved = len(originals.intersection(moves))
     print(f"{len(originals)} original URLs and search metadata matched: {len(originals)-moved} unchanged paths, {moved} permanent moves")
-    print(f"{len(canonical)} canonical sitemap URLs, {len(redirects)} direct permanent redirects including tracking, {len(materials)} published PDFs, HTTP 404 and preview calculator verified")
+    print(f"{len(canonical)} canonical sitemap URLs, {len(redirects)} direct permanent redirects including tracking, {len(materials)} published PDFs, {len(images)} illustrations, feeds, privacy settings, HTTP 404 and preview calculator verified")
 
 
 if __name__ == "__main__":

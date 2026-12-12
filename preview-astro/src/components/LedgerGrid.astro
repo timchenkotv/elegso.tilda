@@ -6,7 +6,7 @@ const tabs = rates ? ['penalty','cb_rate','avg_loan_rate','yield_rate'] : ['accr
 const id = rates ? 'elegso-indicators' : 'elegso-charges-payments';
 const title = rates ? 'Ставки и показатели' : 'Начисления и оплаты';
 ---
-<section class="calc-panel ledger" id={id} data-ledger={tabs[0]}>
+<section class="calc-panel ledger o2c-block ym-hide-content" id={id} data-ledger={tabs[0]}>
   <div class="calc-head"><h2>{title}</h2><span class="elegso-actions"><button type="button" data-paste-open><Icon name="grid" size={16}/> Вставить из таблицы</button></span></div>
   <p class="calc-note">{rates ? 'Укажите дату начала действия и единицу измерения. Для новой ставки заполните следующую строку.' : 'Введите дату и сумму прямо в ячейки. Следующая строка появится автоматически.'}</p>
   <div class="elegso-tabs ledger-tabs" role="tablist" aria-label={title}>

@@ -42,19 +42,19 @@ import '../styles/penalty.css';
     </section>
     <noscript>Для ввода данных и формирования отчёта включите JavaScript.</noscript>
     <Grid/><Grid rates/>
-    <section class="calc-panel report-box" id="report">
+    <section class="calc-panel report-box o2c-block ym-hide-content" id="report">
       <div class="report-column-nav"><label>Перейти к столбцам <select data-report-columns>
         <option value="grp-period">Период</option><option value="grp-saldo">Сальдо</option><option value="grp-pen">Неустойка</option><option value="grp-cb">Ключевая ставка ЦБ</option><option value="grp-avg">Средняя ставка</option><option value="grp-yield">Доходность</option>
       </select></label></div>
       <Fragment set:html={reportHtml}/><p class="calc-note" data-report-status role="status">Прокручивайте таблицу вправо, чтобы увидеть все показатели.</p>
     </section>
-    <section class="calc-panel" id="print">
+    <section class="calc-panel o2c-block ym-hide-content" id="print">
       <div class="calc-head"><h2>Печатная форма</h2><Icon name="file"/></div>
       <p class="calc-note">Выберите показатели, укажите даты и откройте документ для печати или сохранения в PDF.</p>
       <Fragment set:html={printHtml}/>
       <a class="text-link evidence-link" href="#court-evidence">Как представить отчёт в суде <Icon name="arrow" size={15}/></a>
     </section>
-    <section class="calc-panel" id="transfer"><div class="calc-head"><h2>Файл расчёта</h2><Icon name="docs"/></div>
+    <section class="calc-panel o2c-block ym-hide-content" id="transfer"><div class="calc-head"><h2>Файл расчёта</h2><Icon name="docs"/></div>
       <p class="calc-note">Сохраните расчёт на устройство или откройте файл ЭЛЕГСО. При загрузке заменятся только отмеченные таблицы, которые есть в файле.</p>
       <fieldset class="file-sets"><legend>Таблицы для переноса</legend>{Object.entries(labels).map(([key,label])=><label><input type="checkbox" value={key} checked/>{label}</label>)}</fieldset>
       <div class="file-actions"><button type="button" class="btn primary" data-export>Сохранить в файл</button><button type="button" class="btn secondary" data-import>Загрузить из файла</button><button type="button" class="file-clear" data-clear-selected>Очистить выбранные</button></div>

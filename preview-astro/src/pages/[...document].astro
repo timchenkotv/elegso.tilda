@@ -8,15 +8,14 @@ const {doc} = Astro.props;
 ---
 <Desk title={doc.title} description={doc.title+' · ЭЛЕГСО'} crumb={doc.title}>
   <Hero title={doc.title} eyebrow="Правовые документы" compact />
-  <div class="area document-reader" set:html={doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>
+  <div id={doc.route.startsWith('oferta')?'offer-content':'legal-content'} class="area document-reader"  set:html={doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>
 </Desk>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-eo-print]').forEach(b => { b.hidden=false; b.onclick=()=>window.print(); });
-  document.querySelectorAll<HTMLButtonElement>('[data-elegso-cookie-settings]').forEach(b=>b.onclick=()=>document.querySelector<HTMLButtonElement>('[data-cookie-settings]')?.click());
 </script>
 <style is:global>
   .document-reader {max-width:1050px;overflow-wrap:anywhere}.document-reader :is(article,section,aside,details) {margin-block:15px}.document-reader :is(h2,h3,h4) {color:var(--blue-dark);margin:.75em 0 .3em}.document-reader .el-document-card,.document-reader .eo-version,.document-reader .eo-notice {padding:15px;border:1px solid var(--line);border-radius:6px}
   .document-reader :is(.eo-actions,.eo-related,.eo-document-links) {display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.document-reader :is(.eo-button,button) {border:1px solid var(--line);background:#f4f7fe;color:var(--blue);border-radius:4px;padding:6px 10px}
   .document-reader .eo-clause {display:flex;gap:10px;padding:8px 0}.document-reader .eo-clause__number {color:var(--blue);white-space:nowrap}.document-reader table {max-width:100%;border-collapse:collapse}.document-reader :is(th,td){border:1px solid var(--line);padding:6px}.document-reader .eo-print-heading,.document-reader .eo-progress {display:none}
-  @media print {body:has(.document-reader) :is(.sidebar,.topbar,.phone-header,footer,.cookies,.page-hero .hero-scene,.expert-chip,.eo-actions,button) {display:none!important}body:has(.document-reader) .workspace {margin:0}.document-reader {padding:0}}
+  @media print {body:has(.document-reader) :is(.sidebar,.topbar,.phone-header,footer,.esp-panel,.page-hero .hero-scene,.expert-chip,.eo-actions,button) {display:none!important}body:has(.document-reader) .workspace {margin:0}.document-reader {padding:0}}
 </style>

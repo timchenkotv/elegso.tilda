@@ -17,6 +17,7 @@ HUB = "/leasing_lawyer/"
 class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
+        self.tracking_tags, self.privacy_configs, self.cms_configs, self.runtimes = [], 0, 0, 0
         self.ids, self.links, self.images, self.sources = set(), [], [], []
         self.card_titles, self.in_heading = [], False
         self.robots, self.h1, self.canonical = "", 0, ""
@@ -26,6 +27,13 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "script":
+            src = attrs.get("src") or ""
+            if "one2click.ru" in src:
+                self.tracking_tags.append((src, attrs.get("data-site"), "async" in attrs))
+            if "data-elegso-privacy-config" in attrs: self.privacy_configs += 1
+            if src == "/assets/legal-privacy-config.js" and "defer" in attrs: self.cms_configs += 1
+            if src.startswith("/_astro/site-privacy.") and "defer" in attrs: self.runtimes += 1
         if attrs.get("id"):
             assert attrs["id"] not in self.ids, f"Duplicate id {attrs['id']}"
             self.ids.add(attrs["id"])
@@ -82,6 +90,9 @@ def check():
         try:
             html = file.read_text()
             page = Page(html)
+            assert page.tracking_tags == [("https://one2click.ru/t.js", "o2c1a8c3307ca", True)], "One2Click installation missing or duplicated"
+            assert page.privacy_configs == page.cms_configs == page.runtimes == 1, "Missing or duplicate privacy/analytics runtime"
+            assert '"counterId":87831358' in html and 'id="demo-cookies"' not in html, "Incorrect counter or second banner"
             head = SearchHead(html)
             original = by_final_path.get(route)
             description = head.meta.get("description")
@@ -108,6 +119,8 @@ def check():
             raise ValueError(f"{route} {exc}") from exc
     cases = json.loads((ROOT / "src/data/published-practice.json").read_text())
     materials = {doc["url"] for case in cases for doc in case["materials"]}
+    materials.update(url for case in cases if case.get("illustration") for url in
+                     (case["illustration"]["src"], case["illustration"]["full"]))
     links = 0
     for route, page in pages.items():
         for value in page.links + page.sources:

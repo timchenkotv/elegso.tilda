@@ -8,7 +8,7 @@ const other = missionSections.filter(s=>s!==companyMission && s!==companyGoal);
 <Desk title={missionSource.title} description={missionSource.description} crumb="Миссия и принципы">
   <Hero title="Глобальная цель" accent="компании" eyebrow="О компании" compact/>
   <section class="area company-split"><div id={companyGoal.id}><p class="label">{companyGoal.title}</p><h2 class="section-title">Реальные намерения и действия сторон важнее формальностей</h2><p class="body-copy">{companyGoal.text}</p></div><div class="mission-note" id={companyMission.id}><h2>{companyMission.title}</h2><p>{companyMission.text}</p></div></section>
-  <div class="area pale stack"><h2 class="section-title">Принципы нашей работы.</h2>{other.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><p class="body-copy">{s.text}</p></section>)}
+  <div class="area pale stack"><h2 class="section-title" id="approach">Принципы нашей работы.</h2>{other.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><p class="body-copy">{s.text}</p></section>)}
     <div class="row-links"><a href="/cases/" class="btn primary">Успешный опыт <Icon name="arrow" size={16}/></a><a href="/team/" class="btn secondary">Команда ЭЛЕГСО</a></div>
   </div>
 </Desk>

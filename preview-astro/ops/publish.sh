@@ -39,6 +39,7 @@ case "$stage" in "$root/releases/.upload."????????) ;; *) exit 1 ;; esac
 exec 9>"$root/.publish.lock"
 flock 9
 test "$(readlink "$root/current")" = "$previous"
+curl -fsS http://127.0.0.1:8785/health >/dev/null
 conf=/etc/nginx/sites-available/site.elegso.ru.conf
 test "$(readlink -f /etc/nginx/sites-enabled/site.elegso.ru.conf)" = "$conf"
 remote_digest=$(cd "$stage/site" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
@@ -54,7 +55,12 @@ for href in hrefs:
     assert re.fullmatch(r"/cases/[a-z0-9-]+/materials/[a-zA-Z0-9_-]+\.pdf", href), href
     with (projection / href[1:]).open("rb") as stream:
         assert stream.read(5) == b"%PDF-", href
-print(f"Verified {len(hrefs)} public documents")
+images = {url for page in (root / "cases").glob("*/index.html")
+          for url in re.findall(r'(?:href|src)="(/cases/[^"]+/illustration-[^"]+)"', page.read_text())}
+for url in images:
+    assert re.fullmatch(r"/cases/[a-z0-9-]+/illustration-[a-f0-9]{64}\.(?:webp|png|jpe?g)", url), url
+    assert (projection / url[1:]).stat().st_size > 12, url
+print(f"Verified {len(hrefs)} public documents and {len(images)} case images")
 PYTHON
 if [ ! -d "$root/releases/$digest" ]; then
     chmod 755 "$stage/site"
@@ -94,7 +100,8 @@ if [ "$changed_conf" = 1 ]; then systemctl reload nginx; fi
 for attempt in 1 2 3 4 5 6 7 8; do
     if curl -fsS -H 'Host: site.elegso.ru' http://127.0.0.1/ -o "$stage/home" &&
        test "$(sha256sum "$stage/home" | cut -d' ' -f1)" = "$expected" &&
-       curl -fsS -H 'Host: site.elegso.ru' http://127.0.0.1/calc_nst/service/health > /dev/null; then
+       curl -fsS -H 'Host: site.elegso.ru' http://127.0.0.1/calc_nst/service/health > /dev/null &&
+       test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: site.elegso.ru' -H 'Origin: https://site.elegso.ru' -H 'Content-Type: application/json' --data '{}' http://127.0.0.1/api/privacy/consent)" = 400; then
         trap - EXIT
         printf 'Preview release %s\n' "$digest"
         exit 0

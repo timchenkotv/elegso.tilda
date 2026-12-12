@@ -14,7 +14,7 @@ const money = (n:number) => n.toLocaleString('ru-RU') + ' ₽';
     </div></details>)}
     <details class="disclosure" open={slug==='frontline'}><summary>Линейный персонал · от {money(data.linear.price)}</summary><div>{data.linear.summary} Гарантийный период — {data.linear.guaranteeDays} дней.</div></details>
   </div>
-  <div class="budget-box" data-recruitment-calculator>
+  <div class="budget-box o2c-block ym-hide-content" data-recruitment-calculator>
     <h3 id="recruitment-calc-title">Рассчитайте стоимость подбора</h3>
     <p>Укажите гарантированный доход в месяц до удержания НДФЛ.</p>
     <div class="tool-form">

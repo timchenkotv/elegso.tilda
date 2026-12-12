@@ -1,5 +1,8 @@
 ---
+import '../../../www/assets/site-privacy.css';
 import '../styles/desk.css';
+import policy from '../../../config/site-privacy.json';
+import privacyScript from '../../../www/assets/site-privacy.js?url';
 import Sidebar from '../components/Sidebar.astro';
 import Brand from '../components/Brand.astro';
 import Icon from '../components/Icon.astro';
@@ -44,6 +47,11 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
     <meta property="og:image" content={image.href}/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="theme-color" content="#191f29"/>
+    <link rel="alternate" type="application/rss+xml" title="Публикации ЭЛЕГСО" href="/articles/rss.xml"/>
+    <script async is:inline src="https://one2click.ru/t.js" data-site="o2c1a8c3307ca" data-elegso-privacy-asset></script>
+    <script is:inline type="application/json" data-elegso-privacy-config set:html={JSON.stringify(policy).replaceAll('<', '\\u003c')}/>
+    <script is:inline defer src="/assets/legal-privacy-config.js" data-elegso-privacy-asset></script>
+    <script is:inline defer src={privacyScript} data-elegso-privacy-asset></script>
     <link rel="icon" href={favicon}/>
     <script type="application/ld+json" set:html={schemaText(pageSchema(canonical, searchTitle, descriptionText, trail, image, original?.entities))}/>
   </head>
@@ -69,6 +77,21 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
       <main id="main" tabindex="-1"><slot /></main><ContactFooter />
     </div>
     <script>
+      function openLinkedSection() {
+        let id: string;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const target = document.getElementById(id);
+        if (!target) return;
+        let details = target.closest('details');
+        let opened = false;
+        while (details) {
+          if (!details.open) { details.open = true; opened = true; }
+          details = details.parentElement?.closest('details') || null;
+        }
+        if (opened) target.scrollIntoView({block:'start', behavior:'instant'});
+      }
+      window.addEventListener('hashchange', openLinkedSection);
+      openLinkedSection();
       const crumbs = document.querySelector<HTMLElement>('.topbar nav')!;
       function showCurrentCrumb() { crumbs.scrollLeft = crumbs.scrollWidth; }
       showCurrentCrumb();

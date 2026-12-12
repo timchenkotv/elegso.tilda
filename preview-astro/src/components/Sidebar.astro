@@ -32,8 +32,10 @@ const companyLinks = [companyPage, missionPage, teamPage];
         </> : p.children.map(s=><a href={s.url} aria-current={active(s.url)}>{s.label}</a>)}
       </div>
     </details>)}
+    <span class="source-bookmark" id="submenu:second" aria-hidden="true"></span>
     <div class="nav-rule"></div>
     {[{...caseIndex,icon:'scale'},{...articleIndex,icon:'book'}].map(s=><a class="nav-main" href={s.url} title={s.label} aria-current={active(s.url)}><Icon name={s.icon}/><span>{s.label}</span></a>)}
+    <span class="source-bookmark" id="submenu:aboutus" aria-hidden="true"></span>
     <details class="nav-branch" open={companyLinks.some(s=>s.url===route)}><summary title="О компании"><Icon name="team"/><span>О компании</span><Icon name="chevron" class="twist" size={16}/></summary><div class="subnav">{companyLinks.map(s=><a href={s.url} aria-current={active(s.url)}>{s.url===companyPage.url?'Компания ЭЛЕГСО':s.label}</a>)}</div></details>
     <a class="nav-main" href="/contacts/" title="Контакты" aria-current={active('/contacts/')}><Icon name="pin"/><span>Контакты</span></a>
     <a class="nav-main" href={documentIndex.url} title={documentIndex.label} aria-current={active(documentIndex.url)}><Icon name="docs"/><span>{documentIndex.label}</span></a>

@@ -1,4 +1,5 @@
 ---
+import editorial from '../../data/published-case-editorial.json';
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
@@ -28,9 +29,10 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
         id="case-q"
         placeholder="Номер дела, компания или предмет спора"
       /><label class="sr" for="case-topic">Направление</label><select id="case-topic"
-        ><option value="all" selected={general}>Все направления</option><option value="leasing" selected={!general}>Лизинговые споры</option></select
+        ><option value="all" selected={general}>Все направления</option><option value="leasing" selected={!general}>Лизинговые споры</option><optgroup label="Категории дел">{[...new Set(cases.map(c=>c.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(category=><option value={category}>{category}</option>)}</optgroup></select
       ><button class="btn secondary" type="reset">Сбросить</button>
     </form>
+    <p class="body-copy">Поиск работает по названию, обстоятельствам, этапам, правовой позиции, номеру дела и результату.</p>
     <p class="results-count" role="status" id="case-count"></p>
     <div class="case-list">
       {
@@ -38,19 +40,21 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
           <a
             class="case-card record"
             href={caseUrl(c.slug)}
+            id={'case-'+c.slug} data-case-slug={c.slug} data-category={c.category}
             data-leasing={leasingSlugs.has(c.slug) ? 'yes' : 'no'}
           >
             <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date, c.outcome_label].filter(Boolean).join(' · ')}</small>
             <h3>{c.title}</h3>
             <Icon name="arrow" size={17} />
             <p>{c.excerpt}</p>
+            {c.category && <small>{c.category}</small>}
             {c.protected_interest_label && <small>Защищено {c.protected_interest_label}</small>}
           </a>
         ))
       }
     </div>
   </section>
-  {general && <section class="area pale"><details class="panel disclosure"><summary><h2>Без рекламной дымки. С юридической логикой.</h2></summary><div>Каждая история разбита на этапы и содержит тот объём сведений, который допустим к публикации. Суммы отражают защищённый имущественный интерес — взысканные деньги, сохранённое имущество, отклонённые или уменьшенные требования оппонента.</div></details></section>}
+  {general && <section class="area pale stack">{editorial.map(block=><details class="panel disclosure"><summary><h2>{block.title}</h2></summary><div class="body-copy">{block.paragraphs.map(p=><p>{p}</p>)}</div></details>)}</section>}
 </Desk>
 <script>
   const form = document.querySelector<HTMLFormElement>('#case-filter')!,
@@ -67,14 +71,29 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
       .replace(/\s+/g, ' ')
       .trim();
   const index = rows.map((row) => normalize(row.textContent || ''));
+  let requested = false;
+  async function loadPublishedIndex() {
+    if (requested) return;
+    requested = true;
+    try {
+      const response = await fetch('/cases/search-index.json');
+      if (!response.ok) throw new Error('Case index unavailable');
+      const data: {items: {slug: string; search: string}[]} = await response.json();
+      const bySlug = new Map(data.items.map(item => [item.slug, normalize(item.search)]));
+      rows.forEach((row, i) => { index[i] += ' ' + (bySlug.get(row.dataset.caseSlug!) || ''); });
+      filter();
+    } catch { requested = false; }
+  }
   const params = new URLSearchParams(location.search);
   q.value = params.get('q') || '';
   if (['all','leasing'].includes(params.get('scope') || '')) scope.value = params.get('scope')!;
   function filter() {
     let found = 0;
     const query = normalize(q.value);
+    if (query && !requested) void loadPublishedIndex();
     rows.forEach((row, i) => {
-      const show = (scope.value === 'all' || row.dataset.leasing === 'yes') && index[i].includes(query);
+      const categoryMatches = scope.value === 'all' || (scope.value === 'leasing' ? row.dataset.leasing === 'yes' : row.dataset.category === scope.value);
+      const show = categoryMatches && query.split(/\s+/).every(word=>index[i].includes(word));
       row.hidden = !show;
       if (show) found++;
     });

@@ -28,7 +28,8 @@ const indexedHeading = t.old ? ({
 } as Record<string,string[]>)[t.old] : undefined;
 const related = matchesFor(t);
 const original = originals.pages.find(page=>page.route===t.old);
-const article = articles.find((a) => a.slug === t.article)!;
+const reading = articles.filter(a => a.slug === t.article || (t.slug==='rastorzhenie' &&
+  ['leasing-lawyer-when-to-contact','lease-termination-action-plan','leasing-payment-crisis'].includes(a.slug)));
 ---
 
 <Desk title={t.title + ' ' + t.accent} description={t.intro} crumb={t.menu}>
@@ -112,7 +113,7 @@ const article = articles.find((a) => a.slug === t.article)!;
       </div>
       <div class="panel">
         <p class="label">Разобраться подробнее</p><div class="link-list">
-          <a href={articleUrl(article.slug)}>{article.title}<Icon name="arrow" size={16} /></a><a
+          {reading.map(article=><a href={articleUrl(article.slug)}>{article.title}<Icon name="arrow" size={16} /></a>)}<a
             href={sources.review}
             >Обзор практики Верховного Суда РФ по лизингу<Icon name="external" size={15} /></a>
         </div>

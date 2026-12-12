@@ -1,0 +1,21 @@
+[Unit]
+Description=ELEGSO Astro preview cookie receipts
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=elegso-preview-consent
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/elegso-preview-consent/current/serve.py
+Restart=on-failure
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
