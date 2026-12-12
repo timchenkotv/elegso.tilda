@@ -1,0 +1,30 @@
+---
+import data from '../../../content/recruitment-pages.json';
+const { slug } = Astro.props;
+const initial = data.plans.find(p=>p.id===(slug==='head-of-legal'||slug==='management'?'leader':slug==='legal'||slug==='recruitment'?'legal':'specialist'))!;
+const money = (n:number) => n.toLocaleString('ru-RU') + ' ₽';
+---
+<section id="prices" class="panel">
+  <p class="label">Стоимость подбора</p><h2 class="panel-head">Понятная база. Согласованный объём.</h2>
+  <p class="body-copy">{data.pricingBasis}</p>
+  <div class="source-items">
+    {data.plans.map(p=><details class="disclosure"><summary>{p.title} · {p.percent}% годового дохода</summary><div>
+      <p>{p.summary}</p><p>Минимальная стоимость — {money(p.minFee)}. Гарантийный период — {p.guaranteeDays} дней.</p>
+      <ul class="doc-list">{p.features.map(f=><li>{f}</li>)}</ul>
+    </div></details>)}
+    <details class="disclosure" open={slug==='frontline'}><summary>Линейный персонал · от {money(data.linear.price)}</summary><div>{data.linear.summary} Гарантийный период — {data.linear.guaranteeDays} дней.</div></details>
+  </div>
+  <div class="budget-box" data-recruitment-calculator>
+    <h3 id="recruitment-calc-title">Рассчитайте стоимость подбора</h3>
+    <p>Укажите гарантированный доход в месяц до удержания НДФЛ.</p>
+    <div class="tool-form">
+      <label>Доход в месяц, ₽<input data-recruitment-salary class="ym-disable-keys" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="150000" autocomplete="off"/></label>
+      <label>Формат подбора<select data-recruitment-plan>{data.plans.map(p=><option value={p.id} data-percent={p.percent} data-minimum={p.minFee} selected={p.id===initial.id}>{p.title} · {p.percent}%</option>)}</select></label>
+    </div>
+    <output data-recruitment-fee aria-live="polite">{money(Math.max(150000*12*initial.percent/100, initial.minFee))}</output>
+    <p data-recruitment-formula></p><p data-recruitment-calculator-status role="status"></p>
+    <noscript>Для пересчёта по своему доходу включите JavaScript. Проценты и минимальная стоимость приведены выше.</noscript>
+  </div>
+  <h3 class="sub-heading">Оплата и гарантия</h3><p class="body-copy">{data.paymentTerms}</p><p class="body-copy">{data.guaranteeTerms}</p>
+</section>
+<script>import '../../../www/assets/redesign/recruitment.js';</script>

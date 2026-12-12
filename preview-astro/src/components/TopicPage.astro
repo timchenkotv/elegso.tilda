@@ -2,6 +2,8 @@
 import Desk from '../layouts/Desk.astro';
 import Icon from './Icon.astro';
 import Hero from './Hero.astro';
+import SourceSections from './SourceSections.astro';
+import originals from '../../../content/site-pages.json';
 import CaseCards from './CaseCards.astro';
 import {
   pathFor,
@@ -19,12 +21,18 @@ interface Props {
   topic: Topic;
 }
 const { topic: t } = Astro.props;
+const indexedHeading = t.old ? ({
+  '/contract_modification/': ['Изменение договора', 'лизинга'],
+  '/reduction_of_the_penalty_amount/': ['Снижение неустойки', 'и начисленных штрафов'],
+  '/refund_of_the_penalty/': ['Возврат', 'неустойки'],
+} as Record<string,string[]>)[t.old] : undefined;
 const related = matchesFor(t);
+const original = originals.pages.find(page=>page.route===t.old);
 const article = articles.find((a) => a.slug === t.article)!;
 ---
 
 <Desk title={t.title + ' ' + t.accent} description={t.intro} crumb={t.menu}>
-  <Hero title={t.title} accent={t.accent} intro={t.intro} eyebrow={groups[t.group]} />
+  <Hero title={indexedHeading?.[0] ?? t.title} accent={indexedHeading?.[1] ?? t.accent} intro={t.intro} eyebrow={groups[t.group]} />
   <nav class="route-tabs" aria-label="В этом разборе">
     <a href="#overview">Обзор</a><a href="#documents">Документы</a><a href="#steps">Этапы работы</a><a
       href="#practice">Судебная практика</a>
@@ -125,4 +133,5 @@ const article = articles.find((a) => a.slug === t.article)!;
       )
     }
   </section>
+  {original && <section class="area"><details class="panel disclosure"><summary>Подробнее об услуге и порядке работы</summary><div class="stack"><SourceSections page={original}/></div></details></section>}
 </Desk>

@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import data from '../../../../content/recruitment-pages.json';
+import banner from '../../../../www/assets/redesign/recruitment-hero-v3.webp';
+import assessment from '../../../../www/assets/redesign/recruitment-assessment-v3.webp';
+import Hero from '../../components/Hero.astro';
+import Desk from '../../layouts/Desk.astro';
+import Icon from '../../components/Icon.astro';
+import RecruitmentPrice from '../../components/RecruitmentPrice.astro';
+import { practices } from '../../data/navigation';
+export const getStaticPaths = () => data.pages.map(page=>({params:{role:page.kind==='hub'?undefined:page.slug},props:{page}}));
+const {page} = Astro.props;
+const root = practices.find(p=>p.url==='/recruitment/')!;
+const options = root.children.filter(item=>item.url!==page.route);
+const steps = [
+  ['Разбираем задачу','Обсуждаем обязанности, нагрузку, бюджет, условия работы и срок выхода.'],
+  ['Согласуем поиск','Фиксируем профиль кандидата, способы оценки, цену и условия замены.'],
+  ['Находим и отбираем','Ищем подходящих специалистов и сопоставляем их опыт с требованиями роли.'],
+  ['Проверяем компетенции','На интервью разбираем рабочие ситуации. Для юридических позиций оцениваем письменную аргументацию.'],
+  ['Представляем кандидатов','Объясняем сильные стороны финалистов и вопросы к заключительной встрече.'],
+  ['Сопровождаем выход','Помогаем согласовать условия и поддерживаем связь в течение гарантийного периода.'],
+];
+---
+<Desk title={page.title.replace(/\s*\|\s*ЭЛЕГСО$/,'')} description={page.description} crumb={root.children.find(p=>p.url===page.route)?.label || root.label}>
+  <Hero title={page.h1} eyebrow="Подбор персонала" compact scene={banner}/>
+  <nav class="route-tabs" aria-label="Разделы подбора"><a href="#specialisations">Специализации</a><a href="#prices">Стоимость и расчёт</a><a href="#process">Этапы</a><a href="#questions">Вопросы</a></nav>
+  <div class="area content-columns practice-reader">
+    <article class="stack">
+      <section class="panel" id="specialisations"><h2 class="panel-head">{page.kind==='hub'?'Направления подбора':'Подбираем под конкретную функцию.'}</h2><p class="body-copy">{page.lead}</p>
+        <ul class="doc-list spacious">{page.roles.map(role=><li>{role}</li>)}</ul>
+        {page.kind==='hub' && <div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div>}
+      </section>
+      <RecruitmentPrice slug={page.slug}/>
+      <section class="panel" id="approach"><h2 class="panel-head">{page.intro.title}</h2>{page.intro.paragraphs.map(t=><p class="body-copy">{t}</p>)}
+        <Image src={assessment} widths={[360,620,850]} sizes="(max-width:760px) 88vw, 44vw" alt="Композиция о проверке профессиональных компетенций кандидата" loading="lazy" class="recruit-art"/>
+        <dl class="fact-list">{page.criteria.map(i=><div><dt><h3>{i.title}</h3></dt><dd>{i.text}</dd></div>)}</dl>
+      </section>
+      <section class="panel" id="process"><h2 class="panel-head">От задачи бизнеса до выхода сотрудника.</h2><dl class="fact-list">{steps.map(([a,b])=><div><dt><h3>{a}</h3></dt><dd>{b}</dd></div>)}</dl></section>
+      {page.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2>{s.paragraphs.map(t=><p class="body-copy">{t}</p>)}{'bullets' in s && <ul class="doc-list">{s.bullets?.map(t=><li>{t}</li>)}</ul>}</section>)}
+      <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{page.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
+    </article>
+    <aside class="stack"><div class="callout"><h2>Обсудим вакансию</h2><p>Расскажите о задачах будущего сотрудника и условиях найма.</p><a class="btn" href="#contact">Связаться с нами <Icon name="external" size={16}/></a></div>
+      {page.kind!=='hub' && <nav class="panel"><h2 class="panel-head">Подбор по направлениям</h2><div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div></nav>}
+    </aside>
+  </div>
+</Desk>

@@ -1,8 +1,9 @@
+import moves from './route-moves.json';
 export const hub = '/leasing_lawyer/';
 export const balanceUrl = '/calculator_of_the_balance_of_counter_obligations_in_leasing/';
 export const balanceCardTitle = 'Калькулятор сальдо встречных обязательств';
 export const balanceTitle = `${balanceCardTitle} по договору лизинга`;
-export const penaltyUrl = '/leasing_lawyer/calculator-neustoyki/';
+export const penaltyUrl = moves['/calc_nst/'];
 export const penaltyTitle = 'Калькулятор задолженности и реальной неустойки';
 export const phone = '+7 (495) 822-19-20';
 export const dial = 'tel:+74958221920';
@@ -29,7 +30,7 @@ export interface Topic {
   article: string;
 }
 
-export const topics: Topic[] = [
+const leasingTopics: Topic[] = [
   {
     slug: 'izyatie-predmeta',
     group: 0,
@@ -142,7 +143,6 @@ export const topics: Topic[] = [
       ['Проект ответа', 'Подготовим аргументы для переговоров и ответ на уведомление.'],
       ['Оформление результата', 'Проверим соглашение, документы возврата или подготовим позицию для суда.'],
     ],
-    old: '/termination_of_the_lease_agreement/',
     related: ['vosstanovlenie', 'izyatie-predmeta', 'saldo'],
     terms: ['расторж', 'отказ'],
     article: 'lease-termination-action-plan',
@@ -214,7 +214,6 @@ export const topics: Topic[] = [
       ['Обосновать возражения', 'Отделим ошибки расчёта от доводов о снижении.'],
       ['Оформить позицию', 'Подготовим ответ, а при наличии спора — процессуальные документы.'],
     ],
-    old: '/reduction_of_the_penalty_amount/',
     related: ['vozvrat-neustoyki', 'saldo', 'isk-lizingodatelya'],
     terms: ['неустойк', 'санкци', 'пени'],
     article: 'leasing-payment-crisis',
@@ -279,7 +278,6 @@ export const topics: Topic[] = [
       ['Провести переговоры', 'Подготовим предложение с понятным графиком.'],
       ['Закрепить условия', 'Проверим соглашение или подготовим требование в суд.'],
     ],
-    old: '/restoring_the_contract/',
     related: ['rastorzhenie', 'izyatie-predmeta', 'izmenenie-grafika'],
     terms: ['восстанов', 'возврат техник'],
     article: 'lease-termination-action-plan',
@@ -312,7 +310,6 @@ export const topics: Topic[] = [
       ['Согласовать предложение', 'Сформулируем запрос и предложим условия.'],
       ['Проверить соглашение', 'Проверим формулировки перед подписанием.'],
     ],
-    old: '/contract_modification/',
     related: ['pereustupka', 'rastorzhenie', 'neustoyka'],
     terms: ['платеж', 'график'],
     article: 'leasing-payment-crisis',
@@ -377,7 +374,6 @@ export const topics: Topic[] = [
       ['Проверить позицию', 'Запросим недостающие пояснения.'],
       ['Заявить требование', 'Подготовим обращение с расчётом и подтверждающими документами.'],
     ],
-    old: '/refund_of_the_penalty/',
     related: ['neustoyka', 'saldo', 'vzyskanie'],
     terms: ['удерж', 'штраф', 'неустойк'],
     article: 'leasing-payment-crisis',
@@ -448,5 +444,14 @@ export const topics: Topic[] = [
   },
 ];
 export const pathFor = (topic: Pick<Topic, 'slug'>) => hub + topic.slug + '/';
+const previousPaths = new Map(Object.entries(moves).map(([before,after]) => [after,before]));
+export const topics = leasingTopics.map(topic => ({...topic, old:previousPaths.get(pathFor(topic))}));
+export function siteHref(href: string) {
+  const relative = href.replace(/^https?:\/\/(?:www\.|site\.)?elegso\.ru(?=\/)/, '');
+  const split = relative.search(/[?#]/);
+  const pathname = split < 0 ? relative : relative.slice(0,split);
+  const destination = (moves as Record<string,string>)[pathname];
+  return destination ? destination + (split < 0 ? '' : relative.slice(split)) : relative;
+}
 export const topicBy = (slug: string) => topics.find((topic) => topic.slug === slug)!;
 export const sources = { review: 'https://www.vsrf.ru/documents/all/30477/' };

@@ -11,16 +11,21 @@ interface Props {
   accent?: string;
   intro?: string;
   home?: boolean;
+  subtitle?: string;
+  secondary?: {url:string; label:string};
+  scene?: ImageMetadata;
   compact?: boolean;
   eyebrow?: string;
 }
-const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.props;
+const { title, accent, intro, home = false, compact = false, eyebrow, scene = art,
+  subtitle = 'Защищаем имущественные интересы бизнеса в спорах с лизинговыми компаниями.',
+  secondary = {url: casesUrl, label:'Судебная практика'} } = Astro.props;
 ---
 
 <header class:list={['page-hero', { 'hero-home': home, 'hero-inner': !home, 'hero-compact': compact }]}>
   <div class="hero-scene" aria-hidden="true">
     <Image
-      src={art}
+      src={scene}
       widths={[360, 520, 666]}
       sizes="(max-width:600px) 64vw, (max-width:1000px) 49vw, 44vw"
       alt=""
@@ -58,7 +63,7 @@ const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.p
     {
       home && (
         <h2 class="hero-sub">
-          Защищаем имущественные интересы бизнеса в спорах с лизинговыми компаниями.
+          {subtitle}
         </h2>
       )
     }
@@ -70,8 +75,8 @@ const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.p
             <a class="btn primary" href="#contact">
               Обсудить ситуацию <Icon name="external" size={16} />
             </a>
-            <a class="btn secondary" href={casesUrl}>
-              Судебная практика <Icon name="arrow" size={16} />
+            <a class="btn secondary" href={secondary.url}>
+              {secondary.label} <Icon name="arrow" size={16} />
             </a>
           </>
         </div>

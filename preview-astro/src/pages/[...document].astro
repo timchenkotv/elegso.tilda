@@ -1,13 +1,14 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
+import { siteHref } from '../data/practice';
 import documents from '../data/published-documents.json';
-export const getStaticPaths = () => documents.map(doc => ({params:{document:doc.route}, props:{doc}}));
+export const getStaticPaths = () => documents.filter(doc=>doc.route!=='oferta-fiz').map(doc => ({params:{document:doc.route}, props:{doc}}));
 const {doc} = Astro.props;
 ---
-<Desk title={doc.title} description={doc.title+' · ЭЛЕГСО'} crumb="Правовые документы" parent={{url:'/documents/', label:'Документы'}}>
+<Desk title={doc.title} description={doc.title+' · ЭЛЕГСО'} crumb={doc.title}>
   <Hero title={doc.title} eyebrow="Правовые документы" compact />
-  <div class="area document-reader" set:html={doc.body}/>
+  <div class="area document-reader" set:html={doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>
 </Desk>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-eo-print]').forEach(b => { b.hidden=false; b.onclick=()=>window.print(); });

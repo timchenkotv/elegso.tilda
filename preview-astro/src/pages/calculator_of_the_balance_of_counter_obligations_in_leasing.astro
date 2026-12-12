@@ -1,9 +1,12 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
+import SourceSections from '../components/SourceSections.astro';
+import originals from '../../../content/site-pages.json';
 import { balanceTitle } from '../data/practice';
 import { renderLeaseBalanceForm } from '../../../www/assets/lease-balance-form.js';
 import '../../../www/assets/lease-balance-calculator.css';
+const original = originals.pages.find(p=>p.route===Astro.url.pathname)!;
 ---
 
 <Desk
@@ -16,6 +19,7 @@ import '../../../www/assets/lease-balance-calculator.css';
     <div class="elegso-lease-shell" set:html={renderLeaseBalanceForm()} />
     <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>
   </section>
+  <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><SourceSections page={original} occupied={["rec1164640016"]}/></div></details></section>
 </Desk>
 <script>
   import '../../../www/assets/lease-balance-calculator.js';

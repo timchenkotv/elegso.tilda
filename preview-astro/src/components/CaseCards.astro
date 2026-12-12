@@ -14,7 +14,7 @@ const { items, grid = false, descriptions = true } = Astro.props;
     items.map((c) => (
       <a class="case-card" href={caseUrl(c.slug)}>
         <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date].filter(Boolean).join(' · ')}</small>
-        <strong>{c.title}</strong>
+        <h3>{c.title}</h3>
         <Icon name="arrow" size={17} />
         {descriptions && c.excerpt && <p>{c.excerpt}</p>}
         <small>

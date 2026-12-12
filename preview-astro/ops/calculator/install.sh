@@ -2,10 +2,14 @@
 # Install the isolated calculator beside the preview. Static publication is a separate step.
 set -eu
 cd "$(dirname "$0")/../../.."
+conf_file=$(mktemp)
+trap 'rm -f "$conf_file"' EXIT
+python3 preview-astro/scripts/preview-routing.py > "$conf_file"
 stage=$(ssh -F /home/queen/.ssh/config tilda-sites 'umask 077; mktemp -d /tmp/elegso-calc-preview.XXXXXXXX')
 rsync -rt -e 'ssh -F /home/queen/.ssh/config' ops/calc-api/server.py \
     preview-astro/ops/calculator/serve.py preview-astro/ops/calculator/schema.sql preview-astro/ops/calculator/comment-order.sql \
-    preview-astro/ops/calculator/elegso-calc-preview.service preview-astro/ops/site.elegso.ru.conf "tilda-sites:$stage/"
+    preview-astro/ops/calculator/elegso-calc-preview.service "tilda-sites:$stage/"
+rsync -rt -e 'ssh -F /home/queen/.ssh/config' "$conf_file" "tilda-sites:$stage/site.elegso.ru.conf"
 ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" <<'REMOTE'
 set -eu
 stage=$1

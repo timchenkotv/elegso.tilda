@@ -5,31 +5,48 @@ import Brand from '../components/Brand.astro';
 import Icon from '../components/Icon.astro';
 import ContactFooter from '../components/ContactFooter.astro';
 import favicon from '../../../www/favicon.ico?url';
-import { dial, hub } from '../data/practice';
+import { dial, siteHref } from '../data/practice';
+import { pageSchema, schemaText } from '../data/structured';
+import { publishedSeo } from '../data/seo';
+import scene from '../assets/studio/themis.webp';
+import { pageTrail } from '../data/navigation';
 interface Props {
   title: string;
   description: string;
   crumb?: string;
   parent?: { url: string; label: string };
 }
-const {
-  title,
-  description,
-  crumb = 'Лизинговые споры',
-  parent = { url: hub, label: 'Лизинговые споры' },
-} = Astro.props;
+const { title, description, crumb = title, parent } = Astro.props;
+const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : siteHref(Astro.url.pathname), Astro.site);
+const original = publishedSeo(canonical.pathname);
+const searchTitle = original?.title ?? (title.endsWith('ЭЛЕГСО') ? title : title + ' | ЭЛЕГСО');
+const descriptionText = original?.description ?? description;
+const image = new URL(original?.image ?? scene.src, canonical);
+const trail = pageTrail(Astro.url.pathname, crumb, parent);
 ---
 
 <!doctype html>
 <html lang="ru">
-  <head
-    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta
-      name="robots"
-      content="noindex, nofollow, noarchive"
-    /><meta name="theme-color" content="#191f29" /><meta name="description" content={description} /><title>
-      {title} | ЭЛЕГСО
-    </title><link rel="icon" href={favicon} /></head
-  >
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{searchTitle}</title>
+    <meta name="description" content={descriptionText}/>
+    <meta name="robots" content="noindex, nofollow, noarchive"/>
+    {canonical.hostname === 'elegso.ru' && Object.entries(original?.verification ?? {}).map(([name,content]) => <meta name={name} content={content}/>)}
+    <link rel="canonical" href={canonical}/>
+    <meta property="og:site_name" content="ЭЛЕГСО"/>
+    <meta property="og:locale" content="ru_RU"/>
+    <meta property="og:type" content={original?.type ?? 'website'}/>
+    <meta property="og:title" content={original?.ogTitle ?? searchTitle}/>
+    <meta property="og:description" content={original?.ogDescription ?? descriptionText}/>
+    <meta property="og:url" content={canonical.href}/>
+    <meta property="og:image" content={image.href}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="theme-color" content="#191f29"/>
+    <link rel="icon" href={favicon}/>
+    <script type="application/ld+json" set:html={schemaText(pageSchema(canonical, searchTitle, descriptionText, trail, image, original?.entities))}/>
+  </head>
   <body
     ><a class="skip" href="#main">Перейти к содержанию</a><Sidebar />
     <div class="workspace">
@@ -43,13 +60,20 @@ const {
         ><Brand /><a class="call-icon" href={dial} aria-label="Позвонить в ЭЛЕГСО"><Icon name="phone" /></a>
       </header>
       <div class="topbar">
-        <nav aria-label="Навигационная цепочка">
-          <a href={parent.url}>{parent.label}</a><span aria-hidden="true">/</span><strong>{crumb}</strong>
-        </nav><a class="contact-top" href="#contact">Связаться с нами <Icon name="external" size={14} /></a>
+        <nav aria-label="Навигационная цепочка"><ol class="crumbs">
+          {trail.map((item,i)=><li>{i>0 && <span aria-hidden="true">/</span>}{i===trail.length-1
+            ? <strong aria-current="page">{trail.length===1?'Главная':item.label}</strong>
+            : <a href={item.url}>{item.label}</a>}</li>)}
+        </ol></nav><a class="contact-top" href="#contact">Связаться с нами <Icon name="external" size={14} /></a>
       </div>
       <main id="main" tabindex="-1"><slot /></main><ContactFooter />
     </div>
     <script>
+      const crumbs = document.querySelector<HTMLElement>('.topbar nav')!;
+      function showCurrentCrumb() { crumbs.scrollLeft = crumbs.scrollWidth; }
+      showCurrentCrumb();
+      document.fonts.ready.then(showCurrentCrumb);
+      new ResizeObserver(showCurrentCrumb).observe(crumbs);
       const panel = document.querySelector<HTMLElement>('.sidebar')!;
       const opener = document.querySelector<HTMLAnchorElement>('.drawer-open')!;
       const closer = panel.querySelector<HTMLElement>('.drawer-close')!;

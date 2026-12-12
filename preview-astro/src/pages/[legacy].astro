@@ -1,13 +1,10 @@
 ---
-import TopicPage from '../components/TopicPage.astro';
 import PracticeOverview from '../components/PracticeOverview.astro';
-import { otherPractices } from '../data/catalog';
-import { topics } from '../data/practice';
-export const getStaticPaths = () =>
-  [...topics
-    .filter((t) => t.old)
-    .map((topic) => ({ params: { legacy: topic.old!.split('/')[1] }, props: { topic } })),
-    ...otherPractices.map(([, , url]) => ({params:{legacy:url.split('/')[1]},props:{topic:null}}))];
+import { practices } from '../data/navigation';
+import { hub } from '../data/practice';
+export const getStaticPaths = () => practices
+  .filter(p => p.url !== hub && p.url !== '/recruitment/')
+  .flatMap(p => [p,...p.children].map(page => ({ params:{legacy:page.url.split('/')[1]}, props:{page, practice:p} })));
+const { page, practice } = Astro.props;
 ---
-
-{Astro.props.topic ? <TopicPage topic={Astro.props.topic} /> : <PracticeOverview slug={Astro.params.legacy} />}
+<PracticeOverview page={page} practice={practice}/>

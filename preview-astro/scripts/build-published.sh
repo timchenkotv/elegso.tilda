@@ -6,12 +6,13 @@ projection=$(ssh -o BatchMode=yes tilda-sites 'readlink -f /srv/www/elegso.ru/ge
 printf '%s\n' "$projection" | grep -Eq '^/srv/www/elegso\.ru/generated/releases/[[:alnum:]_-]+$'
 snapshot=$(mktemp -d)
 trap 'rm -rf -- "$snapshot"' EXIT
-rsync -rt --include='/cases/' --include='/cases/carousel.json' --include='/cases/*/' \
+rsync -rt --include='/cases/' --include='/cases/index.html' --include='/cases/carousel.json' --include='/cases/*/' \
     --include='/cases/*/index.html' --exclude='*' "tilda-sites:$projection/" "$snapshot/"
 npm run refresh:cases -- "$snapshot"
 legal=$(ssh -o BatchMode=yes tilda-sites 'readlink -f /srv/www/elegso.ru/generated-legal/current')
 printf '%s\n' "$legal" | grep -Eq '^/srv/www/elegso\.ru/generated-legal/releases/[[:alnum:]_-]+$'
 rsync -rt --include='*/' --include=index.html --exclude='*' "tilda-sites:$legal/www/" "$snapshot/legal/"
 python3 scripts/read-published-documents.py "$snapshot/legal"
+python3 scripts/published_seo.py "$snapshot" "$snapshot/legal"
 npm run build
 npm run verify

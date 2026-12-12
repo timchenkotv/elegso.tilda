@@ -1,16 +1,13 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
-import Icon from '../components/Icon.astro';
-import { otherPractices } from '../data/catalog';
-import { hub } from '../data/practice';
+import PracticeCards from '../components/PracticeCards.astro';
 ---
 
 <Desk
   title="Практики юридической компании ЭЛЕГСО"
   description="Лизинг, арбитраж, имущество и другие направления юридической помощи бизнесу."
   crumb="Практики"
-  parent={{ url: hub, label: 'ЭЛЕГСО' }}
   ><Hero
     title="Юридические"
     accent="практики"
@@ -18,27 +15,6 @@ import { hub } from '../data/practice';
     compact
   />
   <section class="area">
-    <h2 class="section-title panel-head">Направления работы</h2><div class="resource-grid">
-      <a class="resource-card" href={hub}
-        ><Icon name="layers" /><span
-          ><strong>Юрист по лизингу</strong><small>Договор, предмет лизинга, расчёты и суд.</small></span
-        ><Icon name="arrow" /></a
-      >{
-        otherPractices.map(([title, desc, url, icon]) => (
-          <a class="resource-card" href={url}>
-            <>
-              <Icon name={icon} />
-              <span>
-                <>
-                  <strong>{title}</strong>
-                  <small>{desc}</small>
-                </>
-              </span>
-              <Icon name="external" size={16} />
-            </>
-          </a>
-        ))
-      }
-    </div>
+    <h2 class="section-title panel-head">Направления работы</h2><PracticeCards />
   </section></Desk
 >

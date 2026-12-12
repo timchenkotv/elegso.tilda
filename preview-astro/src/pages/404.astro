@@ -1,0 +1,8 @@
+---
+import Desk from '../layouts/Desk.astro';
+import Hero from '../components/Hero.astro';
+---
+<Desk title="Страница не найдена" description="Поиск по сайту юридической компании ЭЛЕГСО." crumb="Страница не найдена">
+  <Hero title="Страница не найдена" eyebrow="Ошибка 404" compact/>
+  <div class="area"><p>Проверьте адрес или найдите нужный раздел через поиск.</p><form class="form-search more-link" action="/search/"><label class="sr" for="missing-query">Поиск по сайту</label><input type="search" id="missing-query" name="q" placeholder="Например, защита кредитора"/><button class="btn primary">Найти</button></form><a class="text-link more-link" href="/">На главную</a></div>
+</Desk>

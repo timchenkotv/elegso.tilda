@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro';
+import { practices } from '../data/navigation';
+---
+<div class="card-grid practice-cards">
+  {practices.map(p => <a href={p.url} class="resource-card"><Icon name={p.icon}/><span><strong>{p.label}</strong><small>{p.description}</small></span><Icon name="arrow" size={18}/></a>)}
+</div>

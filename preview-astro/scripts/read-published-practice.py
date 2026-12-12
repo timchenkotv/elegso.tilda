@@ -77,7 +77,8 @@ def read_detail(item):
             excerpt = " ".join((item.get("excerpt") or "").split()) if section_id == "overview" else ""
             body = rich(node, excerpt)
             if body:
-                sections.append({"title": SECTIONS[section_id], "html": body})
+                heading = next(n.plain() for n in node.nodes() if n.tag == "h2")
+                sections.append({"title": SECTIONS[section_id], "heading": heading, "html": body})
         if section_id == "materials":
             for link in node.nodes():
                 if link.tag != "a": continue

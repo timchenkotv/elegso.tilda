@@ -4,6 +4,7 @@ import Hero from '../../components/Hero.astro';
 import { penaltyTitle, penaltyUrl } from '../../data/practice';
 import source from '../../../../www/calc_nst/instruction/index.html?raw';
 const content = source.split('<main id="content">')[1].split('</main>')[0]
+  .replaceAll('href="/calc_nst/"', 'href="' + penaltyUrl + '"')
   .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, '')
   .replace(/Нажмите <strong>«Новая строка»<\/strong>, если операций несколько\./g, 'Для следующей операции заполните свободную строку внизу таблицы.')
   .replace(/Если вы печатаете многострочный комментарий,[^<]*\./, 'В комментарии Enter создаёт новую строку текста. Для перехода к следующей ячейке нажмите Tab.')
@@ -15,7 +16,7 @@ const content = source.split('<main id="content">')[1].split('</main>')[0]
 const sections = [...content.matchAll(/<section class="section" id="([^"]+)">[\s\S]*?<h2>([^<]+)<\/h2>/g)];
 ---
 <Desk title={`Инструкция · ${penaltyTitle}`} description="Инструкция к таблицам, ставкам, отчёту и печатной форме ЭЛЕГСО." crumb="Инструкция" parent={{url:penaltyUrl, label:penaltyTitle}}>
-  <Hero title="Как пользоваться калькулятором" eyebrow="Инструкция" compact/>
+  <Hero title="Калькулятор неустойки:" accent="от документов до готового отчёта" eyebrow="Инструкция" compact/>
   <div class="area guide"><a class="btn primary" href={penaltyUrl+'#elegso-charges-payments'}>Перейти к расчёту</a><nav class="guide-nav" aria-label="Содержание">{sections.map(s=><a href={'#'+s[1]}>{s[2]}</a>)}</nav><div set:html={content}/></div>
 </Desk>
 <style is:global>

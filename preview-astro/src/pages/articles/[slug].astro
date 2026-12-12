@@ -2,19 +2,19 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
-import { articles, libraryUrl, articleUrl } from '../../data/catalog';
-import { hub, balanceTitle, balanceUrl, topics, pathFor } from '../../data/practice';
+import publicationList from '../../../../config/publications.json';
+import { articles, leasingArticles, libraryUrl, articleUrl } from '../../data/catalog';
+import { balanceTitle, balanceUrl, siteHref } from '../../data/practice';
 export const getStaticPaths = () =>
   articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
 const { article: a } = Astro.props;
-function route(url: string) {
-  const t = topics.find((x) => x.old === url);
-  if (t) return pathFor(t);
-  if (url === hub || url === balanceUrl || articles.some((x) => articleUrl(x.slug) === url)) return url;
-  return url.replace(/^https?:\/\/(?:www\.|site\.)?elegso\.ru(?=\/)/, '');
-}
+const edition = publicationList.publications.find(entry=>entry.slug===a.slug)!;
+const published = edition.publishedAt || publicationList.section.publishedAt;
+const relatedArticles = articles.filter(item => item.slug !== a.slug).sort((left, right) =>
+  Number(right.category === a.category) - Number(left.category === a.category)).slice(0, 3);
+const library = leasingArticles.some(item=>item.slug===a.slug) ? {url:libraryUrl,label:'Разборы по лизингу'} : {url:'/articles/',label:'Публикации'};
 function adjust(html: string) {
-  const routed = html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + route(url) + '"');
+  const routed = html.replace(/href="(\/[^"]*)"/g, (_, url) => 'href="' + siteHref(url) + '"');
   return routed.replace(/(<a\b[^>]*\bhref="([^"]+)"[^>]*>)(калькулятор сальдо[^<]*)(<\/a>)/gi,
     (link, open, url, label, close) =>
       url === balanceUrl ? open + (label.startsWith('к') ? balanceTitle.toLowerCase() : balanceTitle) + close : link);
@@ -24,13 +24,14 @@ function adjust(html: string) {
 <Desk
   title={a.seoTitle}
   description={a.description}
-  parent={{ url: libraryUrl, label: 'Разборы' }}
-  crumb={a.category}
+  parent={library}
+  crumb={a.title}
 >
   <Hero title={a.title} eyebrow="Материалы практики" compact />
   <div class="area content-columns">
-    <article class="stack">
+    <article class="stack article-reader">
       <div class="panel">
+        <p class="label">{edition.author ? <a href={siteHref(edition.author.url)}>{edition.author.name}</a> : publicationList.section.publisher} · <time datetime={published}>{new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(published))}</time></p>
         <p class="body-copy">{a.lead}</p><p class="notice-box spacious">{a.takeaway}</p>
       </div>
       {
@@ -44,15 +45,15 @@ function adjust(html: string) {
         ))
       }
       <section class="panel">
-        <h2 class="panel-head">Что проверить</h2><ul class="doc-list">
+        <h2 class="panel-head">Что подготовить для проверки ситуации</h2><ul class="doc-list">
           {a.checklist.map((x) => <li>{x}</li>)}
         </ul>
       </section>
       <section class="panel">
-        <h2 class="panel-head">Источники</h2><div class="link-list">
+        <h2 class="panel-head">Правовые источники</h2><div class="link-list">
           {
             a.sources.map((x) => (
-              <a href={route(x.url)}>
+              <a href={siteHref(x.url)}>
                 {x.title}
                 <Icon name="external" size={15} />
               </a>
@@ -74,10 +75,10 @@ function adjust(html: string) {
         </div>
       </div>
       <div class="panel">
-        <h2 class="panel-head">Связанные услуги</h2><div class="link-list">
+        <h2 class="panel-head">Помощь по этой теме</h2><div class="link-list">
           {
             a.relatedServices.map((s) => (
-              <a href={route(s.url)}>
+              <a href={siteHref(s.url)}>
                 {s.url === balanceUrl ? balanceTitle : s.title}
                 <Icon name="arrow" size={16} />
               </a>
@@ -85,6 +86,7 @@ function adjust(html: string) {
           }
         </div>
       </div>
+      <section class="panel"><h2 class="panel-head">Связанные материалы</h2><div class="link-list">{relatedArticles.map(item => <a href={articleUrl(item.slug)}>{item.title}<Icon name="arrow" size={16}/></a>)}</div></section>
     </aside>
   </div>
 </Desk>

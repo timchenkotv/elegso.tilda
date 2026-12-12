@@ -2,10 +2,12 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
-import { cases, casesUrl } from '../../data/catalog';
+import { cases, leasingCases, casesUrl } from '../../data/catalog';
 import { hub } from '../../data/practice';
 export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 const { item: c } = Astro.props;
+const isLease = leasingCases.some(courtCase => courtCase.slug === c.slug);
+const catalog = isLease ? casesUrl : '/cases/';
 const actTypes: Record<string, string> = {
   Reshenie: 'Решение суда',
   Opredelenie: 'Определение суда',
@@ -24,8 +26,8 @@ function actLabel(filename: string) {
 <Desk
   title={c.title}
   description={c.excerpt || c.title}
-  parent={{ url: casesUrl, label: 'Успешный опыт' }}
-  crumb={c.case_number || 'Дело из практики'}
+  parent={{ url: catalog, label: 'Успешный опыт' }}
+  crumb={c.case_number ? 'Дело № ' + c.case_number : c.title}
 >
   <Hero title={c.title} eyebrow={c.case_number ? 'Дело № ' + c.case_number : 'Дело из практики'} compact />
   <nav class="route-tabs" aria-label="Материалы дела">
@@ -64,7 +66,7 @@ function actLabel(filename: string) {
           <section class="panel" id={'part-' + i}>
             <details class="disclosure case-section" open={i === 0}>
               <>
-                <summary>{section.title}</summary>
+                <summary><h2>{section.heading}</h2></summary>
                 <div class="body-copy rich-case" set:html={section.html} />
               </>
             </details>
@@ -78,7 +80,7 @@ function actLabel(filename: string) {
             <>
               <h2 class="icon-heading">
                 <Icon name="file" />
-                Судебные акты
+                Решения и подтверждения
               </h2>
               <div class="link-list">
                 {c.materials.map((m) => (
@@ -98,8 +100,8 @@ function actLabel(filename: string) {
         </p><a class="btn" href="#contact">Связаться <Icon name="external" size={16} /></a>
       </div>
       <div class="link-list panel">
-        <a href={casesUrl}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={hub}
-          >Лизинговые споры <Icon name="arrow" size={16} /></a
+        <a href={catalog}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={isLease ? hub : "/practices/"}
+          >{isLease ? "Лизинговые споры" : "Юридические практики"} <Icon name="arrow" size={16} /></a
         >
       </div>
     </aside>

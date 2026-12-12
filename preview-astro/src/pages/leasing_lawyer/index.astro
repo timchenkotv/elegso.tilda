@@ -2,17 +2,20 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import SourceSections from '../../components/SourceSections.astro';
+import originals from '../../../../content/site-pages.json';
 import Situations from '../../components/Situations.astro';
 import CaseCards from '../../components/CaseCards.astro';
 import { hub, balanceCardTitle, balanceTitle, balanceUrl, penaltyTitle, penaltyUrl } from '../../data/practice';
-import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from '../../data/catalog';
+import { casesUrl, leasingCases, libraryUrl, leasingArticles, articleUrl, prices } from '../../data/catalog';
+const original = originals.pages.find(p=>p.route===hub)!;
 ---
 
 <Desk
   title="Юрист по лизингу — защита лизингополучателей"
   description="Юристы ЭЛЕГСО проверят изъятие техники, требования по договору и расчёт сальдо. Выберите ситуацию, посмотрите дела и обсудите следующий шаг."
   parent={{ url: '/practices/', label: 'Практики' }}
-  crumb="Лизинговые споры"
+  crumb="Юрист по лизингу"
 >
   <Hero title="Юрист" accent="по лизингу" intro="Проверяем расчёты. Выстраиваем позицию. Ведём спор." home />
   <Situations />
@@ -103,7 +106,7 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
       </div><div class="panel">
         <p class="label">По существу</p><h2 class="panel-head">Разборы для бизнеса</h2><div class="link-list">
           {
-            articles.map((a) => (
+            leasingArticles.map((a) => (
               <a href={articleUrl(a.slug)}>
                 {a.title}
                 <Icon name="arrow" size={15} />
@@ -116,7 +119,7 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
     </div>
   </section>
   <section class="area pale" id="questions">
-    <div class="section-head"><h2 class="section-title">Частые вопросы по лизингу</h2></div>
+    <div class="section-head"><h2 class="section-title">Часто задаваемые вопросы по лизингу</h2></div>
     <details class="disclosure">
       <summary>Предмет лизинга уже изъяли. С чего начать?</summary><div>
         Сохраните уведомление и акт передачи, зафиксируйте дату и состояние техники. Затем сверьте основания
@@ -136,4 +139,5 @@ import { casesUrl, leasingCases, libraryUrl, articles, articleUrl, prices } from
       </div>
     </details>
   </section>
+  <section class="area"><details class="panel disclosure"><summary>Все услуги, условия и этапы сопровождения по лизингу</summary><div class="stack"><SourceSections page={original}/></div></details></section>
 </Desk>

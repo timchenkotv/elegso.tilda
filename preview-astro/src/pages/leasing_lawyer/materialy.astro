@@ -2,26 +2,27 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
-import { articles, articleUrl } from '../../data/catalog';
+import { articles, leasingArticles, articleUrl } from '../../data/catalog';
+const general = Astro.url.pathname === '/articles/';
 ---
 
 <Desk
-  title="Разборы лизинговых споров"
-  description="Публикации ЭЛЕГСО о просрочке, прекращении договора и работе с юристом по лизингу."
-  crumb="Разборы"
+  title={general ? 'Публикации юристов ЭЛЕГСО' : 'Разборы лизинговых споров'}
+  description={general ? "Материалы юристов о договорах, взыскании долгов, лизинге и доказательствах для суда." : "Публикации ЭЛЕГСО о просрочке, прекращении договора и работе с юристом по лизингу."}
+  crumb={general?'Публикации':'Разборы по лизингу'}
   ><Hero
-    title="Разборы"
-    accent="по лизингу"
+    title={general?'Право, которое':'Разборы'}
+    accent={general?'помогает бизнесу.':'по лизингу'}
     eyebrow="Библиотека практики"
     intro="Пошаговые материалы о платежах, рисках и доказательствах."
     compact
   /><section class="area">
-    <h2 class="section-title panel-head">Материалы юристов</h2><div class="case-list">
+    <div class="section-head"><h2 class="section-title">{general?'Материалы для руководителей и юристов':'Материалы юристов'}</h2>{general && <a class="text-link" href="/articles/rss.xml">RSS публикаций <Icon name="arrow" size={15}/></a>}</div><div class="case-list">
       {
-        articles.map((a) => (
+        (general ? articles : leasingArticles).map((a) => (
           <a class="case-card" href={articleUrl(a.slug)}>
             <>
-              <strong>{a.title}</strong>
+              <h3>{a.title}</h3>
               <Icon name="arrow" size={17} />
               <p>{a.description}</p>
             </>

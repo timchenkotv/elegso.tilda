@@ -3,17 +3,18 @@ import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import { cases, leasingCases, caseUrl } from '../../data/catalog';
+const general = Astro.url.pathname === '/cases/';
 const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
 ---
 
 <Desk
-  title="Судебная практика по лизингу"
+  title={general ? 'Успешный опыт юридической компании ЭЛЕГСО' : 'Судебная практика по лизингу'}
   description="Судебные дела ЭЛЕГСО с описанием, результатом, хронологией и опубликованными актами."
   crumb="Успешный опыт"
 >
   <Hero
-    title="Судебная"
-    accent="практика"
+    title={general?'Дела, в которых право':'Судебная'}
+    accent={general?'стало результатом':'практика'}
     eyebrow="Успешный опыт"
     intro="Откройте дело, чтобы увидеть исходную задачу, позицию юристов и судебные акты."
     compact
@@ -27,7 +28,7 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
         id="case-q"
         placeholder="Номер дела, компания или предмет спора"
       /><label class="sr" for="case-topic">Направление</label><select id="case-topic"
-        ><option value="leasing">Лизинговые споры</option><option value="all">Все направления</option></select
+        ><option value="all" selected={general}>Все направления</option><option value="leasing" selected={!general}>Лизинговые споры</option></select
       ><button class="btn secondary" type="reset">Сбросить</button>
     </form>
     <p class="results-count" role="status" id="case-count"></p>
@@ -40,7 +41,7 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
             data-leasing={leasingSlugs.has(c.slug) ? 'yes' : 'no'}
           >
             <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date, c.outcome_label].filter(Boolean).join(' · ')}</small>
-            <strong>{c.title}</strong>
+            <h3>{c.title}</h3>
             <Icon name="arrow" size={17} />
             <p>{c.excerpt}</p>
             {c.protected_interest_label && <small>Защищено {c.protected_interest_label}</small>}
@@ -67,7 +68,7 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
   const index = rows.map((row) => normalize(row.textContent || ''));
   const params = new URLSearchParams(location.search);
   q.value = params.get('q') || '';
-  if (params.get('scope') === 'all') scope.value = 'all';
+  if (['all','leasing'].includes(params.get('scope') || '')) scope.value = params.get('scope')!;
   function filter() {
     let found = 0;
     const query = normalize(q.value);

@@ -1,3 +1,3 @@
 User-agent: *
-# Crawlers must be able to read the preview's site-wide X-Robots-Tag: noindex.
+# Crawlers can read the site-wide HTTP and HTML noindex directives.
 Allow: /

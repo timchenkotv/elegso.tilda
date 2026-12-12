@@ -1,9 +1,12 @@
 """Check the static preview as a crawler would, including every in-page link."""
 import json
 import sys
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlparse
+
+from published_seo import SearchHead
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -15,8 +18,10 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.ids, self.links, self.images, self.sources = set(), [], [], []
-        self.strong_text, self.in_strong = [], False
-        self.robots, self.h1 = "", 0
+        self.card_titles, self.in_heading = [], False
+        self.robots, self.h1, self.canonical = "", 0, ""
+        self.in_trail = False
+        self.ancestors, self.current = [], 0
         self.feed(source)
 
     def handle_starttag(self, tag, attributes):
@@ -26,11 +31,19 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "meta" and attrs.get("name") == "robots":
             self.robots = attrs.get("content", "")
-        if tag == "strong":
-            self.in_strong = True
+        if tag in ("h2", "h3"):
+            self.in_heading = True
         if tag == "h1":
             self.h1 += 1
-        if tag in ("a", "link") and attrs.get("href"):
+        if tag == "nav" and attrs.get("aria-label") == "Навигационная цепочка":
+            self.in_trail = True
+        if self.in_trail and tag == "a":
+            self.ancestors.append(attrs["href"])
+        if self.in_trail and attrs.get("aria-current") == "page":
+            self.current += 1
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonical = attrs["href"]
+        elif tag in ("a", "link") and attrs.get("href"):
             self.links.append(attrs["href"])
         if tag in ("script", "img", "source") and attrs.get("src"):
             self.sources.append(attrs["src"])
@@ -42,25 +55,54 @@ class Page(HTMLParser):
 
 
     def handle_endtag(self, tag):
-        if tag == "strong":
-            self.in_strong = False
+        if tag == "nav":
+            self.in_trail = False
+        if tag in ("h2", "h3"):
+            self.in_heading = False
 
     def handle_data(self, data):
-        if self.in_strong:
-            self.strong_text.append(data.strip())
+        if self.in_heading:
+            self.card_titles.append(data.strip())
 
 
 def check():
+    moves = json.loads((ROOT / "src/data/route-moves.json").read_text())
+    originals = json.loads((ROOT / "src/data/published-seo.json").read_text())
+    by_final_path = {moves.get(route, route): row for route, row in originals.items() if moves.get(route, route) not in originals}
+    by_final_path.update(originals)
+    # The owner approved these two expanded tool names; their original search titles remain exact.
+    calculator_headings = {
+        moves["/calc_nst/"]: "Калькулятор задолженности и реальной неустойки",
+        "/calculator_of_the_balance_of_counter_obligations_in_leasing/": "Калькулятор сальдо встречных обязательств по договору лизинга",
+    }
+    metadata = {}
     pages = {}
     for file in sorted(DIST.rglob("*.html")):
         route = "/" + file.relative_to(DIST).as_posix().removesuffix("index.html")
         try:
-            page = Page(file.read_text())
+            html = file.read_text()
+            page = Page(html)
+            head = SearchHead(html)
+            original = by_final_path.get(route)
+            description = head.meta.get("description")
+            assert head.title and description, "Missing search title or description"
+            assert head.meta.get("og:url") == page.canonical, "Social URL differs from canonical"
+            image = urlparse(head.meta["og:image"])
+            assert image.netloc == urlparse(ORIGIN).netloc and (DIST / image.path[1:]).is_file(), "Missing share image"
+            if original:
+                assert head.title == original["title"] and description == original["description"], "Published SEO fields changed"
+                assert head.h1 == calculator_headings.get(route, original["h1"]), "Published main heading changed"
+                assert {n["@type"] for n in original.get("entities", [])} <= {n["@type"] for n in head.entities}, "Structured data missing"
+            metadata[route] = (head.title, description)
             assert "noindex" in page.robots and "nofollow" in page.robots, "Missing robots directive"
+            assert page.h1 == 1, "Page must have one main heading"
+            assert page.canonical == ORIGIN + moves.get(route, route), "Incorrect canonical URL"
+            assert page.current == 1, "Missing or repeated current breadcrumb"
             if route != "/":
-                assert page.h1 == 1, "Page must have one main heading"
-                assert "/team/#timchenko" in page.links, "Team profile is missing"
-                assert "tel:+74958221920" in page.links and "mailto:mail@elegso.ru" in page.links
+                assert page.ancestors and page.ancestors[0] == "/", "Breadcrumb must begin at home"
+            assert len(set(page.ancestors)) == len(page.ancestors) and route not in page.ancestors
+            assert "/team/#timchenko" in page.links, "Team profile is missing"
+            assert "tel:+74958221920" in page.links and "mailto:mail@elegso.ru" in page.links
             pages[route] = page
         except AssertionError as exc:
             raise ValueError(f"{route} {exc}") from exc
@@ -74,6 +116,7 @@ def check():
             if link.netloc != "site.elegso.ru":
                 continue
             dest = unquote(link.path)
+            assert dest not in moves, f"{route} links through a redirect: {value}"
             if dest.endswith("/"):
                 assert dest in pages, f"{route} -> {value} is missing"
                 if link.fragment:
@@ -82,14 +125,26 @@ def check():
                 assert dest in materials or (DIST / dest.lstrip("/")).is_file(), f"{route} -> {value} file is missing"
             links += 1
     for case in cases:
-        assert case["title"] in pages[HUB + "praktika/"].strong_text, f"Missing catalog title {case['slug']}"
+        assert case["title"] in pages[HUB + "praktika/"].card_titles, f"Missing catalog title {case['slug']}"
         page = pages[f"/cases/{case['slug']}/"]
         assert case["sections"] and "part-0" in page.ids
         for material in case["materials"]:
             assert material["url"] in page.links
     for path in ("praktika/", "materialy/", "stoimost/", "calculator-neustoyki/", "izyatie-predmeta/"):
         assert HUB + path in pages
-    print(f"{len(pages)} pages, {links} local links and assets, {len(cases)} published cases verified")
+    baseline = {urlparse(node.text).path for node in ET.parse(ROOT.parent / "www/sitemap.xml").iterfind(".//{*}loc")}
+    urls = {node.text for node in ET.parse(DIST / "sitemap.xml").iterfind(".//{*}loc")}
+    assert all(url.startswith(ORIGIN + "/") for url in urls), "Sitemap host mismatch"
+    indexed = {urlparse(url).path for url in urls}
+    assert {moves.get(p,p) for p in baseline}.issubset(indexed), "Missing indexed public page"
+    for field in (0, 1):
+        seen = {}
+        for path in sorted(indexed):
+            value = metadata[path][field]
+            assert value not in seen, f"Duplicate search metadata on {path} and {seen.get(value)}"
+            seen[value] = path
+    assert set(moves).isdisjoint(indexed) and indexed.issubset(pages), "Missing or redirected sitemap URL"
+    print(f"{len(pages)} pages, {len(indexed)} sitemap addresses, {links} local links and assets, {len(cases)} published cases verified")
 
 
 if __name__ == "__main__":

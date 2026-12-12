@@ -1,27 +1,48 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
+import Icon from './Icon.astro';
+import SourceSections from './SourceSections.astro';
 import base from '../../../content/site-pages.json';
 import expanded from '../../../content/new-service-pages.json';
-import recruitment from '../../../content/recruitment-pages.json';
-import { otherPractices } from '../data/catalog';
-const { slug } = Astro.props;
-const url = '/' + slug + '/';
-const old = base.pages.find(p=>p.slug===slug);
-const service = expanded.pages.find(p=>p.route===url);
-const hiring = recruitment.pages.find(p=>p.route===url);
-const title = service?.h1 || hiring?.h1 || old?.heading;
-const intro = service?.lead || hiring?.lead || old?.hero?.intro?.text;
+import { siteHref } from '../data/practice';
+import type { Practice, SiteLink } from '../data/navigation';
+interface Props { page:SiteLink; practice:Practice }
+const {page, practice} = Astro.props;
+const original = base.pages.find(p=>p.route===page.url);
+const service = expanded.pages.find(p=>p.route===page.url);
+if (!service && !original) throw new Error('Missing practice source ' + page.url);
+const title = service?.h1 || original!.heading;
+const seoTitle = (service?.title || original!.title).replace(/\s*\|\s*ЭЛЕГСО$/,'');
+const lead = service?.lead || original!.description;
+const siblings = practice.children.filter(p=>p.url!==page.url);
 ---
-<Desk title={title} description={intro} crumb={otherPractices.find(p=>p[2]===url)?.[0]} parent={{url:'/practices/',label:'Практики'}}>
-  <Hero title={title} eyebrow="Практики ЭЛЕГСО" compact/>
-  <div class="area stack practice-reader">
-    <section class="panel"><p class="body-copy">{intro}</p></section>
-    {service?.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html}/></section>)}
-    {hiring && [hiring.intro,...hiring.sections].map(s=><section class="panel"><h2 class="panel-head">{s.title}</h2>{s.paragraphs.map(p=><p class="body-copy">{p}</p>)}</section>)}
-    {!service && !hiring && old?.records.filter(r=>r.items?.length && r.type!=='1002').map(r=><section class="panel"><h2 class="panel-head">{r.title || title}</h2>{r.items.map(i=><div>{i.fields.map(f=>f.kind==='subheading'?<h3>{f.text}</h3>:<p class="body-copy">{f.text}</p>)}</div>)}</section>)}
-    {(service?.faq || hiring?.faq)?.map(f=><details class="panel disclosure"><summary>{f.question}</summary><p>{f.answer}</p></details>)}
-    {service?.requiresBankruptcyWarning && <p class="notice-box">{expanded.bankruptcyWarning.text}</p>}
+<Desk title={seoTitle} description={service?.description || original!.description} crumb={page.label}>
+  <Hero title={title} eyebrow={practice.label} compact/>
+  <div class="area content-columns practice-reader">
+    <article class="stack">
+      <section class="panel"><p class="body-copy">{lead}</p>
+        {service?.requiresBankruptcyWarning && <p class="notice-box spacious">{expanded.bankruptcyWarning.text}</p>}
+        <a href="#contact" class="btn primary more-link">Обсудить задачу <Icon name="external" size={16}/></a>
+      </section>
+      {page.url===practice.url && siblings.length>0 && <section class="panel"><h2 class="panel-head">Какая помощь вам нужна?</h2><div class="link-list">
+        {siblings.map(p=><a href={p.url}>{p.label}<Icon name="arrow" size={16}/></a>)}
+      </div></section>}
+      {original && <SourceSections page={original}/>}
+      {service && <>
+        {service.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html.replace(/href="([^"]+)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/></section>)}
+        <section class="panel"><h2 class="panel-head">Сильная позиция начинается с деталей.</h2><dl class="fact-list">{service.utps.map(u=><div><dt><h3>{u.title}</h3></dt><dd>{u.text}</dd></div>)}</dl></section>
+        <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{service.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
+        <section class="panel"><h2 class="panel-head">Правовая основа</h2><div class="link-list">{service.sources.map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="external" size={15}/></a>)}</div></section>
+      </>}
+    </article>
+    <aside class="stack">
+      {service && <nav class="panel" aria-label="Содержание страницы"><h2 class="panel-head">На этой странице</h2><div class="link-list">{service.sections.map(s=><a href={'#'+s.id}>{s.title}<Icon name="down" size={15}/></a>)}</div></nav>}
+      <nav class="panel" aria-label="Связанные разделы"><h2 class="panel-head">Связанные разделы</h2><div class="link-list">
+        {page.url!==practice.url && <a href={practice.url}>{practice.label}<Icon name="arrow" size={16}/></a>}
+        {(service ? service.relatedLinks.filter(s=>s.url!==page.url&&s.url!==practice.url && !(page.url===practice.url && siblings.some(p=>p.url===s.url))) : page.url===practice.url?[]:siblings.map(p=>({url:p.url,title:p.label}))).map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="arrow" size={16}/></a>)}
+        <a href="/cases/">Успешный опыт<Icon name="arrow" size={16}/></a><a href="/practices/">Все практики<Icon name="arrow" size={16}/></a>
+      </div></nav>
+    </aside>
   </div>
 </Desk>
-<style>.practice-reader{max-width:1000px}.practice-reader h3 {margin-top:1em}</style>

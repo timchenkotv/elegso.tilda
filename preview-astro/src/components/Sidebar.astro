@@ -1,96 +1,47 @@
 ---
 import { hub, groups, topics, pathFor, phone, dial, balanceUrl, penaltyUrl } from '../data/practice';
-import { libraryUrl, casesUrl } from '../data/catalog';
+import { practices, practiceFor, companyPage, missionPage, teamPage, caseIndex, articleIndex, documentIndex } from '../data/navigation';
 import Icon from './Icon.astro';
 import Brand from './Brand.astro';
 const route = Astro.url.pathname;
-const current = (url: string) => (route === url ? 'page' : undefined);
-const extra = [
-  ['/practices/', 'grid', 'Другие практики'],
-  [casesUrl, 'scale', 'Успешный опыт'],
-  [libraryUrl, 'book', 'Разборы'],
-  [hub + 'stoimost/', 'wallet', 'Стоимость'],
-  ['/team/', 'team', 'Команда'],
-  ['/contacts/', 'pin', 'Контакты'],
-];
+const active = (url: string) => route === url ? 'page' : undefined;
+const inPractice = practiceFor(route);
+const companyLinks = [companyPage, missionPage, teamPage];
 ---
-
-<aside class="sidebar" id="navigation" aria-label="Навигация по практикам">
-  <div class="side-head">
-    <Brand /><a class="drawer-close" href="#main" aria-label="Закрыть меню"><Icon name="close" /></a>
-  </div>
-  <form class="side-search" action="/search/" role="search">
-    <button aria-label="Найти"><Icon name="search" size={18} /></button><input
-      name="q"
-      aria-label="Поиск по сайту"
-      placeholder="Поиск по сайту"
-      type="search"
-      maxlength="120"
-    />
-  </form>
+<aside class="sidebar" id="navigation" aria-label="Навигация по сайту">
+  <div class="side-head"><Brand /><a class="drawer-close" href="#main" aria-label="Закрыть меню"><Icon name="close"/></a></div>
+  <form class="side-search" action="/search/" role="search"><button aria-label="Найти"><Icon name="search" size={18}/></button><input name="q" aria-label="Поиск по сайту" placeholder="Поиск по сайту" type="search" maxlength="120"/></form>
   <nav class="side-scroll" aria-label="Основные разделы">
-    <a class="nav-main" href={hub} aria-current={current(hub)} title="Юрист по лизингу"
-      ><Icon name="home" /><span>Юрист по лизингу</span></a
-    >
+    <a href="/" class="nav-main" title="Главная" aria-current={active('/')}><Icon name="home"/><span>Главная</span></a>
+    <a href="/practices/" class="nav-main" title="Все практики" aria-current={active('/practices/')}><Icon name="grid"/><span>Все практики</span></a>
     <div class="nav-rule"></div>
-    <div class="nav-caption">Лизинговые споры</div>
-    {
-      groups.map((label, i) => (
-        <details
-          class="nav-branch"
-          open={
-            i === 0 ||
-            topics.some((t) => t.group === i && (route === pathFor(t) || route === t.old)) ||
-            (i === 1 && [balanceUrl, penaltyUrl, '/calc_nst/', '/calc_nst/instruction/'].includes(route))
-          }
-        >
-          <summary title={label}>
-            <>
-              <Icon name={['layers', 'coins', 'case'][i]} />
-              <span>{label}</span>
-              <Icon name="chevron" class="twist" size={16} />
-            </>
-          </summary>
-          <div class="subnav">
-            {topics
-              .filter((t) => t.group === i)
-              .map((t) => (
-                <a href={pathFor(t)} aria-current={current(pathFor(t)) || current(t.old || '-')} title={t.menu}>
-                  {t.menu}
-                </a>
-              ))}
-            {i === 1 && (
-              <>
-                <a href={balanceUrl} aria-current={current(balanceUrl)}>
-                  Калькулятор сальдо по DL
-                </a>
-                <a href={penaltyUrl} aria-current={current(penaltyUrl) || current('/calc_nst/')}>
-                  Калькулятор неустойки
-                </a>
-              </>
-            )}
-          </div>
-        </details>
-      ))
-    }
+    {practices.map(p => <details class="nav-branch" open={inPractice === p}>
+      <summary title={p.label}><Icon name={p.icon}/><span>{p.label}</span><Icon name="chevron" class="twist" size={16}/></summary>
+      <div class="subnav">
+        <a href={p.url} aria-current={active(p.url)}>{p.url === hub ? 'Юрист по лизингу' : 'Обзор направления'}</a>
+        {p.url === hub ? <>
+          {groups.map((group,i) => <details class="nav-branch nav-subgroup" open={inPractice === p && (i === 0 || topics.some(t=>t.group === i && (route===pathFor(t)||route===t.old)) || (i===1 && [balanceUrl,penaltyUrl,'/calc_nst/','/calc_nst/instruction/'].includes(route)))}>
+            <summary>{group}<Icon name="chevron" class="twist" size={14}/></summary>
+            <div class="subnav">{topics.filter(t=>t.group===i).map(t=><a href={pathFor(t)} aria-current={active(pathFor(t))}>{t.menu}</a>)}
+              {i===1 && <><a href={balanceUrl} aria-current={active(balanceUrl)}>Калькулятор сальдо по DL</a><a href={penaltyUrl} aria-current={active(penaltyUrl)}>Калькулятор неустойки</a></>}
+            </div>
+          </details>)}
+          <a href={hub+'praktika/'} aria-current={active(hub+'praktika/')}>Практика по лизингу</a>
+          <a href={hub+'materialy/'} aria-current={active(hub+'materialy/')}>Разборы по лизингу</a>
+          <a href={hub+'stoimost/'} aria-current={active(hub+'stoimost/')}>Стоимость помощи</a>
+        </> : p.children.map(s=><a href={s.url} aria-current={active(s.url)}>{s.label}</a>)}
+      </div>
+    </details>)}
     <div class="nav-rule"></div>
-    {
-      extra.map(([url, icon, label]) => (
-        <a class="nav-main" href={url} aria-current={current(url)} title={label}>
-          <>
-            <Icon name={icon} />
-            <span>{label}</span>
-          </>
-        </a>
-      ))
-    }
+    {[{...caseIndex,icon:'scale'},{...articleIndex,icon:'book'}].map(s=><a class="nav-main" href={s.url} title={s.label} aria-current={active(s.url)}><Icon name={s.icon}/><span>{s.label}</span></a>)}
+    <details class="nav-branch" open={companyLinks.some(s=>s.url===route)}><summary title="О компании"><Icon name="team"/><span>О компании</span><Icon name="chevron" class="twist" size={16}/></summary><div class="subnav">{companyLinks.map(s=><a href={s.url} aria-current={active(s.url)}>{s.url===companyPage.url?'Компания ЭЛЕГСО':s.label}</a>)}</div></details>
+    <a class="nav-main" href="/contacts/" title="Контакты" aria-current={active('/contacts/')}><Icon name="pin"/><span>Контакты</span></a>
+    <a class="nav-main" href={documentIndex.url} title={documentIndex.label} aria-current={active(documentIndex.url)}><Icon name="docs"/><span>{documentIndex.label}</span></a>
   </nav>
   <div class="side-bottom">
-    <a href={dial} class="side-phone" title={phone}><Icon name="phone" size={20} /><strong>{phone}</strong></a
-    ><a class="side-office" href="https://law.elegso.ru/" title="Личный кабинет"
-      ><Icon name="account" size={19} /><span>Личный кабинет</span><Icon name="external" size={13} /></a
-    ><button class="side-fold" type="button" aria-expanded="true" aria-label="Свернуть меню"
-      ><Icon name="collapse" size={17} /><span>Свернуть меню</span></button>
+    <a href={dial} class="side-phone" title={phone}><Icon name="phone" size={20}/><strong>{phone}</strong></a>
+    <a class="side-office" href="https://law.elegso.ru/" title="Личный кабинет"><Icon name="account" size={19}/><span>Личный кабинет</span><Icon name="external" size={13}/></a>
+    <button class="side-fold" type="button" aria-expanded="true" aria-label="Свернуть меню"><Icon name="collapse" size={17}/><span>Свернуть меню</span></button>
   </div>
 </aside>
 <a class="shade" href="#main" aria-label="Закрыть меню" tabindex="-1"></a>

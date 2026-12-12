@@ -1,51 +1,19 @@
 ---
+import { Image } from 'astro:assets';
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
-import director from '../assets/studio/director.webp';
-import { hub, dial } from '../data/practice';
-import { casesUrl } from '../data/catalog';
+import { members } from '../data/company';
+import { dial } from '../data/practice';
 ---
-
-<Desk
-  title="Команда ЭЛЕГСО — Тимченко Тимур Васильевич"
-  description="Руководитель юридической группы ЭЛЕГСО. Стратегия экономических споров и судебное представительство."
-  crumb="Команда"
-  ><Hero title="Команда" accent="ЭЛЕГСО" eyebrow="О компании" compact />
-  <section id="timchenko" class="area profile-grid">
-    <img src={director.src} width="690" height="690" alt="Тимченко Тимур Васильевич" decoding="async" />
-    <div>
-      <p class="label">Руководитель юридической группы</p><h2 class="section-title">
-        Тимченко<br />Тимур Васильевич
-      </h2><p class="body-copy">
-        Руководит юридической группой ЭЛЕГСО, разрабатывает стратегию защиты бизнеса и участвует в судебных
-        заседаниях. В лизинговом споре соединяет юридический анализ с проверкой экономики сделки.
-      </p>
-      <ul class="detail-list">
-        <li>
-          <Icon name="target" /><div>
-            <strong>Стратегия дела</strong><p>
-              Определяет задачу клиента и помогает выбрать обоснованный способ защиты.
-            </p>
-          </div>
-        </li><li>
-          <Icon name="calc" /><div>
-            <strong>Экономика спора</strong><p>
-              Сопоставляет требования сторон, расчёты, платежи и доказательства.
-            </p>
-          </div>
-        </li><li>
-          <Icon name="scale" /><div>
-            <strong>Судебная работа</strong><p>
-              Готовит правовую позицию с командой и ведёт сложные экономические споры.
-            </p>
-          </div>
-        </li>
-      </ul><div class="row-links">
-        <a href={dial} class="btn primary">Обсудить дело <Icon name="phone" size={15} /></a><a
-          class="btn secondary"
-          href={casesUrl}>Успешный опыт <Icon name="arrow" size={15} /></a>
-      </div>
+<Desk title="Команда ЭЛЕГСО — Тимченко Тимур Васильевич" description="Руководитель юридической группы ЭЛЕГСО. Стратегия экономических споров и судебное представительство." crumb="Команда">
+  <Hero title="Команда" accent="ЭЛЕГСО" eyebrow="О компании" compact/>
+  {members.map(member=><section id={member.id} class="area profile-grid">
+    <Image src={member.photo} widths={[320,480,690]} sizes="(max-width:620px) 85vw, 32vw" alt={member.name} loading="lazy"/>
+    <div><p class="label">{member.role}</p><h2 class="section-title">{member.name}</h2><p class="body-copy">{member.intro}</p>
+      <ul class="detail-list">{member.work.map(w=><li><Icon name={w.icon}/><div><strong>{w.title}</strong><p>{w.text}</p></div></li>)}</ul>
+      <details class="disclosure"><summary>Профессиональный путь</summary><div class="body-copy" set:html={member.bio}/></details>
+      <div class="row-links more-link"><a href={dial} class="btn primary">Обсудить дело <Icon name="phone" size={15}/></a><a href="/cases/" class="btn secondary">Успешный опыт <Icon name="arrow" size={16}/></a></div>
     </div>
-  </section></Desk
->
+  </section>)}
+</Desk>
