@@ -76,5 +76,9 @@ assert get(domain,'/admin/')[0]==401
 assert get(reference,'/assets/site-privacy.js')[0]==404
 assert get(reference,'/_external/mc.yandex.ru/metrika/tag.js')[0]==404
 assert get('https://www.elegso.ru','/leasing_lawyer/?x=1','HEAD')[1]['Location']==domain+'/leasing_lawyer/?x=1'
+for host in ('http://elegso.ru','http://www.elegso.ru'):
+    path='/contacts/?utm_source=check&x=1'
+    status, headers, _ = get(host, path, 'HEAD')
+    assert status in (301, 308) and headers.get('Location') == domain+path, (host, status, headers.get('Location'))
 assert b'Sitemap: https://elegso.ru/sitemap.xml' in get(domain,'/robots.txt')[2]
 print(f'{len(primary)} indexed sitemap addresses; all {len(old)} previous addresses; {len(redirects)} permanent routes; {len(files)} PDFs and {len(images)} illustrations on both domains. HTTP checks passed.')

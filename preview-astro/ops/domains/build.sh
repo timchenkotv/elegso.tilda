@@ -18,6 +18,7 @@ rsync -rt -e 'ssh -F /home/queen/.ssh/config' --include='*/' --include=index.htm
 # The immutable snapshot can contain a privacy edition different from the Git seed.
 rsync -rt -e 'ssh -F /home/queen/.ssh/config' "tilda-sites:$legal/privacy-config.json" "$snapshot/privacy-config.json"
 export ELEGSO_SITE_ORIGIN=https://elegso.ru ASTRO_TELEMETRY_DISABLED=1
+export ELEGSO_PUBLISHED_PRIVACY_CONFIG="$snapshot/privacy-config.json"
 python3 preview-astro/scripts/read-published-practice.py "$snapshot"
 python3 preview-astro/scripts/read-published-documents.py "$snapshot/legal"
 python3 preview-astro/scripts/published_seo.py "$snapshot" "$snapshot/legal"

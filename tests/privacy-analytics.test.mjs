@@ -29,7 +29,7 @@ function node() {
   };
 }
 
-function runtime({ inline = config, published = null, stored = null, storageBlocked = false } = {}) {
+function runtime({ inline = config, published = null, stored = null, storageBlocked = false, cookie = '', cookiesBlocked = false } = {}) {
   const calls = [];
   const requests = [];
   const storage = new Map(stored ? [[config.storageKey, JSON.stringify(stored)]] : []);
@@ -53,6 +53,10 @@ function runtime({ inline = config, published = null, stored = null, storageBloc
       }
       return result;
     },
+  });
+  Object.defineProperty(document, 'cookie', {
+    get() { return cookiesBlocked ? '' : cookie; },
+    set(value) { if (!cookiesBlocked) cookie = value.split(';')[0]; },
   });
   const window = Object.assign(node(), {
     scrollY: 0,
@@ -167,6 +171,59 @@ test('unanswered cookie notice shrinks on scroll and remains reopenable', () => 
   state.click('reject');
   assert.equal(state.panel.hidden, true);
   assert.ok(state.loader());
+});
+
+test('either durable store keeps acceptance and refusal across pages; blocked storage is reported', () => {
+  for (const action of ['accept', 'reject']) {
+    const first = runtime({ storageBlocked: true });
+    first.click(action);
+    assert.equal(first.panel.hidden, true);
+    assert.match(first.document.cookie, /^__Host-elegso-cookie-choice=/);
+    assert.ok(!first.document.cookie.includes(first.requests[0].payload.choice_id));
+    const next = runtime({ cookie: first.document.cookie, storageBlocked: true });
+    assert.equal(next.panel.hidden, true);
+    next.openSettings();
+    assert.equal(next.controls.get('[data-esp-analytics]').checked, action === 'accept');
+    assert.equal(next.requests.length, 0);
+
+    const localOnly = runtime({ cookiesBlocked: true });
+    localOnly.click(action);
+    const stored = JSON.parse(localOnly.storage.get(config.storageKey));
+    assert.equal(runtime({ stored, cookiesBlocked: true }).panel.hidden, true);
+  }
+  const blocked = runtime({ storageBlocked: true, cookiesBlocked: true });
+  blocked.click('accept');
+  blocked.window.emit('focus');
+  assert.equal(blocked.panel.hidden, false);
+  assert.match(blocked.controls.get('[data-esp-status]').textContent, /не разрешил сохранить/);
+});
+
+test('an existing choice keeps its expiry; stale and expired editions prompt for a new choice', () => {
+  const day = 86400000, now = Date.now();
+  const stored = { version: config.consentVersion, necessary: true, analytics: true, choiceId: randomUUID(),
+    updatedAt: new Date(now - day).toISOString(), expiresAt: new Date(now + 3 * day).toISOString() };
+  const old = runtime({ stored });
+  const cookie = old.document.cookie;
+  const restored = runtime({ cookie });
+  const copy = JSON.parse(restored.storage.get(config.storageKey));
+  assert.equal(copy.updatedAt, stored.updatedAt);
+  assert.equal(copy.expiresAt, stored.expiresAt);
+  assert.equal(restored.requests.length, 0);
+  const revised = runtime({ stored, cookie, published: { ...config, consentVersion: 'new-edition' } });
+  assert.equal(revised.panel.hidden, false);
+  const expired = { ...stored, expiresAt: new Date(now - 1000).toISOString() };
+  const expiredCookie = '__Host-elegso-cookie-choice=' + encodeURIComponent(JSON.stringify(
+    [config.consentVersion, true, Date.parse(expired.updatedAt), Date.parse(expired.expiresAt)]));
+  assert.equal(runtime({ stored: expired, cookie: expiredCookie }).panel.hidden, false);
+
+  const newer = runtime({ storageBlocked: true });
+  newer.click('reject');
+  const revisedTab = runtime({ stored, cookie: newer.document.cookie });
+  assert.equal(JSON.parse(revisedTab.storage.get(config.storageKey)).analytics, false);
+  old.document.cookie = newer.document.cookie;
+  old.window.emit('pageshow', { persisted: true });
+  old.openSettings();
+  assert.equal(old.controls.get('[data-esp-analytics]').checked, false);
 });
 
 test('stored choice hides the automatic panel while footer settings can reopen it', () => {

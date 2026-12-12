@@ -10,8 +10,8 @@ test "$(git -C "$project" rev-parse HEAD)" = "$revision"
 backend=$(ssh -F /home/queen/.ssh/config tilda-sites 'git --git-dir=/srv/git/elegso.tilda.git rev-parse refs/heads/main')
 git -C "$project" cat-file -e "$backend^{commit}"
 # Astro bundles this shared browser asset with a content hash. The reference
-# build substitutes its own local notice; neither release runs this code on the VM backend.
-git -C "$project" diff --quiet "$backend" "$revision" -- . ':(exclude)preview-astro/**' ':(exclude)ops/nginx/elegso.conf' ':(exclude)www/assets/site-privacy.js' || {
+# build substitutes its own local notice. Its browser tests are not deployed to the VM.
+git -C "$project" diff --quiet "$backend" "$revision" -- . ':(exclude)preview-astro/**' ':(exclude)ops/nginx/elegso.conf' ':(exclude)www/assets/site-privacy.js' ':(exclude)tests/privacy-analytics.test.mjs' || {
     echo 'The selected frontend requires separate backend changes.' >&2; exit 1;
 }
 python3 "$project/preview-astro/ops/domains/verify.py" "$dir"
@@ -100,18 +100,20 @@ nginx -t
 systemctl reload nginx
 check(){
     domain=$1; version=$2
-    curl -fsS -H "Host: $domain" http://127.0.0.1/ -o "$stage/probe-$version"
+    curl -fsS -H "Host: $domain" -H 'X-Forwarded-Proto: https' http://127.0.0.1/ -o "$stage/probe-$version"
     cmp -s "$stage/probe-$version" "$root/current/$version/index.html" || return 1
-    curl -fsS -H "Host: $domain" http://127.0.0.1/calc_nst/service/health >/dev/null || return 1
-    test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Host: $domain" -H "Origin: https://$domain" -H 'Content-Type: application/json' --data '{}' http://127.0.0.1/api/privacy/consent)" = 400
+    curl -fsS -H "Host: $domain" -H 'X-Forwarded-Proto: https' http://127.0.0.1/calc_nst/service/health >/dev/null || return 1
+    test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Host: $domain" -H 'X-Forwarded-Proto: https' -H "Origin: https://$domain" -H 'Content-Type: application/json' --data '{}' http://127.0.0.1/api/privacy/consent)" = 400
 }
 ok=0
 for n in 1 2 3 4 5; do
-    if check elegso.ru astro && check site.elegso.ru legacy; then ok=1; break; fi
+    if check elegso.ru astro && check site.elegso.ru legacy &&
+       test "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: elegso.ru' 'http://127.0.0.1/contacts/?from=check')" = '308 https://elegso.ru/contacts/?from=check' &&
+       test "$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' https://elegso.ru/contacts/)" = 200; then ok=1; break; fi
     sleep 1
 done
 test "$ok" = 1
-test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: elegso.ru' http://127.0.0.1/admin/)" = 401
+test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: elegso.ru' -H 'X-Forwarded-Proto: https' http://127.0.0.1/admin/)" = 401
 trap - EXIT
 # Retain the current and rollback release, plus the latest three other releases.
 python3 - "$root" <<'PY'

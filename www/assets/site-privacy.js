@@ -80,18 +80,75 @@
   }
 
   const maxAge = Math.min(365, Math.max(1, config.maxAgeDays || 180)) * 86400000;
+  const preferenceCookie = '__Host-elegso-cookie-choice=';
   let preferences = readPreferences();
   let returnFocus = null;
 
-  function readPreferences() {
+  function validated(value) {
+    const updated = Date.parse(value?.updatedAt);
+    const expires = Date.parse(value?.expiresAt);
+    const now = Date.now();
+    return value?.version === config.consentVersion && value.necessary === true && typeof value.analytics === 'boolean'
+      && Number.isFinite(updated) && updated <= now + 60000
+      && Number.isFinite(expires) && expires > now && expires > updated && expires <= updated + maxAge + 60000 ? value : null;
+  }
+
+  function cookieValue() {
+    return document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith(preferenceCookie))?.slice(preferenceCookie.length);
+  }
+
+  function writePreferenceCookie(choice) {
     try {
-      const value = JSON.parse(window.localStorage.getItem(config.storageKey));
-      const updated = Date.parse(value?.updatedAt);
-      const expires = Date.parse(value?.expiresAt);
-      return value?.version === config.consentVersion && value?.necessary === true && typeof value?.analytics === 'boolean'
-        && Number.isFinite(updated) && updated <= Date.now() + 60000
-        && Number.isFinite(expires) && expires > Date.now() && expires <= updated + maxAge + 60000 ? value : null;
-    } catch { return null; }
+      const updated = Date.parse(choice.updatedAt);
+      const expires = Date.parse(choice.expiresAt);
+      // No receipt UUID in the cookie. Restoring a previous decision keeps its original expiry.
+      const value = encodeURIComponent(JSON.stringify([choice.version, choice.analytics, updated, expires]));
+      const seconds = Math.ceil((expires - Date.now()) / 1000);
+      document.cookie = preferenceCookie + value + '; Path=/; Max-Age=' + seconds + '; Secure; SameSite=Lax';
+      return cookieValue() === value;
+    } catch { return false; }
+  }
+
+  function writeLocalChoice(choice) {
+    try {
+      const value = JSON.stringify(choice);
+      window.localStorage.setItem(config.storageKey, value);
+      return window.localStorage.getItem(config.storageKey) === value;
+    } catch { return false; }
+  }
+
+  function readPreferences() {
+    let local = null;
+    let cookie = null;
+    try {
+      local = validated(JSON.parse(window.localStorage.getItem(config.storageKey)));
+    } catch {}
+    try {
+      const raw = cookieValue();
+      if (raw) {
+        const [version, analytics, updated, expires] = JSON.parse(decodeURIComponent(raw));
+        cookie = validated({ version, necessary: true, analytics, updatedAt: new Date(updated).toISOString(), expiresAt: new Date(expires).toISOString() });
+      }
+    } catch {}
+    // A browser can allow one store to be read while refusing writes to it.
+    // Honor the latest choice and retain the original deadline of that choice.
+    if (!local && !cookie) return null;
+    const localTime = local ? Date.parse(local.updatedAt) : 0;
+    const cookieTime = cookie ? Date.parse(cookie.updatedAt) : 0;
+    if (localTime > cookieTime || (localTime === cookieTime && !local.analytics && cookie.analytics)) {
+      writePreferenceCookie(local);
+      return local;
+    }
+    if (cookieTime > localTime || (cookieTime === localTime && local.analytics && !cookie.analytics)) {
+      writeLocalChoice(cookie);
+      return cookie;
+    }
+    return local;
+  }
+
+  function persistChoice(choice) {
+    const saved = writeLocalChoice(choice);
+    return writePreferenceCookie(choice) || saved;
   }
 
   function newChoiceId() {
@@ -107,7 +164,7 @@
   function recordChoice(allowed) {
     const now = Date.now();
     const choiceId = newChoiceId();
-    preferences = {
+    const choice = {
       version: config.consentVersion,
       necessary: true,
       analytics: allowed === true,
@@ -115,11 +172,11 @@
       updatedAt: new Date(now).toISOString(),
       expiresAt: new Date(now + maxAge).toISOString(),
     };
-    try {
-      window.localStorage.setItem(config.storageKey, JSON.stringify(preferences));
+    if (persistChoice(choice)) {
+      preferences = choice;
       status.textContent = '';
       hidePanel();
-    } catch {
+    } else {
       status.textContent = 'Браузер не разрешил сохранить выбор. При следующем посещении уведомление появится снова.';
       panel.hidden = false;
     }
@@ -127,7 +184,7 @@
     // starts or stops the always-on Metrika counter.
     if (choiceId && typeof window.fetch === 'function') {
       window.fetch(config.receiptUrl, {
-        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
+        method: 'POST', credentials: 'omit', keepalive: true, cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ choice_id: choiceId, version: config.consentVersion, analytics: allowed === true }),
       }).catch(() => {});
@@ -212,10 +269,19 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden) hidePanel();
   });
-  window.addEventListener('storage', event => {
-    if (event.key !== config.storageKey && event.key !== null) return;
+  function refreshPreferences() {
+    const previous = preferences;
     preferences = readPreferences();
+    if (preferences?.updatedAt === previous?.updatedAt && preferences?.analytics === previous?.analytics) return;
     if (preferences || readingCookieGuide()) hidePanel(); else showPanel();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === config.storageKey || event.key === null) refreshPreferences();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshPreferences(); });
+  window.addEventListener('focus', refreshPreferences);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshPreferences();
   });
 
   // Keep the notice available while leaving forms and contact controls clear
