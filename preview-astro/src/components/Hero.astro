@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import art from '../assets/studio/themis.webp';
-import avatar from '../assets/studio/director-live.gif?url';
+import portraitMotion from '../assets/studio/director-motion.webp?url';
+import portraitGif from '../assets/studio/director-live.gif?url';
 import still from '../assets/studio/director-still.webp';
 import Icon from './Icon.astro';
 import { casesUrl } from '../data/catalog';
@@ -57,8 +58,7 @@ const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.p
     {
       home && (
         <h2 class="hero-sub">
-          Защищаем имущественные
-          <br class="wide-only" /> интересы бизнеса
+          Защищаем имущественные интересы бизнеса в спорах с лизинговыми компаниями.
         </h2>
       )
     }
@@ -81,21 +81,18 @@ const { title, accent, intro, home = false, compact = false, eyebrow } = Astro.p
   <a
     href="/team/#timchenko"
     class="expert-chip"
-    aria-label="Руководитель юридической группы Тимченко Т.В. — открыть команду"
   >
-    <picture
-      ><source media="(prefers-reduced-motion: reduce)" srcset={still.src} /><img
-        src={avatar}
-        width="44"
-        height="44"
-        decoding="async"
-        alt=""
-      /></picture
-    >
-    <span
-      ><small>Руководитель юридической группы</small><strong
-        >Тимченко Т.В. <Icon name="external" size={12} /></strong
-      ></span
-    >
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset={still.src} />
+      <source type="image/webp" srcset={portraitMotion} />
+      <img src={portraitGif} width="114" height="114" decoding="async" alt="" />
+    </picture>
+    <span class="expert-info">
+      <strong>Тимченко Т.В. <Icon name="external" size={12} /></strong>
+      <small>Руководитель юридической группы</small>
+      <span class="expert-specialty">Эксперт по экономическим спорам</span>
+      <span class="expert-mentoring">Ментор и наставник юристов</span>
+      <span class="sr">Открыть страницу команды</span>
+    </span>
   </a>
 </header>
