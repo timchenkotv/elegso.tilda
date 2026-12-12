@@ -1,6 +1,7 @@
 ---
 import { topics, pathFor } from '../data/practice';
 import Icon from './Icon.astro';
+import ContactLink from './ContactLink.astro';
 ---
 
 <section class="area" id="situations" aria-labelledby="situation-title">
@@ -35,10 +36,9 @@ import Icon from './Icon.astro';
       class="doc-list"
       data-docs
     >
-    </ul><div class="row-links">
-      <a class="btn primary" data-full>Подробный разбор <Icon name="arrow" size={15} /></a><a
-        class="btn secondary"
-        href="#contact">Обсудить с юристом <Icon name="external" size={15} /></a>
+    </ul><p>Позвоните нам, если хотите обсудить свой договор. Юрист объяснит, какие из перечисленных документов помогут проверить требования лизингодателя.</p><div class="row-links">
+      <a class="btn primary" data-full>Подробный разбор <Icon name="arrow" size={15} /></a>
+      <ContactLink class="btn secondary"/>
     </div>
   </div>
   <details class="disclosure extra-situations" id="more-situations">

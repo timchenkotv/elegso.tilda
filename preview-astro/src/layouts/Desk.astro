@@ -87,7 +87,7 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
           {trail.map((item,i)=><li>{i>0 && <span aria-hidden="true">/</span>}{i===trail.length-1
             ? <strong aria-current="page">{trail.length===1?'Главная':item.label}</strong>
             : <a href={item.url}>{item.label}</a>}</li>)}
-        </ol></nav><a class="contact-top" href="#contact">Связаться с нами <Icon name="external" size={14} /></a>
+        </ol></nav><a class="contact-top" href="#contact">Связаться с нами <Icon name="down" size={14} /></a>
       </div>
       <main id="main" tabindex="-1"><slot /></main><ContactFooter />
     </div>

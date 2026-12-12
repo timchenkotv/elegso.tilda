@@ -1,0 +1,18 @@
+---
+import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
+
+interface Props { html: string; blockClass: string }
+const { html, blockClass } = Astro.props;
+// Keep the shared calculator and editorial HTML intact around the Astro invitation.
+function findBlock(node: DefaultTreeAdapterTypes.ParentNode): DefaultTreeAdapterTypes.Element | undefined {
+  for (const child of node.childNodes) {
+    if (!('tagName' in child)) continue;
+    if (child.attrs.some(a => a.name === 'class' && a.value.split(/\s+/).includes(blockClass))) return child;
+    const nested = findBlock(child);
+    if (nested) return nested;
+  }
+}
+const location = findBlock(parseFragment(html, { sourceCodeLocationInfo: true }))?.sourceCodeLocation;
+if (!location?.startTag || !location.endTag) throw new Error('Missing imported contact block: ' + blockClass);
+---
+<Fragment set:html={html.slice(0, location.startTag.endOffset)}/><slot/><Fragment set:html={html.slice(location.endTag.startOffset)}/>

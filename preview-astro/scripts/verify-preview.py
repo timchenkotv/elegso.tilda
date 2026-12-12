@@ -18,6 +18,12 @@ def verify_contacts(html):
     tree = Tree()
     tree.feed(html)
     body = next(node for node in tree.root.nodes() if node.tag == "body")
+    destinations = [node for node in body.nodes() if node.attrs.get("id") == "contact"]
+    assert len(destinations) == 1 and any(p.tag == "footer" for p in destinations[0].parents()), "Missing or duplicate footer contact destination"
+    destination = destinations[0]
+    assert destination.attrs.get("tabindex") == "-1", "Contact destination cannot receive keyboard focus"
+    assert sorted(n.attrs["data-contact-trigger"] for n in destination.nodes() if "data-contact-trigger" in n.attrs) == ["email", "phone"]
+    assert any(n.attrs.get("href") == "#contact" and "contact-top" in n.classes() for n in body.nodes()), "Missing contact shortcut"
     contacts = {}
     triggers = {}
     for node in body.nodes():
@@ -42,6 +48,11 @@ def verify_contacts(html):
             contacts[attrs["id"]] = attrs["data-contact-link"]
         if "data-contact-direct" in attrs:
             assert attrs.get("href") == "#contact" and attrs["data-contact-direct"].lower().startswith(("tel:", "mailto:")), "Invalid direct contact action"
+        if node.tag == "a" and ({"data-contact-direct", "data-contact-trigger", "data-contact-link"} & attrs.keys()):
+            parents = list(node.parents())
+            if any(p.tag == "main" for p in parents):
+                # Published contract clauses retain their actual communication details.
+                assert any("document-reader" in p.classes() for p in parents), "Inline marketing contact bypasses the footer"
         if any(n.tag in {"script", "style", "noscript", "svg", "template", "textarea", "input", "pre", "code", "option"}
                or "hidden" in n.attrs for n in (node, *node.parents())):
             continue

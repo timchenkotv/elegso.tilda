@@ -2,6 +2,8 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import SourceSections from '../components/SourceSections.astro';
+import ContactLink from '../components/ContactLink.astro';
+import ImportedContactBlock from '../components/ImportedContactBlock.astro';
 import originals from '../../../content/site-pages.json';
 import { balanceTitle } from '../data/practice';
 import { renderLeaseBalanceForm } from '../../../www/assets/lease-balance-form.js';
@@ -16,10 +18,15 @@ const original = originals.pages.find(p=>p.route===Astro.url.pathname)!;
 >
   <Hero title={balanceTitle} eyebrow="Инструменты практики" compact />
   <section id="rec1164640016" class="area lease-calculator-section" aria-label="Расчёт по договору">
-    <div class="elegso-lease-shell o2c-block ym-hide-content" set:html={renderLeaseBalanceForm()} />
+    <div class="elegso-lease-shell o2c-block ym-hide-content">
+      <ImportedContactBlock html={renderLeaseBalanceForm()} blockClass="elegso-lease-consult">
+        <p>Расчёт лизингодателя отличается от вашего? Позвоните нам. Юрист по лизингу сверит платежи с договором, проверит, как учли цену продажи предмета и расходы после возврата. Объясним, из чего сложилось сальдо и чем подтвердить вашу сумму. Первичный разбор и расчёт сальдо бесплатны.</p>
+        <div><ContactLink/></div>
+      </ImportedContactBlock>
+    </div>
     <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>
   </section>
-  <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><h2 class="panel-head">Калькулятор сальдо встречных обязательств</h2><SourceSections page={original} occupied={["rec1164640016"]}/></div></details></section>
+  <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><h2 class="panel-head">Калькулятор сальдо встречных обязательств</h2><SourceSections page={original} occupied={["rec1164640016"]} omitItems={['1762507352502']}/></div></details></section>
 </Desk>
 <script>
   import '../../../www/assets/lease-balance-calculator.js';
@@ -51,6 +58,7 @@ const original = originals.pages.find(p=>p.route===Astro.url.pathname)!;
   #rec1164640016 .elegso-lease-toolbar {
     background: #23344e;
   }
+  #rec1164640016 .elegso-lease-consult a { background: var(--blue-dark); color: white; }
   #rec1164640016 .elegso-lease-formula,
   #rec1164640016 .elegso-lease-result {
     background: #f1f5fb;

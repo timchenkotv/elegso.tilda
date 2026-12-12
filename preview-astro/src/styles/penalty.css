@@ -37,7 +37,6 @@
   background: var(--surface);
 }
 .calc-advice h3 { font-size: 1.25rem; }
-.calc-advice .text-link { font-size: .88rem; }
 .calc-evidence {
   min-width: 0;
   border-block: 1px solid var(--line);

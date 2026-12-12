@@ -4,7 +4,7 @@ import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import { members } from '../data/company';
-import { dial } from '../data/practice';
+import ContactLink from '../components/ContactLink.astro';
 ---
 <Desk title="Команда ЭЛЕГСО — Тимченко Тимур Васильевич" description="Руководитель юридической группы ЭЛЕГСО. Стратегия экономических споров и судебное представительство." crumb="Команда">
   <Hero title="Команда" accent="ЭЛЕГСО" eyebrow="О компании" compact/>
@@ -13,7 +13,8 @@ import { dial } from '../data/practice';
     <div><p class="label">{member.role}</p><h2 class="section-title">{member.name}</h2><p class="body-copy">{member.intro}</p>
       <h3 class="sub-heading" id="approach">Стратегия и личное участие.</h3><ul class="detail-list">{member.work.map(w=><li><Icon name={w.icon}/><div><strong>{w.title}</strong><p>{w.text}</p></div></li>)}</ul>
       <details class="disclosure"><summary>Профессиональный путь</summary><div class="body-copy" set:html={member.bio}/></details>
-      <div class="row-links more-link"><a href={dial} class="btn primary">Обсудить дело <Icon name="phone" size={15}/></a><a href="/cases/" class="btn secondary">Успешный опыт <Icon name="arrow" size={16}/></a></div>
+      <p class="body-copy spacious">Позвоните нам и расскажите, в чём состоит ваш спор. Поможем определить, какие документы передать на разбор и кто из юристов займётся вашим вопросом.</p>
+      <div class="row-links more-link"><ContactLink/><a href="/cases/" class="btn secondary">Успешный опыт <Icon name="arrow" size={16}/></a></div>
     </div>
   </section>)}
 </Desk>

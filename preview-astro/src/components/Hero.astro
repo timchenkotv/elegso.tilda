@@ -5,6 +5,7 @@ import portraitMotion from '../assets/studio/director-motion.webp?url';
 import portraitGif from '../assets/studio/director-live.gif?url';
 import still from '../assets/studio/director-still.webp';
 import Icon from './Icon.astro';
+import ContactLink from './ContactLink.astro';
 import { casesUrl } from '../data/catalog';
 interface Props {
   title: string;
@@ -73,9 +74,7 @@ const { title, accent, intro, home = false, compact = false, eyebrow, scene = ar
       home && (
         <div class="hero-actions">
           <>
-            <a class="btn primary" href="#contact">
-              Обсудить ситуацию <Icon name="external" size={16} />
-            </a>
+            <ContactLink/>
             <a class="btn secondary" href={secondary.url}>
               {secondary.label} <Icon name="arrow" size={16} />
             </a>

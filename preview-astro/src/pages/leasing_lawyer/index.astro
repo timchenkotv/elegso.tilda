@@ -1,5 +1,6 @@
 ---
 import Desk from '../../layouts/Desk.astro';
+import ContactLink from '../../components/ContactLink.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import SourceSections from '../../components/SourceSections.astro';
@@ -17,7 +18,7 @@ const original = originals.pages.find(p=>p.route===hub)!;
   parent={{ url: '/practices/', label: 'Практики' }}
   crumb="Юрист по лизингу"
 >
-  <Hero title="Юрист" accent="по лизингу" intro="Проверяем расчёты. Выстраиваем позицию. Ведём спор." home />
+  <Hero title="Юрист" accent="по лизингу" intro="Позвоните нам, если лизингодатель изъял технику или требует доплату. Объясним, как проверить его расчёт и какие документы понадобятся для возражений." home />
   <Situations />
   <section class="area pale" id="tools">
     <div class="section-head">
@@ -135,7 +136,7 @@ const original = originals.pages.find(p=>p.route===hub)!;
     <details class="disclosure">
       <summary>Что подготовить для первой консультации?</summary><div>
         Договор с приложениями, актуальный график, переписку, платёжные документы и полученные требования.
-        Если назначено заседание, сообщите его дату. <a href="#contact">Связаться с юристом</a>
+        Если назначено заседание, сообщите нам его дату. Позвоните нам, и юрист подскажет, какие из этих документов нужны именно на вашем этапе. <ContactLink class="text-link"/>
       </div>
     </details>
   </section>

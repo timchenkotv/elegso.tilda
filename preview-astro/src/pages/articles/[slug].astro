@@ -2,6 +2,8 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import ContactLink from '../../components/ContactLink.astro';
+import ImportedContactBlock from '../../components/ImportedContactBlock.astro';
 import publicationList from '../../../../config/publications.json';
 import { articles, leasingArticles, libraryUrl, articleUrl } from '../../data/catalog';
 import { balanceTitle, balanceUrl, siteHref } from '../../data/practice';
@@ -49,7 +51,13 @@ function adjust(html: string) {
           <section class="panel" id={s.id}>
             <>
               <h2 class="panel-head">{s.title}</h2>
-              <div class="body-copy" set:html={adjust(s.html)} />
+              {a.slug === 'customer-refuses-to-sign-act' && s.id === 'recover-payment' ?
+                <div class="body-copy"><ImportedContactBlock html={adjust(s.html)} blockClass="ep-takeaway">
+                  <h3>Заказчик отказывается подписывать акт и платить?</h3>
+                  <p>Позвоните нам и расскажите, как вы передали результат работ и что ответил заказчик. Юрист проверит договор, переписку и акт, объяснит, чем подтвердить приёмку, и поможет подготовить претензию об оплате.</p>
+                  <p>Работаем с компаниями и предпринимателями по всей России. Перспективы взыскания зависят от документов и обстоятельств вашего дела.</p>
+                  <ContactLink/>
+                </ImportedContactBlock></div> : <div class="body-copy" set:html={adjust(s.html)} />}
               {i===0 && edition.inlineImage && <figure class="reader-image"><img src={edition.inlineImage} srcset={responsiveImage(edition.inlineImage)} sizes="(max-width: 980px) 95vw, 52vw" width="1200" height="800" loading="lazy" decoding="async" alt={edition.inlineImageAlt}/></figure>}
             </>
           </section>

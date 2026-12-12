@@ -2,7 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
-import { phone, dial, email } from '../data/practice';
+import ContactLink from '../components/ContactLink.astro';
 import pages from '../../../content/site-pages.json';
 const contact = pages.pages.find(page => page.slug === 'contacts')!;
 const details = contact.records.find(record => record.id === contact.hero.recordId)!.fields.find(field => field.field === 'text')!;
@@ -14,19 +14,13 @@ const details = contact.records.find(record => record.id === contact.hero.record
   crumb="Контакты"
 >
   <Hero title="Контакты юридической" accent="компании «ЭЛЕГСО»" eyebrow="Связаться с юристами" compact /><section class="area">
-    <div class="resource-grid">
-      <a class="resource-card" href={dial}
-        ><Icon name="phone" /><span
-          ><strong>{phone}</strong><small>Позвонить в юридическую группу</small></span
-        ><Icon name="external" /></a
-      >
-      <a class="resource-card" href={'mailto:' + email}
-        ><Icon name="mail" /><span><strong>{email}</strong><small>Написать о ситуации</small></span><Icon
-          name="external"
-        /></a>
+    <div class="panel">
+      <h2 class="panel-head">Как обратиться в ЭЛЕГСО</h2>
+      <p class="body-copy">Позвоните нам и расскажите, какой вопрос хотите решить. Если уже получили претензию или повестку, назовите срок ответа или дату заседания. Юрист подскажет, какие документы понадобятся для первого разбора.</p>
+      <ContactLink class="btn primary more-link"/>
     </div><div class="panel spacious">
       <h2 class="panel-head" id="approach">Адрес, связь и реквизиты.</h2><p>
-        Москва, ул. Бутлерова, 17, БЦ Neo Geo, блок С, офис С01.
+        Москва, ул. Бутлерова, 17, БЦ Neo Geo, блок С, коворкинг Workki, 4-й этаж, офис С01. Ближайшие станции метро — «Калужская» и «Воронцовская».
       </p><a class="text-link more-link" href="#details"
         >Реквизиты организации <Icon name="external" size={15} /></a>
     </div>

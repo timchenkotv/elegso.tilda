@@ -3,6 +3,7 @@ import editorial from '../../data/published-case-editorial.json';
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import ContactLink from '../../components/ContactLink.astro';
 import CaseNavigator from '../../components/CaseNavigator.astro';
 import fallbackImage from '../../../../www/assets/redesign/leasing-balance.webp?url';
 import { cases, leasingCases, caseUrl } from '../../data/catalog';
@@ -45,7 +46,8 @@ const caseWithActs = cases.find(c => c.materials.length > 0);
           <summary>{author.summary}<Icon name="chevron" size={17}/></summary>
           <p>{author.provenance}</p><Fragment set:html={author.story}/>
         </details>
-        <a class="btn primary" href="#contact">Обсудить сложный спор <Icon name="arrow" size={16}/></a>
+        <p>Узнали свою ситуацию в одном из дел? Позвоните нам. Юрист разберёт, чем обстоятельства вашего спора отличаются от опубликованного дела и какие доказательства стоит собрать.</p>
+        <ContactLink/>
       </aside>
     </div>
     <section class="area catalog-section" aria-labelledby="cases-catalog-title">

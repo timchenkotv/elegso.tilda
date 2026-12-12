@@ -2,6 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
 import Icon from './Icon.astro';
+import ContactLink from './ContactLink.astro';
 import SourceSections from './SourceSections.astro';
 import base from '../../../content/site-pages.json';
 import expanded from '../../../content/new-service-pages.json';
@@ -16,6 +17,13 @@ const title = service?.h1 || original!.heading;
 const seoTitle = (service?.title || original!.title).replace(/\s*\|\s*ЭЛЕГСО$/,'');
 const lead = service?.lead || original!.description;
 const siblings = practice.children.filter(p=>p.url!==page.url);
+const consultation: Record<string, string> = {
+  '/arbitration_lawyer/': 'Позвоните нам и расскажите, что вы хотите взыскать или какие требования предъявили вам. Юрист подскажет, какие доказательства собрать и какой срок проверить первым.',
+  '/contract_drafting_service/': 'Позвоните нам и расскажите, какую сделку вы готовите или какое условие вызвало разногласия. Юрист поможет выбрать формулировку и объяснит, что она изменит для вашей компании.',
+  '/property_law/': 'Позвоните нам и расскажите, о каком имуществе идёт спор и чего требует другая сторона. Юрист объяснит, чем подтвердить ваши права и как обосновать сумму ущерба.',
+  '/bankruptcy/': 'Позвоните нам и уточните, чьи интересы вы защищаете и на какой стадии дело. Юрист по банкротству подскажет, какие документы собрать и какие сроки важны для вас.',
+  '/international_disputes/': 'Позвоните нам и назовите страны, с которыми связан спор. Юрист подскажет, какие условия контракта и документы понадобятся, чтобы определить, где предъявить требование или исполнить решение.',
+};
 ---
 <Desk title={seoTitle} description={service?.description || original!.description} crumb={page.label}>
   <Hero title={title} eyebrow={practice.label} compact/>
@@ -23,7 +31,8 @@ const siblings = practice.children.filter(p=>p.url!==page.url);
     <article class="stack" id="service-content">
       <section class="panel"><p class="body-copy">{lead}</p>
         {service?.requiresBankruptcyWarning && <p class="notice-box spacious">{expanded.bankruptcyWarning.text}</p>}
-        <a href="#contact" class="btn primary more-link">Обсудить задачу <Icon name="external" size={16}/></a>
+        <p class="body-copy spacious">{consultation[practice.url] ?? 'Позвоните нам и расскажите, какой вопрос вы хотите решить. Юрист подскажет, с каких документов начать.'}</p>
+        <ContactLink class="btn primary more-link"/>
       </section>
       {page.url===practice.url && siblings.length>0 && <section class="panel"><h2 class="panel-head">{service?'Другие задачи направления.':'Выберите вашу задачу.'}</h2><div class="link-list">
         {siblings.map(p=><a href={p.url}>{p.label}<Icon name="arrow" size={16}/></a>)}

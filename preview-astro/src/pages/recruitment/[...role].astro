@@ -6,6 +6,7 @@ import assessment from '../../../../www/assets/redesign/recruitment-assessment-v
 import Hero from '../../components/Hero.astro';
 import Desk from '../../layouts/Desk.astro';
 import Icon from '../../components/Icon.astro';
+import ContactLink from '../../components/ContactLink.astro';
 import RecruitmentPrice from '../../components/RecruitmentPrice.astro';
 import { practices } from '../../data/navigation';
 export const getStaticPaths = () => data.pages.map(page=>({params:{role:page.kind==='hub'?undefined:page.slug},props:{page}}));
@@ -39,7 +40,7 @@ const steps = [
       {page.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2>{s.paragraphs.map(t=><p class="body-copy">{t}</p>)}{'bullets' in s && <ul class="doc-list">{s.bullets?.map(t=><li>{t}</li>)}</ul>}</section>)}
       <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{page.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
     </article>
-    <aside class="stack"><div class="callout"><h2>Обсудим вакансию</h2><p>Расскажите о задачах будущего сотрудника и условиях найма.</p><a class="btn" href="#contact">Связаться с нами <Icon name="external" size={16}/></a></div>
+    <aside class="stack"><div class="callout"><h2>Обсудим вакансию</h2><p>Позвоните нам и расскажите, кого ищете и к какому сроку. Специалист по подбору поможет сформулировать требования к кандидату и объяснит, как будем оценивать его опыт.</p><ContactLink class="btn"/></div>
       {page.kind!=='hub' && <nav class="panel"><h2 class="panel-head">Когда нужен ещё один специалист.</h2><div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div></nav>}
     </aside>
   </div>

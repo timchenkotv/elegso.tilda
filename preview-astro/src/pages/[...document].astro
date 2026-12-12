@@ -6,7 +6,9 @@ import documents from '../data/published-documents.json';
 export const getStaticPaths = () => documents.filter(doc=>doc.route!=='oferta-fiz').map(doc => ({params:{document:doc.route}, props:{doc}}));
 const {doc} = Astro.props;
 const isCookiePage = doc.route === 'cookies';
-const body = doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"');
+const body = doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"')
+  .replace('<a href="/contacts/">Задать вопрос об условиях</a>',
+    '<div><p>Позвоните нам, если хотите уточнить условия оферты. Назовите пункт, который вызвал вопрос, и мы объясним, как он применяется к вашему поручению.</p><a class="eo-button" href="#contact">Связаться с нами</a></div>');
 // Keep the section in the CMS table of contents while opening the guide at the public #choice URL.
 const documentBody = isCookiePage ? body.replace('id="choice"', 'id="document-choice"').replaceAll('href="#choice"', 'href="#document-choice"') : body;
 ---

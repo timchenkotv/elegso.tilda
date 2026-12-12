@@ -2,6 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import ContactLink from '../../components/ContactLink.astro';
 import { cases, leasingCases, casesUrl } from '../../data/catalog';
 import { hub } from '../../data/practice';
 export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
@@ -100,9 +101,10 @@ function actLabel(filename: string) {
       }
       {c.disclaimer && <p class="panel body-copy">{c.disclaimer}</p>}
       <div class="callout">
-        <p class="label">Похожий спор</p><h2>Разберём факты до того, как они станут риском.</h2><p>
-          Разберём ваш договор, требования и документы.
-        </p><a class="btn" href="#contact">Связаться <Icon name="external" size={16} /></a>
+        <h2>У вас похожий спор?</h2><p>
+          Позвоните нам и расскажите, что произошло в вашем случае.
+          {isLease ? 'Юрист по лизингу объяснит, какие условия вашего договора и документы могут повлиять на исход спора.' : 'Юрист объяснит, какие обстоятельства из этого дела важны для вашей ситуации и чем можно подтвердить вашу позицию.'}
+        </p><ContactLink class="btn"/>
       </div>
       <div class="link-list panel">
         <a href={casesUrl}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={isLease ? hub : "/practices/"}

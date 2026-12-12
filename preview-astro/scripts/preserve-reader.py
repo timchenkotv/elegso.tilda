@@ -89,6 +89,15 @@ def preserve(route, source, html):
         if any(c is not node and c.tag in PROSE for c in node.nodes()): continue
         lineage = [node, *node.parents()]
         if any(n.tag in {"footer","nav","header","button","form","template","script"} or n.classes() & CHROME for n in lineage): continue
+        # The Astro templates supply these legacy contact cards. Other paragraphs,
+        # including the calculator instructions and the article itself, still migrate.
+        if route == "/contacts/" and any(n.attrs.get("data-source-key") in {"rec1162044776:0", "rec1162044776:1"} for n in lineage): continue
+        if route == "/calc_nst/" and any(n.attrs.get("field") == "li_descr__1764228676090" for n in lineage): continue
+        if route == "/calculator_of_the_balance_of_counter_obligations_in_leasing/" and (
+            any(n.attrs.get("data-source-key") == "rec1164653251:12" for n in lineage)
+            or node.plain().startswith("Свяжитесь напрямую: напишите нам на электронную почту или позвоните.")
+        ): continue
+        if route == "/articles/customer-refuses-to-sign-act/" and any(n.attrs.get("id") == "recover-payment" for n in lineage) and any("ep-takeaway" in n.classes() for n in lineage): continue
         # Preserve the editable current hero and tool instructions, including new approved wording.
         if any("hero" in n.classes() for n in lineage):
             scope = "hero-lead" in node.classes() and route not in {"/", "/leasing_lawyer/"}

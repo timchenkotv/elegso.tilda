@@ -1,6 +1,7 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Icon from './Icon.astro';
+import ContactLink from './ContactLink.astro';
 import Hero from './Hero.astro';
 import SourceSections from './SourceSections.astro';
 import originals from '../../../content/site-pages.json';
@@ -90,8 +91,8 @@ const reading = articles.filter(a => a.slug === t.article || (t.slug==='rastorzh
     </div><aside class="stack">
       <div class="callout">
         <p class="label">Следующий шаг</p><h2>Обсудим вашу ситуацию</h2><p>
-          Расскажите, что произошло и какой срок ближайший. Первая консультация бесплатна.
-        </p><a class="btn" href="#contact">Обсудить дело <Icon name="external" size={16} /></a>
+          Позвоните нам и расскажите, какое требование вы получили от лизингодателя. Юрист по лизингу подскажет, какие пункты договора проверить и что подготовить к ответу. Первая консультация бесплатна.
+        </p><ContactLink class="btn"/>
       </div>
       <div class="panel">
         <h2 class="panel-head">Связанные разделы</h2><div class="link-list">

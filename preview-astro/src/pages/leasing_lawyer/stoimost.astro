@@ -1,7 +1,7 @@
 ---
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
-import Icon from '../../components/Icon.astro';
+import ContactLink from '../../components/ContactLink.astro';
 import { prices } from '../../data/catalog';
 ---
 
@@ -30,8 +30,8 @@ import { prices } from '../../data/catalog';
       }
     </section><aside class="callout">
       <p class="label">Первичная консультация</p><h2>С чего начать</h2><p>
-        Расскажите о споре. Поможем выбрать нужный формат работы.
-      </p><a class="btn" href="#contact">Обсудить задачу <Icon name="external" size={16} /></a>
+        Позвоните нам и расскажите, на какой стадии ваш спор. Юрист объяснит, достаточно ли проверить договор и расчёт или потребуется представительство в суде. Обсудим объём работы и её стоимость.
+      </p><ContactLink class="btn"/>
     </aside>
   </div></Desk
 >

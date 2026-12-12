@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+interface Props { class?: string }
+const { class: className = 'btn primary' } = Astro.props;
+---
+<a class={className} href="#contact">Связаться с нами <Icon name="down" size={16}/></a>
