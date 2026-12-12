@@ -21,12 +21,13 @@ previous=$(ssh -F /home/queen/.ssh/config tilda-sites "readlink $root/current ||
 rsync -rpt --chmod=D755,F644 -e 'ssh -F /home/queen/.ssh/config' "$dir/" "tilda-sites:$stage/site/"
 rsync -rt -e 'ssh -F /home/queen/.ssh/config' "$project/ops/nginx/elegso.conf" "$project/preview-astro/ops/domains/legacy-routing.conf" "tilda-sites:$stage/"
 digest=$(cd "$dir" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" "$digest" "$previous" "$backend" <<'REMOTE'
+ssh -F /home/queen/.ssh/config tilda-sites sh -s -- "$stage" "$digest" "${previous:-none}" "$backend" <<'REMOTE'
 set -eu
 root=/srv/www/elegso-public
 stage=$1
 digest=$2
 previous=$3
+if [ "$previous" = none ]; then previous=; fi
 backend=$4
 main=/etc/nginx/sites-available/elegso.conf
 ref=/etc/nginx/sites-available/site.elegso.ru.conf
