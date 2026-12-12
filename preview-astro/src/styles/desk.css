@@ -1844,23 +1844,20 @@ html:not(.contact-scripting) [data-contact-trigger]:has(+ [data-contact-link]:ta
 .contact-mask {
   display: inline-block;
   max-width: 100%;
-  font: 500 .84em/1.35 var(--sans);
-  letter-spacing: normal;
+  overflow-wrap: anywhere;
   text-decoration: underline dotted;
   text-underline-offset: .2em;
 }
-.contact-mask::before {
-  content: "";
+.contact-mask-dots {
   display: inline-block;
-  width: 1.1em;
-  height: .47em;
-  margin-inline-end: .35em;
-  border-radius: .3em;
-  vertical-align: .06em;
-  background: radial-gradient(circle, currentColor 45%, transparent 52%) 0 50% / .36em .36em repeat-x;
-  opacity: .65;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  filter: blur(.085em);
+  opacity: .72;
 }
-@media (forced-colors: active) { .contact-mask::before { display: none; } }
+@media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+  .contact-mask-dots { filter: none; opacity: 1; }
+}
 .esp-panel { color: var(--ink); font-family: var(--sans); }
 .esp-panel h2 { font-family: inherit; }
 .esp-panel .esp-actions .esp-accept, .esp-panel .esp-save { background: var(--blue-dark); color: white; }

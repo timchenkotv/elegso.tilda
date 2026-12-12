@@ -26,6 +26,17 @@ def verify_contacts(html):
             target = attrs["aria-controls"]
             assert attrs.get("href") == "#" + target and target not in triggers, "Invalid contact disclosure target"
             triggers[target] = attrs["data-contact-trigger"]
+            masks = [item for item in node.nodes() if "contact-mask" in item.classes()]
+            assert masks, "Contact disclosure lacks a visible mask"
+            for mask in masks:
+                dots = [item for item in mask.nodes() if "contact-mask-dots" in item.classes()]
+                assert len(dots) == 1 and re.fullmatch(r"[•@-]+", dots[0].plain()), "Mask contains real contact characters"
+                # Only the public fragment may sit outside the obscured span.
+                public_part = "".join(child for child in mask.children if isinstance(child, str)).strip()
+                if public_part and triggers[target] == "phone":
+                    assert re.fullmatch(r"\+7 \(\d{3}\)", public_part), "Mask exposes subscriber digits"
+                elif public_part:
+                    assert re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", public_part), "Mask exposes a mailbox name"
         if "data-contact-link" in attrs:
             assert "hidden" in attrs and attrs.get("href"), "Contact link visible on first paint"
             contacts[attrs["id"]] = attrs["data-contact-link"]

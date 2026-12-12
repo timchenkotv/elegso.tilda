@@ -1,5 +1,5 @@
 type Channel = 'phone' | 'email';
-type Interaction = 'movement' | 'tap' | 'click';
+type Interaction = 'tap' | 'click';
 declare global {
   interface Window { elegsoTrackContactInterest?: (channel: Channel, action: Interaction) => boolean }
 }
@@ -36,13 +36,13 @@ function linkAt(event: Event, selector: string) {
   return event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(selector) : null;
 }
 
-function reveal(trigger: HTMLAnchorElement, interaction: Interaction, focus: boolean) {
+function reveal(trigger: HTMLAnchorElement, interaction: Interaction) {
   const link = trigger.nextElementSibling;
   if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute('data-contact-link')) return;
   trackContact(link.dataset.contactLink === 'phone' ? 'phone' : 'email', interaction);
   link.hidden = false;
   trigger.hidden = true;
-  if (focus) link.focus({ preventScroll: true });
+  link.focus({ preventScroll: true });
 }
 
 function activate(trigger: HTMLAnchorElement, action: Interaction) {
@@ -54,7 +54,7 @@ function activate(trigger: HTMLAnchorElement, action: Interaction) {
     if (link instanceof HTMLAnchorElement) link.click();
     return;
   }
-  reveal(trigger, action, true);
+  reveal(trigger, action);
 }
 
 // Only a disclosure clicked in this document can be replayed on startup.
@@ -63,39 +63,15 @@ const fragment = document.querySelector<HTMLAnchorElement>('a[data-contact-link]
 if (fragment) {
   const trigger = fragment.previousElementSibling;
   if (trigger instanceof HTMLAnchorElement && trigger.hasAttribute('data-contact-trigger')) {
-    if (trigger.hasAttribute('data-contact-activated')) reveal(trigger, 'click', true);
+    if (trigger.hasAttribute('data-contact-activated')) reveal(trigger, 'click');
     else history.replaceState(history.state, '', location.pathname + location.search);
   }
 }
 
-// A quick pass across a card, simply resting the pointer, scrolling and Tab
-// navigation are not contact intent. Count a mouse gesture inside the label.
-let pointer: { trigger: HTMLAnchorElement; x: number; y: number; entered: number; distance: number } | null = null;
-document.addEventListener('pointermove', e => {
-  const trigger = linkAt(e, triggerSelector);
-  if (!trigger || e.pointerType !== 'mouse' || !(e.target instanceof Element && e.target.closest('.contact-mask'))) {
-    pointer = null;
-    return;
-  }
-  if (!pointer || pointer.trigger !== trigger) {
-    pointer = { trigger, x: e.clientX, y: e.clientY, entered: e.timeStamp, distance: 0 };
-    return;
-  }
-  pointer.distance += Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y);
-  pointer.x = e.clientX;
-  pointer.y = e.clientY;
-  if (e.timeStamp - pointer.entered >= 350 && pointer.distance >= 10) {
-    pointer = null;
-    reveal(trigger, 'movement', trigger.matches(':focus'));
-  }
-}, { passive: true });
-document.addEventListener('pointerout', e => {
-  if (pointer && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('.contact-mask')?.closest(triggerSelector) === pointer.trigger)) pointer = null;
-}, { passive: true });
-
 let lastPointer = '';
 document.addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, { passive: true });
 document.addEventListener('keydown', e => {
+  if (!e.isTrusted) return;
   lastPointer = '';
   const trigger = linkAt(e, triggerSelector);
   if (trigger && e.key === ' ') {
@@ -104,6 +80,7 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('click', e => {
+  if (!e.isTrusted) return;
   const action = lastPointer === 'touch' ? 'tap' : 'click';
   lastPointer = '';
   const trigger = linkAt(e, triggerSelector);
