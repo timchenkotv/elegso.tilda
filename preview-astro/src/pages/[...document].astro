@@ -5,10 +5,27 @@ import { siteHref } from '../data/practice';
 import documents from '../data/published-documents.json';
 export const getStaticPaths = () => documents.filter(doc=>doc.route!=='oferta-fiz').map(doc => ({params:{document:doc.route}, props:{doc}}));
 const {doc} = Astro.props;
+const isCookiePage = doc.route === 'cookies';
+const body = doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"');
+// Keep the section in the CMS table of contents while opening the guide at the public #choice URL.
+const documentBody = isCookiePage ? body.replace('id="choice"', 'id="document-choice"').replaceAll('href="#choice"', 'href="#document-choice"') : body;
 ---
 <Desk title={doc.title} description={doc.title+' · ЭЛЕГСО'} crumb={doc.title}>
   <Hero title={doc.title} eyebrow="Правовые документы" compact />
-  <div id={doc.route.startsWith('oferta')?'offer-content':'legal-content'} class="area document-reader"  set:html={doc.body.replace(/href="(\/[^"]*)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>
+  <div id={doc.route.startsWith('oferta')?'offer-content':'legal-content'} class="area document-reader">
+    {isCookiePage && <section id="choice" class="eo-notice cookie-guide" tabindex="-1" aria-labelledby="cookie-guide-title">
+      <h2 id="cookie-guide-title">Зачем нужны cookie и что нажать</h2>
+      <p>Cookie — небольшие записи в вашем браузере. Например, по такой записи калькулятор задолженности находит ваш расчёт, когда вы обновляете страницу.</p>
+      <ul>
+        <li><b>Принять все</b> — сохранить согласие на аналитические cookie.</li>
+        <li><b>Отклонить</b> — сохранить отказ. Калькулятор доступен при любом выборе.</li>
+        <li><b>Настроить</b> — посмотреть варианты и указать свой выбор.</li>
+      </ul>
+      <p>Крестик закрывает уведомление без сохранения выбора. Вернуться к настройкам можно внизу любой страницы.</p>
+      <button type="button" class="eo-button" data-elegso-cookie-settings hidden>Открыть настройки cookie</button>
+    </section>}
+    <Fragment set:html={documentBody}/>
+  </div>
 </Desk>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-eo-print]').forEach(b => { b.hidden=false; b.onclick=()=>window.print(); });
@@ -17,5 +34,8 @@ const {doc} = Astro.props;
   .document-reader {max-width:1050px;overflow-wrap:anywhere}.document-reader :is(article,section,aside,details) {margin-block:15px}.document-reader :is(h2,h3,h4) {color:var(--blue-dark);margin:.75em 0 .3em}.document-reader .el-document-card,.document-reader .eo-version,.document-reader .eo-notice {padding:15px;border:1px solid var(--line);border-radius:6px}
   .document-reader :is(.eo-actions,.eo-related,.eo-document-links) {display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.document-reader :is(.eo-button,button) {border:1px solid var(--line);background:#f4f7fe;color:var(--blue);border-radius:4px;padding:6px 10px}
   .document-reader .eo-clause {display:flex;gap:10px;padding:8px 0}.document-reader .eo-clause__number {color:var(--blue);white-space:nowrap}.document-reader table {max-width:100%;border-collapse:collapse}.document-reader :is(th,td){border:1px solid var(--line);padding:6px}.document-reader .eo-print-heading,.document-reader .eo-progress {display:none}
+  .document-reader .cookie-guide {max-width:74ch;background:var(--surface);border-inline-start:3px solid var(--blue);padding:clamp(16px,3vw,28px)}
+  .document-reader .cookie-guide h2 {margin:0 0 .5em}.cookie-guide :is(p,ul) {margin:0 0 .75em}.cookie-guide ul {padding-inline-start:1.4em}
+  @media print { .cookie-guide {display:none} }
   @media print {body:has(.document-reader) :is(.sidebar,.topbar,.phone-header,footer,.esp-panel,.page-hero .hero-scene,.expert-chip,.eo-actions,button) {display:none!important}body:has(.document-reader) .workspace {margin:0}.document-reader {padding:0}}
 </style>

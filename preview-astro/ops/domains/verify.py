@@ -34,6 +34,13 @@ for tree, host in [('astro','elegso.ru'),('legacy','site.elegso.ru')]:
         r=f.relative_to(root).as_posix()
         if r=='api/getfeed/index.html': continue
         text=f.read_text(); page=Page(text); count+=1
+        if r == 'cookies/index.html':
+            assert text.count('id="choice"') == text.count('id="cookie-guide-title"') == 1, (tree, r)
+            assert 'aria-labelledby="cookie-guide-title"' in text and 'data-elegso-cookie-settings' in text.split('id="choice"', 1)[1].split('</section>', 1)[0], (tree, r)
+            if '#document-choice' in page.links:
+                assert 'id="document-choice"' in text, (tree, r)
+        elif r.startswith('cookies/'):
+            assert 'id="cookie-guide-title"' not in text, (tree, r)
         if tree=='legacy':
             assert not TRACK.search(text), r
             if '<head' in text.lower():

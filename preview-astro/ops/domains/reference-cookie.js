@@ -6,8 +6,9 @@
   panel.className = 'esp-panel';
   panel.tabIndex = -1;
   panel.setAttribute('aria-labelledby', 'reference-cookie-title');
-  panel.innerHTML = '<h2 id="reference-cookie-title">Технические файлы cookie</h2><p>Они сохраняют настройки и помогают работать с калькуляторами. <a href="/cookies/">Подробнее</a></p><div class="esp-actions"><button type="button" class="esp-accept">Понятно</button></div>';
+  panel.innerHTML = '<h2 id="reference-cookie-title">Зачем сайту файлы cookie</h2><p>Cookie помогают калькулятору восстановить ваш расчёт после обновления страницы. Нажмите «Понятно», чтобы закрыть уведомление. <a href="/cookies/#choice">Подробнее о cookie и кнопке</a></p><div class="esp-actions"><button type="button" class="esp-accept">Понятно</button></div>';
   document.body.append(panel);
+  document.querySelectorAll('[data-elegso-cookie-settings][hidden]').forEach(button => { button.hidden = false; });
   let opener;
   function saved() {
     try {
@@ -15,7 +16,17 @@
       return previous?.version === consentVersion && Date.parse(previous.expiresAt) > Date.now();
     } catch { return false; }
   }
-  panel.hidden = saved();
+  function readingGuide() {
+    return location.pathname === '/cookies/' && location.hash === '#choice';
+  }
+  panel.hidden = saved() || readingGuide();
+  panel.querySelector('a').addEventListener('click', () => {
+    if (location.pathname === '/cookies/') {
+      panel.hidden = true;
+      document.getElementById('choice')?.focus();
+    }
+  });
+  window.addEventListener('hashchange', () => { if (readingGuide()) panel.hidden = true; });
   panel.querySelector('button').addEventListener('click', () => {
     const now = Date.now(), id = crypto.randomUUID?.();
     try {
@@ -31,5 +42,5 @@
     const trigger=e.target.closest?.('[data-elegso-cookie-settings]');
     if (trigger) { e.preventDefault(); opener=trigger; panel.hidden=false; panel.focus({preventScroll:true}); }
   });
-  window.addEventListener('storage',e=>{if(e.key===storageKey || e.key===null) panel.hidden=saved();});
+  window.addEventListener('storage',e=>{if(e.key===storageKey || e.key===null) panel.hidden=saved() || readingGuide();});
 })();

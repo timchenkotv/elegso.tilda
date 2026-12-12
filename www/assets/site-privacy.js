@@ -135,19 +135,20 @@
   }
 
   const panel = document.createElement('section');
+  const noticeTitle = 'Зачем сайту файлы cookie';
   panel.className = 'esp-panel';
   panel.hidden = true;
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-labelledby', 'esp-title');
   panel.setAttribute('tabindex', '-1');
-  panel.innerHTML = `<h2 id="esp-title" data-esp-title>Мы используем cookies</h2><button type="button" class="esp-close" data-esp-close aria-label="Закрыть уведомление без изменения выбора">×</button>
-    <div data-esp-notice><p class="esp-intro">Сайт использует cookie. <a href="/cookies/">Подробнее о cookie</a>.</p>
+  panel.innerHTML = `<h2 id="esp-title" data-esp-title>${noticeTitle}</h2><button type="button" class="esp-close" data-esp-close aria-label="Закрыть уведомление без изменения выбора">×</button>
+    <div data-esp-notice><p class="esp-intro">Cookie помогают калькулятору восстановить ваш расчёт после обновления страницы. Нажмите «Принять все» или «Отклонить», чтобы сохранить свой выбор. <a href="/cookies/#choice">Подробнее о cookie и кнопках</a></p>
     <div class="esp-actions"><button type="button" class="esp-settings-button" data-esp-settings aria-expanded="false" aria-controls="esp-options"><span aria-hidden="true">⚙</span> Настроить</button><button type="button" data-esp-reject>Отклонить</button><button type="button" class="esp-accept" data-esp-accept>Принять все</button></div></div>
     <div class="esp-options" id="esp-options" hidden>
-      <div class="esp-choice esp-necessary"><div><strong>Технические, всегда активны</strong><span>Обеспечивают работу сайта, сохраняют настройки и данные калькуляторов.</span></div><span class="esp-switch esp-locked" role="img" aria-label="Технические cookie всегда включены"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v7H4z"/></svg></span></div>
-      <label class="esp-choice"><span><strong>Аналитические</strong><span>Ваш выбор сохраняется в настройках cookie.</span></span><input type="checkbox" role="switch" aria-label="Выбор аналитических cookie" data-esp-analytics><span class="esp-switch" aria-hidden="true"></span></label>
+      <div class="esp-choice esp-necessary"><div><strong>Технические cookie</strong><span>Помогают калькулятору найти ваш расчёт. Доступны при любом выборе.</span></div><span class="esp-switch esp-locked" role="img" aria-label="Технические cookie всегда включены"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2M4 7h8v7H4z"/></svg></span></div>
+      <label class="esp-choice"><span><strong>Согласие на аналитические cookie</strong><span>Укажите свой выбор и нажмите «Сохранить выбор».</span></span><input type="checkbox" role="switch" aria-label="Согласие на аналитические cookie" data-esp-analytics><span class="esp-switch" aria-hidden="true"></span></label>
       <div class="esp-settings-actions"><button type="button" class="esp-save" data-esp-save>Сохранить выбор</button><button type="button" class="esp-dismiss" data-esp-dismiss>Закрыть</button></div>
-      <div class="esp-links"><a href="/cookies/">О файлах cookie</a><a href="/consent/">Условия согласия</a></div></div>
+      <div class="esp-links"><a href="/cookies/#choice">Подробнее о cookie и кнопках</a><a href="/consent/">Условия согласия</a></div></div>
     <p class="esp-status" data-esp-status role="status" aria-live="polite"></p><button type="button" class="esp-expand" data-esp-expand hidden>Настроить cookie</button>`;
   document.body.appendChild(panel);
 
@@ -171,7 +172,7 @@
     options.hidden = !settings;
     notice.hidden = settings;
     panel.setAttribute('data-mode', settings ? 'settings' : 'notice');
-    title.textContent = settings ? 'Настройки файлов cookie' : 'Мы используем cookies';
+    title.textContent = settings ? 'Настройки файлов cookie' : noticeTitle;
     settingsButton.setAttribute('aria-expanded', String(settings));
   }
 
@@ -214,7 +215,7 @@
   window.addEventListener('storage', event => {
     if (event.key !== config.storageKey && event.key !== null) return;
     preferences = readPreferences();
-    if (preferences) hidePanel(); else showPanel();
+    if (preferences || readingCookieGuide()) hidePanel(); else showPanel();
   });
 
   // Keep the notice available while leaving forms and contact controls clear
@@ -226,7 +227,23 @@
     }
   }, { passive: true });
 
-  if (!preferences) {
+  function readingCookieGuide() {
+    return window.location.pathname === '/cookies/' && window.location.hash === '#choice';
+  }
+
+  // Let the visitor read the guide without treating navigation as a decision.
+  panel.addEventListener('click', event => {
+    if (window.location.pathname === '/cookies/' && event.target.closest?.('a[href="/cookies/#choice"]')) {
+      returnFocus = null;
+      hidePanel();
+      document.getElementById('choice')?.focus();
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    if (readingCookieGuide()) { returnFocus = null; hidePanel(); }
+  });
+
+  if (!preferences && !readingCookieGuide()) {
     showPanel();
     if (window.scrollY > 120) setCollapsed(true);
   }

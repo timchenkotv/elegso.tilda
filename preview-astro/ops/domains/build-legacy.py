@@ -43,6 +43,20 @@ def page(text):
         raise ValueError("Cookie notice missing from legacy document")
     return text
 
+def add_cookie_guide(html):
+    actions = '<div class="eo-actions el-actions">'
+    if html.count(actions) != 1:
+        raise ValueError("Expected the actions of one published cookie document")
+    # Keep in-document navigation separate from the public help bookmark.
+    html = html.replace('id="choice"', 'id="document-choice"').replace('href="#choice"', 'href="#document-choice"')
+    guide = """<section id="choice" class="eo-notice cookie-guide" tabindex="-1" aria-labelledby="cookie-guide-title">
+      <h2 id="cookie-guide-title">Зачем нужны cookie и что нажать</h2>
+      <p>Cookie — небольшие записи в вашем браузере. Например, по такой записи калькулятор задолженности находит ваш расчёт после обновления страницы.</p>
+      <p>Нажмите «Понятно», чтобы закрыть уведомление. Браузер запомнит, что вы его прочитали. Если очистить данные сайта или зайти с другого устройства, уведомление появится снова.</p>
+      <button type="button" class="eo-button" data-elegso-cookie-settings hidden>Открыть уведомление о cookie</button>
+    </section>"""
+    return html.replace(actions, guide + actions)
+
 for base in (source,snapshot/'legal',snapshot):
     for path in base.rglob('*'):
         rel=path.relative_to(base)
@@ -55,7 +69,10 @@ for base in (source,snapshot/'legal',snapshot):
         if rel.as_posix()=='api/getfeed/index.html' or path.suffix in {'.json','.xml','.xsl'}:
             dest.write_text(external.sub('https://site.elegso.ru',path.read_text()))
         elif path.suffix.lower()=='.html':
-            dest.write_text(page(path.read_text()))
+            html = page(path.read_text())
+            if rel.as_posix() == 'cookies/index.html':
+                html = add_cookie_guide(html)
+            dest.write_text(html)
         else:
             shutil.copyfile(path,dest)
 
