@@ -19,7 +19,7 @@ const original = originals.pages.find(p=>p.route===Astro.url.pathname)!;
     <div class="elegso-lease-shell" set:html={renderLeaseBalanceForm()} />
     <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>
   </section>
-  <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><SourceSections page={original} occupied={["rec1164640016"]}/></div></details></section>
+  <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><h2 class="panel-head">Калькулятор сальдо встречных обязательств</h2><SourceSections page={original} occupied={["rec1164640016"]}/></div></details></section>
 </Desk>
 <script>
   import '../../../www/assets/lease-balance-calculator.js';

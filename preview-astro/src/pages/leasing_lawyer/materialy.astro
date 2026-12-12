@@ -30,5 +30,7 @@ const general = Astro.url.pathname === '/articles/';
         ))
       }
     </div>
-  </section></Desk
+  </section>
+  {general && <section class="area pale"><h2 class="section-title">Сначала факты. Затем выводы.</h2><p class="body-copy more-link">Опираемся на документы, разъяснения Верховного суда и официальные источники. В конце каждого разбора приведены документы для проверки и ссылки на правовые источники.</p><a class="text-link more-link" href="/team/">Наша команда <Icon name="arrow" size={16}/></a></section>}
+  </Desk
 >

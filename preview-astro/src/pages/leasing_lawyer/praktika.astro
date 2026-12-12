@@ -20,7 +20,7 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
     compact
   />
   <section class="area">
-    <div class="section-head"><h2 class="section-title">Дела из практики ЭЛЕГСО</h2></div>
+    <div class="section-head"><h2 class="section-title">{general?'Найдите похожую задачу':'Дела из практики ЭЛЕГСО'}</h2></div>
     <form class="form-search" id="case-filter" hidden>
       <label class="sr" for="case-q">Номер дела, компания или предмет спора</label><input
         type="search"
@@ -50,6 +50,7 @@ const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
       }
     </div>
   </section>
+  {general && <section class="area pale"><details class="panel disclosure"><summary><h2>Без рекламной дымки. С юридической логикой.</h2></summary><div>Каждая история разбита на этапы и содержит тот объём сведений, который допустим к публикации. Суммы отражают защищённый имущественный интерес — взысканные деньги, сохранённое имущество, отклонённые или уменьшенные требования оппонента.</div></details></section>}
 </Desk>
 <script>
   const form = document.querySelector<HTMLFormElement>('#case-filter')!,

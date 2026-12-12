@@ -662,7 +662,9 @@ h2[id] {
   stroke-width: 1.35;
 }
 .choice-card strong,
-.resource-card strong {
+.resource-card strong,
+.practice-cards .resource-card h3 {
+  margin: 0;
   display: block;
   font: 500 clamp(1rem, 1.22vw, 1.27rem) / 1.29 var(--sans);
   letter-spacing: -0.025em;

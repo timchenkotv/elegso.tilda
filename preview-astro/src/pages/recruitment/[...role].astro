@@ -26,7 +26,7 @@ const steps = [
   <nav class="route-tabs" aria-label="Разделы подбора"><a href="#specialisations">Специализации</a><a href="#prices">Стоимость и расчёт</a><a href="#process">Этапы</a><a href="#questions">Вопросы</a></nav>
   <div class="area content-columns practice-reader">
     <article class="stack">
-      <section class="panel" id="specialisations"><h2 class="panel-head">{page.kind==='hub'?'Направления подбора':'Подбираем под конкретную функцию.'}</h2><p class="body-copy">{page.lead}</p>
+      <section class="panel" id="specialisations"><h2 class="panel-head">{page.kind==='hub'?'Кого нужно найти вашему бизнесу?':'Подбираем под конкретную функцию.'}</h2><p class="body-copy">{page.lead}</p>
         <ul class="doc-list spacious">{page.roles.map(role=><li>{role}</li>)}</ul>
         {page.kind==='hub' && <div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div>}
       </section>
@@ -40,7 +40,7 @@ const steps = [
       <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{page.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
     </article>
     <aside class="stack"><div class="callout"><h2>Обсудим вакансию</h2><p>Расскажите о задачах будущего сотрудника и условиях найма.</p><a class="btn" href="#contact">Связаться с нами <Icon name="external" size={16}/></a></div>
-      {page.kind!=='hub' && <nav class="panel"><h2 class="panel-head">Подбор по направлениям</h2><div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div></nav>}
+      {page.kind!=='hub' && <nav class="panel"><h2 class="panel-head">Когда нужен ещё один специалист.</h2><div class="link-list">{options.map(o=><a href={o.url}>{o.label}<Icon name="arrow" size={16}/></a>)}</div></nav>}
     </aside>
   </div>
 </Desk>

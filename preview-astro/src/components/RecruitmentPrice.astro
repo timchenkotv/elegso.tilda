@@ -8,7 +8,7 @@ const money = (n:number) => n.toLocaleString('ru-RU') + ' ₽';
   <p class="label">Стоимость подбора</p><h2 class="panel-head">Понятная база. Согласованный объём.</h2>
   <p class="body-copy">{data.pricingBasis}</p>
   <div class="source-items">
-    {data.plans.map(p=><details class="disclosure"><summary>{p.title} · {p.percent}% годового дохода</summary><div>
+    {data.plans.map(p=><details class="disclosure"><summary><h3>{p.title}</h3> · {p.percent}% годового дохода</summary><div>
       <p>{p.summary}</p><p>Минимальная стоимость — {money(p.minFee)}. Гарантийный период — {p.guaranteeDays} дней.</p>
       <ul class="doc-list">{p.features.map(f=><li>{f}</li>)}</ul>
     </div></details>)}

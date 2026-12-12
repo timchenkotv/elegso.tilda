@@ -25,7 +25,7 @@ const siblings = practice.children.filter(p=>p.url!==page.url);
         {service?.requiresBankruptcyWarning && <p class="notice-box spacious">{expanded.bankruptcyWarning.text}</p>}
         <a href="#contact" class="btn primary more-link">Обсудить задачу <Icon name="external" size={16}/></a>
       </section>
-      {page.url===practice.url && siblings.length>0 && <section class="panel"><h2 class="panel-head">Какая помощь вам нужна?</h2><div class="link-list">
+      {page.url===practice.url && siblings.length>0 && <section class="panel"><h2 class="panel-head">{service?'Другие задачи направления.':'Выберите вашу задачу.'}</h2><div class="link-list">
         {siblings.map(p=><a href={p.url}>{p.label}<Icon name="arrow" size={16}/></a>)}
       </div></section>}
       {original && <SourceSections page={original}/>}
@@ -41,8 +41,9 @@ const siblings = practice.children.filter(p=>p.url!==page.url);
       <nav class="panel" aria-label="Связанные разделы"><h2 class="panel-head">Связанные разделы</h2><div class="link-list">
         {page.url!==practice.url && <a href={practice.url}>{practice.label}<Icon name="arrow" size={16}/></a>}
         {(service ? service.relatedLinks.filter(s=>s.url!==page.url&&s.url!==practice.url && !(page.url===practice.url && siblings.some(p=>p.url===s.url))) : page.url===practice.url?[]:siblings.map(p=>({url:p.url,title:p.label}))).map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="arrow" size={16}/></a>)}
-        <a href="/cases/">Успешный опыт<Icon name="arrow" size={16}/></a><a href="/practices/">Все практики<Icon name="arrow" size={16}/></a>
+        <a href="/practices/">Все практики<Icon name="arrow" size={16}/></a>
       </div></nav>
+      <section class="panel"><h2 class="panel-head">Успешный опыт</h2><p class="body-copy">Посмотрите, какие требования предъявляли стороны, что проверили юристы и к какому результату пришло дело.</p><a class="text-link more-link" href="/cases/">Открыть каталог дел <Icon name="arrow" size={16}/></a></section>
     </aside>
   </div>
 </Desk>

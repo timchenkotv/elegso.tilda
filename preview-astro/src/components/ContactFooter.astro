@@ -4,6 +4,7 @@ import { practiceFor } from '../data/navigation';
 import { hub } from '../data/practice';
 const leasing = practiceFor(Astro.url.pathname)?.url === hub;
 const recruiting = Astro.url.pathname.startsWith('/recruitment/');
+const contactHeading = recruiting ? 'Обсудим вашу вакансию.' : Astro.url.pathname.startsWith('/articles/') ? 'Нужна правовая оценка документов?' : Astro.url.pathname==='/cases/' ? 'Похожее дело не означает одинаковый путь.' : 'Обсудим вашу задачу.';
 const candidate = String(import.meta.env.PREVIEW_METRIKA_ID || '');
 const counter =
   /^\d{1,12}$/.test(candidate) &&
@@ -18,7 +19,7 @@ const counter =
     <div class="frame contact-row">
       <div class="contact-copy">
         <p class="eyebrow">Связаться с юристом</p>
-        <h2 id="contact-title">{recruiting ? 'Обсудим вашу вакансию.' : 'Обсудим вашу задачу.'}</h2>
+        <h2 id="contact-title">{contactHeading}</h2>
         <p class="summary">
           {recruiting ? 'Расскажите, кого ищете, какие задачи предстоит решать и в какой срок нужен сотрудник.' : leasing ? 'Расскажите, что произошло и когда ближайший срок. Если удобнее написать, приложите договор и расчёт лизингодателя к письму.' : 'Расскажите, что произошло, какой результат вам нужен и есть ли ближайший срок. Позвоните или напишите юристам ЭЛЕГСО.'}
         </p>

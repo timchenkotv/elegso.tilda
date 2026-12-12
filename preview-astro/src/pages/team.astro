@@ -11,7 +11,7 @@ import { dial } from '../data/practice';
   {members.map(member=><section id={member.id} class="area profile-grid">
     <Image src={member.photo} widths={[320,480,690]} sizes="(max-width:620px) 85vw, 32vw" alt={member.name} loading="lazy"/>
     <div><p class="label">{member.role}</p><h2 class="section-title">{member.name}</h2><p class="body-copy">{member.intro}</p>
-      <ul class="detail-list">{member.work.map(w=><li><Icon name={w.icon}/><div><strong>{w.title}</strong><p>{w.text}</p></div></li>)}</ul>
+      <h3 class="sub-heading">Стратегия и личное участие.</h3><ul class="detail-list">{member.work.map(w=><li><Icon name={w.icon}/><div><strong>{w.title}</strong><p>{w.text}</p></div></li>)}</ul>
       <details class="disclosure"><summary>Профессиональный путь</summary><div class="body-copy" set:html={member.bio}/></details>
       <div class="row-links more-link"><a href={dial} class="btn primary">Обсудить дело <Icon name="phone" size={15}/></a><a href="/cases/" class="btn secondary">Успешный опыт <Icon name="arrow" size={16}/></a></div>
     </div>
