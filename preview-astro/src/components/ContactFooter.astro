@@ -2,10 +2,12 @@
 import { email } from '../data/practice';
 import { practiceFor } from '../data/navigation';
 import { hub } from '../data/practice';
+import caseEditorial from '../data/published-case-editorial.json';
 const leasing = practiceFor(Astro.url.pathname)?.url === hub;
+const catalog = ["/cases/", hub+"praktika/"].includes(Astro.url.pathname);
 const historicalCaseLink = ['/contacts/','/mission/','/team/','/calculator_of_the_balance_of_counter_obligations_in_leasing/'].includes(Astro.url.pathname);
 const recruiting = Astro.url.pathname.startsWith('/recruitment/');
-const contactHeading = recruiting ? 'Обсудим вашу вакансию.' : Astro.url.pathname.startsWith('/articles/') ? 'Нужна правовая оценка документов?' : Astro.url.pathname==='/cases/' ? 'Похожее дело не означает одинаковый путь.' : 'Обсудим вашу задачу.';
+const contactHeading = recruiting ? 'Обсудим вашу вакансию.' : Astro.url.pathname.startsWith('/articles/') ? 'Нужна правовая оценка документов?' : catalog ? caseEditorial.contact.title : 'Обсудим вашу задачу.';
 ---
 
 <footer>
@@ -13,10 +15,10 @@ const contactHeading = recruiting ? 'Обсудим вашу вакансию.' 
   <section id="contact" aria-labelledby="contact-title">
     <div class="frame contact-row">
       <div class="contact-copy">
-        <p class="eyebrow">Связаться с юристом</p>
+        <p class="eyebrow">{catalog ? caseEditorial.contact.label : 'Связаться с юристом'}</p>
         <h2 id="contact-title">{contactHeading}</h2>
         <p class="summary">
-          {recruiting ? 'Расскажите, кого ищете, какие задачи предстоит решать и в какой срок нужен сотрудник.' : leasing ? 'Расскажите, что произошло и когда ближайший срок. Если удобнее написать, приложите договор и расчёт лизингодателя к письму.' : 'Расскажите, что произошло, какой результат вам нужен и есть ли ближайший срок. Позвоните или напишите юристам ЭЛЕГСО.'}
+          {catalog ? caseEditorial.contact.intro : recruiting ? 'Расскажите, кого ищете, какие задачи предстоит решать и в какой срок нужен сотрудник.' : leasing ? 'Расскажите, что произошло и когда ближайший срок. Если удобнее написать, приложите договор и расчёт лизингодателя к письму.' : 'Расскажите, что произошло, какой результат вам нужен и есть ли ближайший срок. Позвоните или напишите юристам ЭЛЕГСО.'}
         </p>
       </div>
       <div class="actions">
@@ -27,7 +29,7 @@ const contactHeading = recruiting ? 'Обсудим вашу вакансию.' 
           ></a
         >
         <a href="mailto:mail@elegso.ru"
-          ><span class="action-label">Написать</span><strong>mail@elegso.ru</strong><span
+          ><span class="action-label">{catalog ? 'Написать юристу' : 'Написать'}</span><strong>mail@elegso.ru</strong><span
             class="round"
             aria-hidden="true">↗</span
           ></a

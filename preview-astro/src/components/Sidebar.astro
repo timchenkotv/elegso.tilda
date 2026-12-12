@@ -26,7 +26,7 @@ const companyLinks = [companyPage, missionPage, teamPage];
               {i===1 && <><a href={balanceUrl} aria-current={active(balanceUrl)}>Калькулятор сальдо по DL</a><a href={penaltyUrl} aria-current={active(penaltyUrl)}>Калькулятор неустойки</a></>}
             </div>
           </details>)}
-          <a href={hub+'praktika/'} aria-current={active(hub+'praktika/')}>Практика по лизингу</a>
+          <a href={caseIndex.url}>Все судебные дела</a>
           <a href={hub+'materialy/'} aria-current={active(hub+'materialy/')}>Разборы по лизингу</a>
           <a href={hub+'stoimost/'} aria-current={active(hub+'stoimost/')}>Стоимость помощи</a>
         </> : p.children.map(s=><a href={s.url} aria-current={active(s.url)}>{s.label}</a>)}

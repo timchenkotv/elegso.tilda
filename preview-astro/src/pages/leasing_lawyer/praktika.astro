@@ -3,110 +3,100 @@ import editorial from '../../data/published-case-editorial.json';
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import CaseNavigator from '../../components/CaseNavigator.astro';
+import fallbackImage from '../../../../www/assets/redesign/leasing-balance.webp?url';
 import { cases, leasingCases, caseUrl } from '../../data/catalog';
+import '../../styles/case-catalog.css';
+
 const general = Astro.url.pathname === '/cases/';
-const leasingSlugs = new Set(leasingCases.map((c) => c.slug));
+const leasingSlugs = new Set(leasingCases.map(c => c.slug));
+const categories = [...new Set(cases.map(c => c.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ru'));
+const {author, interest, evidence, method} = editorial;
+const caseWithActs = cases.find(c => c.materials.length > 0);
 ---
 
-<Desk
-  title={general ? 'Успешный опыт юридической компании ЭЛЕГСО' : 'Судебная практика по лизингу'}
-  description="Судебные дела ЭЛЕГСО с описанием, результатом, хронологией и опубликованными актами."
-  crumb="Успешный опыт"
->
-  <Hero
-    title={general?'Дела, в которых право':'Судебная'}
-    accent={general?'стало результатом':'практика'}
-    eyebrow="Успешный опыт"
-    intro="Откройте дело, чтобы увидеть исходную задачу, позицию юристов и судебные акты."
-    compact
-  />
-  <section class="area">
-    <div class="section-head"><h2 class="section-title">{general?'Найдите похожую задачу':'Дела из практики ЭЛЕГСО'}</h2></div>
-    <form class="form-search" id="case-filter" hidden>
-      <label class="sr" for="case-q">Номер дела, компания или предмет спора</label><input
-        type="search"
-        name="q"
-        id="case-q"
-        placeholder="Номер дела, компания или предмет спора"
-      /><label class="sr" for="case-topic">Направление</label><select id="case-topic"
-        ><option value="all" selected={general}>Все направления</option><option value="leasing" selected={!general}>Лизинговые споры</option><optgroup label="Категории дел">{[...new Set(cases.map(c=>c.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(category=><option value={category}>{category}</option>)}</optgroup></select
-      ><button class="btn secondary" type="reset">Сбросить</button>
-    </form>
-    <p class="body-copy">Поиск работает по названию, обстоятельствам, этапам, правовой позиции, номеру дела и результату.</p>
-    <p class="results-count" role="status" id="case-count"></p>
-    <div class="case-list">
-      {
-        cases.map((c) => (
-          <a
-            class="case-card record"
-            href={caseUrl(c.slug)}
-            id={'case-'+c.slug} data-case-slug={c.slug} data-category={c.category}
-            data-leasing={leasingSlugs.has(c.slug) ? 'yes' : 'no'}
-          >
-            <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date, c.outcome_label].filter(Boolean).join(' · ')}</small>
-            <h3>{c.title}</h3>
-            <Icon name="arrow" size={17} />
-            <p>{c.excerpt}</p>
-            {c.category && <small>{c.category}</small>}
-            {c.protected_interest_label && <small>Защищено {c.protected_interest_label}</small>}
-          </a>
-        ))
-      }
+<Desk title={general ? 'Успешный опыт юридической компании ЭЛЕГСО' : 'Судебная практика по лизингу'}
+  description={general ? 'Судебные и досудебные дела ЭЛЕГСО с опубликованными решениями.' : 'Практика ЭЛЕГСО по лизинговым и другим экономическим спорам. Истории дел, позиции сторон и судебные акты.'}
+  crumb="Успешный опыт">
+  <div class="case-library" data-cases-index>
+    <Hero title={general ? 'Дела, в которых право' : 'Судебная'} accent={general ? 'стало результатом' : 'практика'} eyebrow="Успешный опыт" compact>
+      <p slot="before-title" class="catalog-lead">{editorial.lead}</p>
+    </Hero>
+    <div class="area catalog-overview">
+      <div class="catalog-overview-main">
+        <div class="catalog-facts" aria-label="Итоги опубликованных дел">
+          <a href="#cases-catalog-title"><Icon name="book"/><small>Опубликовано дел</small><strong>{cases.length}</strong></a>
+          <a href="#case-method"><Icon name="coins"/><small>{interest.label}</small><strong>{interest.value}</strong></a>
+          <a href={caseWithActs ? caseUrl(caseWithActs.slug)+'#acts' : '#case-method'}><Icon name="docs"/><small>{evidence.label}</small><strong>{evidence.value}</strong></a>
+        </div>
+        <p class="catalog-context">{editorial.context} <a class="text-link" href="#cases-catalog-title">К карточкам дел <Icon name="down" size={15}/></a></p>
+        <CaseNavigator />
+      </div>
+      <aside class="catalog-author" aria-labelledby="cases-author-name">
+        <p class="label">{author.eyebrow}</p>
+        <h2 id="cases-author-name"><a href="/team/#timchenko">{author.name} <Icon name="external" size={16}/></a></h2>
+        <div class="catalog-author-role" set:html={author.role}></div>
+        <p class="catalog-author-lead">{author.lead}</p>
+        <div class="catalog-notice">
+          <strong>{author.noticeTitle}</strong>
+          {author.notice.map(p => <p>{p}</p>)}
+        </div>
+        <details class="catalog-author-story">
+          <summary>{author.summary}<Icon name="chevron" size={17}/></summary>
+          <p>{author.provenance}</p><Fragment set:html={author.story}/>
+        </details>
+        <a class="btn primary" href="#contact">Обсудить сложный спор <Icon name="arrow" size={16}/></a>
+      </aside>
     </div>
-  </section>
-  {general && <section class="area pale stack">{editorial.map(block=><details class="panel disclosure"><summary><h2>{block.title}</h2></summary><div class="body-copy">{block.paragraphs.map(p=><p>{p}</p>)}</div></details>)}</section>}
+    <section class="area catalog-section" aria-labelledby="cases-catalog-title">
+      <div class="catalog-intro">
+        <h2 class="section-title" id="cases-catalog-title">Посмотрите нашу судебную практику</h2>
+        <p>Здесь собраны некоторые дела, которые вела команда ЭЛЕГСО.</p>
+      </div>
+      <div class="catalog-tools">
+        <p class="catalog-count" role="status">Найдено дел <strong id="case-count">{cases.length}</strong></p>
+        <details id="catalog-search" hidden>
+          <summary><Icon name="search" size={16}/> Поиск по делам <Icon name="chevron" size={15}/></summary>
+          <form id="case-filter" role="search" aria-label="Поиск по судебной практике">
+            <label for="case-q">Номер дела или слова из истории<input type="search" id="case-q" name="q" placeholder="Например, А56-40194/2026" autocomplete="off"/></label>
+            <label for="case-topic">Направление<select id="case-topic" name="scope">
+              <option value="all" selected>Все направления</option><option value="leasing">Лизинговые споры</option>
+              <optgroup label="Категории дел">{categories.map(category => <option value={category}>{category}</option>)}</optgroup>
+            </select></label>
+            <p>Поиск работает по названию, обстоятельствам, этапам, правовой позиции, номеру дела и результату.</p>
+          </form>
+        </details>
+      </div>
+      <div class="catalog-grid" id="case-grid">
+        {cases.map(c => (
+          <article class="catalog-card" id={'case-'+c.slug} tabindex="-1" data-case-slug={c.slug} data-category={c.category} data-leasing={leasingSlugs.has(c.slug) ? 'yes' : 'no'}>
+            <a href={caseUrl(c.slug)} aria-labelledby={'title-'+c.slug}>
+              <div class="catalog-card-image"><img src={c.illustration?.src ?? fallbackImage} width={c.illustration?.width ?? 720} height={c.illustration?.height ?? 405} alt={c.illustration?.alt ?? ''} loading="lazy" decoding="async"/></div>
+              <div class="catalog-card-body">
+                <div class="catalog-card-meta"><span>{c.outcome_label}</span>{c.formatted_date && <time datetime={c.document_date || undefined}>{c.formatted_date}</time>}</div>
+                <h3 id={'title-'+c.slug}>{c.title}</h3>
+                {c.category && <p class="catalog-category">{c.category}</p>}
+                {c.excerpt && <p class="catalog-excerpt">{c.excerpt}</p>}
+                <dl class="catalog-card-facts">
+                  {c.protected_interest_label && <div><dt>Защищено</dt><dd>{c.protected_interest_label}</dd></div>}
+                  {c.duration_label && <div><dt>Длительность</dt><dd>{c.duration_label}</dd></div>}
+                  {c.court_instance_count != null && <div><dt>Инстанции</dt><dd>{c.court_instance_count}</dd></div>}
+                </dl>
+                <div class="catalog-card-foot"><span>{c.case_number ? 'Дело № '+c.case_number : 'Практика ЭЛЕГСО'}</span><b>Читать историю <Icon name="arrow" size={14}/></b></div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+      <p id="case-empty" hidden>Совпадений нет. Измените запрос или выберите «Все направления».</p>
+    </section>
+    <section class="area catalog-method" id="case-method">
+      <p class="label">{method.label}</p><h2 class="section-title">{method.title}</h2><p>{method.intro}</p>
+      <ol>{method.steps.map(step => <li>{step}</li>)}</ol>
+    </section>
+  </div>
 </Desk>
 <script>
-  const form = document.querySelector<HTMLFormElement>('#case-filter')!,
-    q = form.querySelector('input')!,
-    scope = form.querySelector('select')!;
-  const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.record'));
-  const count = document.querySelector<HTMLElement>('#case-count')!;
-  const normalize = (s: string) =>
-    s
-      .toLowerCase()
-      .replaceAll('ё', 'е')
-      .replace(/[–—]/g, '-')
-      .replaceAll('a', 'а')
-      .replace(/\s+/g, ' ')
-      .trim();
-  const index = rows.map((row) => normalize(row.textContent || ''));
-  let requested = false;
-  async function loadPublishedIndex() {
-    if (requested) return;
-    requested = true;
-    try {
-      const response = await fetch('/cases/search-index.json');
-      if (!response.ok) throw new Error('Case index unavailable');
-      const data: {items: {slug: string; search: string}[]} = await response.json();
-      const bySlug = new Map(data.items.map(item => [item.slug, normalize(item.search)]));
-      rows.forEach((row, i) => { index[i] += ' ' + (bySlug.get(row.dataset.caseSlug!) || ''); });
-      filter();
-    } catch { requested = false; }
-  }
-  const params = new URLSearchParams(location.search);
-  q.value = params.get('q') || '';
-  if (['all','leasing'].includes(params.get('scope') || '')) scope.value = params.get('scope')!;
-  function filter() {
-    let found = 0;
-    const query = normalize(q.value);
-    if (query && !requested) void loadPublishedIndex();
-    rows.forEach((row, i) => {
-      const categoryMatches = scope.value === 'all' || (scope.value === 'leasing' ? row.dataset.leasing === 'yes' : row.dataset.category === scope.value);
-      const show = categoryMatches && query.split(/\s+/).every(word=>index[i].includes(word));
-      row.hidden = !show;
-      if (show) found++;
-    });
-    count.textContent = found
-      ? 'Дел в подборке: ' + found
-      : 'Совпадений нет. Попробуйте номер дела без пробелов или выберите все направления.';
-  }
-  form.hidden = false;
-  form.addEventListener('input', filter);
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    filter();
-  });
-  form.addEventListener('reset', () => setTimeout(filter, 0));
-  filter();
+  import '../../../../www/assets/cases.js';
+  import '../../case-filter';
 </script>

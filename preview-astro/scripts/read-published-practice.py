@@ -80,7 +80,7 @@ def read_detail(item):
                 materials.append({"url": path.path,"name": name})
                 seen.add(url)
     if not sections: raise ValueError(f"Missing public text for {slug}")
-    return {key:item.get(key) for key in ("slug","title","excerpt","outcome_label","document_date","formatted_date","case_number","category","protected_interest_label")} | {"sections": sections, "materials": materials, "illustration": illustration, "metrics": metrics, "disclaimer": disclaimer}
+    return {key:item.get(key) for key in ("slug","title","excerpt","outcome_label","document_date","formatted_date","case_number","category","protected_interest_label","duration_label","court_instance_count")} | {"sections": sections, "materials": materials, "illustration": illustration, "metrics": metrics, "disclaimer": disclaimer}
 
 feed = json.loads((FEED / "cases/carousel.json").read_text())
 if feed.get("version") != 1 or not feed.get("items"): raise ValueError("Missing public case feed")
@@ -91,16 +91,56 @@ target.with_suffix(".tmp").write_text(json.dumps(cases,ensure_ascii=False,separa
 target.with_suffix(".tmp").replace(target)
 print(f"{len(cases)} public decisions; {sum(len(c['materials']) for c in cases)} linked materials")
 
-# The catalog's author statement and editorial method belong to the public
-# edition too. Keep their reader copy for offline and reproducible builds.
+# Read the catalog from the same snapshot as its cards. In particular, use the
+# publisher's financial total, not a sum of rounded amounts printed on cards.
 catalog = Tree()
 catalog.feed((FEED / "cases/index.html").read_text())
-editorial = []
-for node in catalog.root.nodes():
-    if not node.classes().intersection({"cases-author", "cases-method"}):
-        continue
-    paragraphs = [n.plain() for n in node.nodes() if n.tag in {"p", "li"} and len(n.plain()) > 35]
-    if paragraphs:
-        title = next((n.plain() for n in node.nodes() if n.tag in {"h2","h3"}), "О нашей практике")
-        editorial.append({"title": title, "paragraphs": paragraphs})
+published_cards = {n.attrs.get("id") for n in catalog.root.nodes() if "data-case-card" in n.attrs}
+if published_cards != {"case-" + case["slug"] for case in cases}:
+    raise ValueError("Catalog cards and the published case feed refer to different cases")
+
+def block(css_class):
+    return next(n for n in catalog.root.nodes() if css_class in n.classes())
+
+def text_nodes(node, tag):
+    return [n.plain() for n in node.nodes() if n.tag == tag]
+
+def direct_text(node):
+    return " ".join(s.strip() for s in node.children if isinstance(s, str) and s.strip())
+
+facts = block("cases-hero__facts")
+amounts = text_nodes(facts, "strong")
+labels = text_nodes(facts, "span")
+if len(amounts) != 3 or len(labels) != 3 or int(amounts[0]) != len(cases):
+    raise ValueError("Catalog statistics differ from the published case feed")
+author = block("cases-author")
+notice = block("cases-author__notice")
+method = block("cases-method")
+contact = block("cases-contact")
+editorial = {
+    "lead": block("cases-hero__lead").plain(),
+    "context": block("cases-hero__context").plain(),
+    "interest": {"value": re.sub(r"(?<=\d)\.(?=\d)", ",", amounts[1]).replace(" руб.", " ₽"), "label": labels[1]},
+    "evidence": {"value": amounts[2], "label": labels[2]},
+    "author": {
+        "eyebrow": block("cases-author__eyebrow").plain(),
+        "name": text_nodes(author, "h2")[0],
+        "role": rich(block("cases-author__role")),
+        "lead": block("cases-author__lead").plain(),
+        "noticeTitle": text_nodes(notice, "strong")[0],
+        "notice": text_nodes(notice, "p"),
+        "provenance": block("cases-author__provenance").plain(),
+        "summary": direct_text(next(n for n in author.nodes() if n.tag == "summary")),
+        "story": rich(block("cases-author__story")),
+    },
+    "method": {
+        "label": text_nodes(method, "p")[0], "title": text_nodes(method, "h2")[0],
+        "intro": text_nodes(method, "p")[1],
+        "steps": [direct_text(n) for n in method.nodes() if n.tag == "li"],
+    },
+    "contact": {
+        "label": text_nodes(contact, "p")[0], "title": text_nodes(contact, "h2")[0],
+        "intro": text_nodes(contact, "p")[1],
+    },
+}
 (ROOT / "src/data/published-case-editorial.json").write_text(json.dumps(editorial, ensure_ascii=False, indent=2) + "\n")

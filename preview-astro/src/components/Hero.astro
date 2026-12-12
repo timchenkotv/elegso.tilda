@@ -48,6 +48,7 @@ const { title, accent, intro, home = false, compact = false, eyebrow, scene = ar
         </p>
       )
     }
+    <slot name="before-title" />
     <h1>
       {title}{
         accent && (

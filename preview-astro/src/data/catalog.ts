@@ -13,7 +13,7 @@ export const articles = publicationList.publications.map(entry => {
   if (!article) throw new Error('Missing publication ' + entry.slug);
   return article;
 });
-export const casesUrl = hub + 'praktika/';
+export const casesUrl = caseIndex.url;
 export const libraryUrl = hub + 'materialy/';
 export const caseUrl = (slug: string) => '/cases/' + slug + '/';
 export const articleUrl = (slug: string) => '/articles/' + slug + '/';

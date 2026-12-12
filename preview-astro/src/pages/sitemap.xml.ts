@@ -1,13 +1,13 @@
 import type { APIRoute } from 'astro';
 import original from '../../../www/sitemap.xml?raw';
-import { cases, caseUrl, casesUrl, libraryUrl } from '../data/catalog';
+import { cases, caseUrl, libraryUrl } from '../data/catalog';
 import { topics, pathFor, siteHref, hub } from '../data/practice';
 
 export const GET: APIRoute = ({site}) => {
   const paths = new Set([
     ...Array.from(original.matchAll(/<loc>([^<]+)<\/loc>/g), m=>siteHref(new URL(m[1]).pathname)),
     '/cases/', ...cases.map(c=>caseUrl(c.slug)), ...topics.map(pathFor),
-    '/practices/', '/about/', '/team/', casesUrl, libraryUrl, hub+'stoimost/',
+    '/practices/', '/about/', '/team/', hub+'praktika/', libraryUrl, hub+'stoimost/',
   ]);
   return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     [...paths].sort().map(path=>'<url><loc>'+new URL(path,site).href+'</loc></url>').join('') + '</urlset>',

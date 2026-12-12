@@ -7,7 +7,6 @@ import { hub } from '../../data/practice';
 export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 const { item: c } = Astro.props;
 const isLease = leasingCases.some(courtCase => courtCase.slug === c.slug);
-const catalog = isLease ? casesUrl : '/cases/';
 const actTypes: Record<string, string> = {
   Reshenie: 'Решение суда',
   Opredelenie: 'Определение суда',
@@ -26,7 +25,7 @@ function actLabel(filename: string) {
 <Desk
   title={c.title}
   description={c.excerpt || c.title}
-  parent={{ url: catalog, label: 'Успешный опыт' }}
+  parent={{ url: casesUrl, label: 'Успешный опыт' }}
   crumb={c.case_number ? 'Дело № ' + c.case_number : c.title}
 >
   <Hero title={c.title} eyebrow={c.case_number ? 'Дело № ' + c.case_number : 'Дело из практики'} compact />
@@ -106,7 +105,7 @@ function actLabel(filename: string) {
         </p><a class="btn" href="#contact">Связаться <Icon name="external" size={16} /></a>
       </div>
       <div class="link-list panel">
-        <a href={catalog}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={isLease ? hub : "/practices/"}
+        <a href={casesUrl}>К каталогу дел <Icon name="arrow" size={16} /></a><a href={isLease ? hub : "/practices/"}
           >{isLease ? "Лизинговые споры" : "Юридические практики"} <Icon name="arrow" size={16} /></a
         >
       </div>

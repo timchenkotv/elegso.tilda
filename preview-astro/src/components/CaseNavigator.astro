@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { cases } from '../data/catalog';
+const numbered = cases.filter(c => c.case_number).map(c => {
+  const exact = c.metrics.find(([label]) => label === 'Защищённый имущественный интерес')?.[1];
+  return {item: c, exact: exact?.replace(/(\d)\.(?=\d)/g, '$1,')};
+});
+---
+{numbered.length > 0 &&
+  <nav class="catalog-nav" aria-labelledby="case-nav-title">
+    <div class="catalog-nav-head">
+      <h2 id="case-nav-title">Навигатор по делам</h2>
+      <div class="catalog-nav-controls" data-case-strip-controls hidden>
+        <button type="button" data-case-strip-prev aria-label="Предыдущие номера дел"><Icon name="arrow" size={17}/></button>
+        <button type="button" data-case-strip-pause aria-pressed="false">Пауза</button>
+        <button type="button" data-case-strip-next aria-label="Следующие номера дел"><Icon name="arrow" size={17}/></button>
+      </div>
+    </div>
+    <p>Выберите номер дела, чтобы перейти к его карточке.</p>
+    <div class="catalog-track" data-case-strip>
+      <div class="cases-jump__grid">
+        {numbered.map(({item: c, exact}) => <a href={'#case-'+c.slug} data-case-jump
+          title={exact ? 'Защищённый имущественный интерес — '+exact : undefined}
+          aria-label={exact ? 'Перейти к делу '+c.case_number+'. Защищённый имущественный интерес — '+exact : 'Перейти к делу '+c.case_number}>
+          <b>№ {c.case_number}</b>
+          {c.protected_interest_label
+            ? <span>Защищено <strong>{c.protected_interest_label}</strong></span>
+            : <span>Результат в истории дела</span>}
+        </a>)}
+      </div>
+    </div>
+  </nav>
+}

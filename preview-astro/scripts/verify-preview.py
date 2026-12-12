@@ -141,8 +141,18 @@ def check():
             else:
                 assert dest in materials or (DIST / dest.lstrip("/")).is_file(), f"{route} -> {value} file is missing"
             links += 1
+    for route in ("/cases/", HUB + "praktika/"):
+        catalog = pages[route]
+        illustrations = {img["src"] for img in catalog.images if img.get("loading") == "lazy"}
+        for case in cases:
+            slug = case["slug"]
+            assert case["title"] in catalog.card_titles and f"/cases/{slug}/" in catalog.links, (route, slug)
+            assert "case-" + slug in catalog.ids, (route, slug)
+            if case["case_number"]:
+                assert "#case-" + slug in catalog.links, f"Missing navigator link for {slug}"
+            if case["illustration"]:
+                assert case["illustration"]["src"] in illustrations, f"Missing published thumbnail for {slug}"
     for case in cases:
-        assert case["title"] in pages[HUB + "praktika/"].card_titles, f"Missing catalog title {case['slug']}"
         page = pages[f"/cases/{case['slug']}/"]
         assert case["sections"] and "part-0" in page.ids
         for material in case["materials"]:
