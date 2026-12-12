@@ -21,6 +21,11 @@ interface Props {
 }
 const { title, description, crumb = title, parent } = Astro.props;
 const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : siteHref(Astro.url.pathname), Astro.site);
+const publicHost = canonical.hostname === 'elegso.ru';
+const historical = /^\/(?:oferta(?:-fiz)?|soglashenie|cookies|consent)\/versions\//.test(canonical.pathname)
+  || canonical.pathname === '/oferta-fiz/history/' || /^\/(?:soglashenie|cookies|consent)\/history\//.test(canonical.pathname);
+const robots = !publicHost || ['/search/','/404.html'].includes(canonical.pathname) ? 'noindex, nofollow, noarchive' :
+  historical ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 const original = publishedSeo(canonical.pathname);
 const searchTitle = original?.title ?? (title.endsWith('ЭЛЕГСО') ? title : title + ' | ЭЛЕГСО');
 const descriptionText = original?.description ?? description;
@@ -35,7 +40,7 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>{searchTitle}</title>
     <meta name="description" content={descriptionText}/>
-    <meta name="robots" content="noindex, nofollow, noarchive"/>
+    <meta name="robots" content={robots}/>
     {canonical.hostname === 'elegso.ru' && Object.entries(original?.verification ?? {}).map(([name,content]) => <meta name={name} content={content}/>)}
     <link rel="canonical" href={canonical}/>
     <meta property="og:site_name" content="ЭЛЕГСО"/>

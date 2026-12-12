@@ -1,6 +1,7 @@
 """Build the preview vhost from the production URL inventory and the actual Astro release."""
 import json
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -57,4 +58,4 @@ moved_indexes = [f'    if ($request_uri ~ "^{pattern(old)}index\\.html(?:\\?|$)"
                  for old, new in moves.items()]
 clean_index = r'    if ($request_uri ~ "^(/.+)/index\.html(?:\?|$)") { return 301 $1/$is_args$args; }'
 locations = moved_indexes + [clean_index] + [f'    location ~ "^{regex}$" {{ return 301 {target}$is_args$args; }}' for regex, target in rules.items()]
-print(template.replace(marker, "\n".join(locations)), end="")
+print(("\n".join(locations)+"\n") if "--locations" in sys.argv else template.replace(marker, "\n".join(locations)), end="")

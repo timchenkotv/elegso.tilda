@@ -1,6 +1,10 @@
 #!/bin/sh
 # Install the isolated calculator beside the preview. Static publication is a separate step.
 set -eu
+if ssh -F /home/queen/.ssh/config tilda-sites 'test -e /srv/www/elegso-public/current/revision'; then
+    echo 'This historical installer includes the retired preview vhost. The active calculator service is independent of the public domain pair.' >&2
+    exit 1
+fi
 cd "$(dirname "$0")/../../.."
 conf_file=$(mktemp)
 trap 'rm -f "$conf_file"' EXIT

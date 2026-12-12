@@ -1,6 +1,10 @@
 #!/bin/sh
 # Publish the static tree and routing for the isolated Astro host under one lock.
 set -eu
+if ssh -F /home/queen/.ssh/config tilda-sites 'test -e /srv/www/elegso-public/current/revision'; then
+    echo 'The public domains use ops/domains/build.sh and ops/domains/publish.sh.' >&2
+    exit 1
+fi
 project=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 dist=$project/dist
 test -f "$dist/index.html"

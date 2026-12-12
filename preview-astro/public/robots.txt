@@ -1,3 +1,0 @@
-User-agent: *
-# Crawlers can read the site-wide HTTP and HTML noindex directives.
-Allow: /

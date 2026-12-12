@@ -1,4 +1,5 @@
 """Check the static preview as a crawler would, including every in-page link."""
+import os
 import json
 import sys
 import xml.etree.ElementTree as ET
@@ -10,7 +11,8 @@ from published_seo import SearchHead
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-ORIGIN = "https://site.elegso.ru"
+ORIGIN = os.environ.get("ELEGSO_SITE_ORIGIN", "https://site.elegso.ru")
+if ORIGIN not in {"https://site.elegso.ru", "https://elegso.ru"}: raise ValueError("Unexpected build origin")
 HUB = "/leasing_lawyer/"
 
 
@@ -105,7 +107,9 @@ def check():
                 assert head.h1 == calculator_headings.get(route, original["h1"]), "Published main heading changed"
                 assert {n["@type"] for n in original.get("entities", [])} <= {n["@type"] for n in head.entities}, "Structured data missing"
             metadata[route] = (head.title, description)
-            assert "noindex" in page.robots and "nofollow" in page.robots, "Missing robots directive"
+            private = (ORIGIN.endswith("//site.elegso.ru") or route in {"/404.html","/search/"} or
+                       "/versions/" in route or route in {"/oferta-fiz/history/","/soglashenie/history/","/consent/history/","/cookies/history/"})
+            assert ("noindex" in page.robots) == private, "Incorrect robots directive"
             assert page.h1 == 1, "Page must have one main heading"
             assert page.canonical == ORIGIN + moves.get(route, route), "Incorrect canonical URL"
             assert page.current == 1, "Missing or repeated current breadcrumb"
@@ -126,7 +130,7 @@ def check():
         for value in page.links + page.sources:
             assert urlparse(value).hostname not in {"elegso.ru","www.elegso.ru","site.elegso.ru"}, f"Absolute internal URL: {route} -> {value}"
             link = urlparse(urljoin(ORIGIN + route, value))
-            if link.netloc != "site.elegso.ru":
+            if link.netloc != urlparse(ORIGIN).netloc:
                 continue
             dest = unquote(link.path)
             assert dest not in moves, f"{route} links through a redirect: {value}"

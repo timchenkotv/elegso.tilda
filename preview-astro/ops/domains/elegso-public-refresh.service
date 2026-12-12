@@ -1,0 +1,7 @@
+[Unit]
+Description=Update ELEGSO when the public Git, ERP or CMS edition changes
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /srv/wlab/runtimes/elegso-public/source/preview-astro/ops/domains/refresh.sh
+TimeoutStartSec=15min
+UMask=0077
