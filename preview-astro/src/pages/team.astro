@@ -56,7 +56,6 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
                   </a>
                 </div>
               </div>
-              {member.joined && <p class="member-since">В компании с <time datetime={member.joined.date}>{member.joined.label}</time>.</p>}
               {member.education && <div><h3>Образование</h3>{member.education.map(item => <p>{item}</p>)}</div>}
               {member.training && <div><h3>Дополнительная подготовка</h3>{member.training.map(item => <p>{item}</p>)}</div>}
               {member.work && <div id="approach"><h3>Стратегия и личное участие</h3><ul class="detail-list">
@@ -138,7 +137,6 @@ const portraitSizes = '(max-width: 640px) min(82vw, 288px), 303px';
   .member-copy h3, .team-practice h3 { color: var(--ink); font: 500 1.06rem/1.35 var(--sans); }
   .member-copy h3 + p { margin-top: 4px; }
   .member-copy > h3 + p { margin-top: -10px; }
-  .member-since { color: var(--muted); }
   .member-copy .detail-list { margin-top: 8px; }
   .professional-path { margin: 0; }
   .team-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px 26px; }
