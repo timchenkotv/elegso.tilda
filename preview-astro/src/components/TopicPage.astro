@@ -17,7 +17,7 @@ import {
   sources,
   type Topic,
 } from '../data/practice';
-import { matchesFor, casesUrl, articleUrl, articles } from '../data/catalog';
+import { matchesFor, articleUrl, articles } from '../data/catalog';
 interface Props {
   topic: Topic;
 }
@@ -121,19 +121,6 @@ const reading = articles.filter(a => a.slug === t.article || (t.slug==='rastorzh
       </div>
     </aside>
   </div>
-  <section class="area pale" id="practice">
-    <div class="section-head">
-      <h2 class="section-title">Судебная практика</h2><a href={casesUrl} class="text-link"
-        >Все дела <Icon name="arrow" size={16} /></a>
-    </div>{
-      related.length ? (
-        <CaseCards items={related} grid />
-      ) : (
-        <p>
-          Посмотрите <a href={casesUrl}>опубликованные дела ЭЛЕГСО</a>.
-        </p>
-      )
-    }
-  </section>
+  <CaseCards id="practice" items={related} pale/>
   {original && <section class="area"><details class="panel disclosure"><summary>Подробнее об услуге и порядке работы</summary><div class="stack"><SourceSections page={original}/></div></details></section>}
 </Desk>

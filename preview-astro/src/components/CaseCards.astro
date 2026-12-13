@@ -1,27 +1,87 @@
 ---
 import Icon from './Icon.astro';
-import { caseUrl, type cases } from '../data/catalog';
+import { casesUrl, caseUrl, type cases } from '../data/catalog';
 interface Props {
+  id: string;
   items: (typeof cases)[number][];
-  grid?: boolean;
-  descriptions?: boolean;
+  description?: string;
+  pale?: boolean;
 }
-const { items, grid = false, descriptions = true } = Astro.props;
+const { id, items, description, pale = false } = Astro.props;
+const cards = items.slice(0, 8);
+const titleId = id + '-title';
 ---
 
-<div class:list={[grid ? 'case-cards' : 'case-list']}>
-  {
-    items.map((c) => (
-      <a class="case-card" href={caseUrl(c.slug)}>
+<section {id} class:list={['area', 'case-showcase', { pale }]} aria-labelledby={titleId}>
+  <div class="section-head">
+    <div>
+      <h2 class="section-title" id={titleId}>Наш успешный опыт</h2>
+      {description && <p>{description}</p>}
+    </div>
+    <div class="showcase-actions">
+      <a class="text-link" href={casesUrl}>Посмотреть все дела <Icon name="arrow" size={16}/></a>
+      {cards.length > 1 && <div class="showcase-controls" role="group" aria-label="Прокрутка дел" hidden>
+        <button type="button" data-previous aria-label="Предыдущее дело" title="Предыдущее дело"><Icon name="arrow" size={17}/></button>
+        <button type="button" data-pause aria-label="Приостановить прокрутку" title="Приостановить прокрутку">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="pause-icon" d="M4 2h3v12H4zm5 0h3v12H9z"/>
+            <path class="play-icon" d="M4 2v12l9-6z"/>
+          </svg>
+        </button>
+        <button type="button" data-next aria-label="Следующее дело" title="Следующее дело"><Icon name="arrow" size={17}/></button>
+      </div>}
+    </div>
+  </div>
+  {cards.length > 0 && <div class="showcase-window" role="group" aria-label="Карточки судебных дел">
+    <div class="case-cards showcase-track" data-count={cards.length}>
+      {cards.map(c => <a class="case-card" href={caseUrl(c.slug)} draggable="false">
         <small>{[c.case_number && 'Дело № ' + c.case_number, c.formatted_date].filter(Boolean).join(' · ')}</small>
-        <h3>{c.title}</h3>
-        <Icon name="arrow" size={17} />
-        {descriptions && c.excerpt && <p>{c.excerpt}</p>}
-        <small>
-          {c.outcome_label}
-          {c.protected_interest_label ? ' · Защищено ' + c.protected_interest_label : ''}
-        </small>
-      </a>
-    ))
+        <h3>{c.title}</h3><Icon name="arrow" size={17}/>
+        {c.excerpt && <p>{c.excerpt}</p>}
+        <small>{c.outcome_label}{c.protected_interest_label ? ' · Защищено ' + c.protected_interest_label : ''}</small>
+      </a>)}
+    </div>
+  </div>}
+</section>
+
+<script src="../case-showcase.ts"></script>
+
+<style>
+  .case-showcase { container-type: inline-size; }
+  .showcase-actions, .showcase-controls { display: flex; align-items: center; }
+  .showcase-actions { flex-wrap: wrap; gap: 6px 16px; }
+  .showcase-actions .text-link { white-space: nowrap; }
+  .showcase-controls { gap: 3px; }
+  .showcase-controls button {
+    display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: white; color: var(--blue-dark);
   }
-</div>
+  .showcase-controls button:hover { border-color: var(--blue); }
+  [data-previous] :global(svg) { transform: rotate(180deg); }
+  [data-pause]:not([data-paused]) .play-icon, [data-pause][data-paused] .pause-icon { display: none; }
+  .showcase-window { overflow-x: auto; overscroll-behavior-x: contain; }
+  .showcase-window[data-loop] { overflow: clip; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; }
+  .showcase-window[data-dragging], .showcase-window[data-dragging] a { cursor: grabbing; }
+  .showcase-track { display: flex; gap: 12px; }
+  .showcase-track .case-card { flex: 0 0 calc((100% - 24px) / 3); min-width: 0; }
+  .showcase-track[data-count="2"] .case-card { flex-basis: calc((100% - 12px) / 2); }
+  .showcase-track[data-count="1"] .case-card { flex-basis: min(100%, 30rem); }
+  .showcase-track .case-card:focus-visible { outline-offset: -3px; }
+  @container (max-width: 780px) {
+    .showcase-track .case-card { flex-basis: calc((100% - 12px) / 2); }
+  }
+  @container (max-width: 520px) {
+    .case-showcase .section-head { align-items: start; flex-direction: column; gap: 8px; }
+    .showcase-actions { width: 100%; justify-content: space-between; }
+    .showcase-track[data-count] .case-card { flex-basis: 90%; }
+    .showcase-track[data-count="1"] .case-card { flex-basis: 100%; }
+    .showcase-controls button { width: 44px; height: 44px; }
+  }
+  @media print {
+    .case-showcase .showcase-controls, .showcase-track [data-copy] { display: none; }
+    .showcase-window { overflow: visible; }
+    .showcase-track { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); transform: none !important; }
+    .showcase-track .case-card { break-inside: avoid; }
+  }
+</style>

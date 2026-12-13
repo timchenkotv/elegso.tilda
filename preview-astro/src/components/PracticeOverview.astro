@@ -45,7 +45,7 @@ const workflowSection = service?.sections.find(s => ['workflow', 'project', 'del
         {(service ? service.relatedLinks.filter(s=>s.url!==page.url&&s.url!==practice.url && !(page.url===practice.url && siblings.some(p=>p.url===s.url))) : page.url===practice.url?[]:siblings.map(p=>({url:p.url,title:p.label}))).map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="arrow" size={16}/></a>)}
         <a href="/practices/">Все практики<Icon name="arrow" size={16}/></a>
       </div></nav>
-      <section class="panel" id="experience"><h2 class="panel-head">Успешный опыт</h2><p class="body-copy">Посмотрите, какие требования предъявляли стороны, что проверили юристы и к какому результату пришло дело.</p><a class="text-link more-link" href="/cases/">Открыть каталог дел <Icon name="arrow" size={16}/></a></section>
+      <section class="panel" id="experience"><h2 class="panel-head">Наш успешный опыт</h2><p class="body-copy">Посмотрите, какие требования предъявляли стороны, что проверили юристы и к какому результату пришло дело.</p><a class="text-link more-link" href="/cases/">Посмотреть все дела <Icon name="arrow" size={16}/></a></section>
     </aside>
   </div>
 </Desk>

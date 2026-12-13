@@ -37,7 +37,6 @@ export function matchesFor(topic: Topic) {
     }))
     .filter((row) => row.rank > 0)
     .sort((a, b) => b.rank - a.rank)
-    .slice(0, 3)
     .map((row) => row.c);
 }
 export const searchPages = [

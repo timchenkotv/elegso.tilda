@@ -8,7 +8,7 @@ import originals from '../../../../content/site-pages.json';
 import Situations from '../../components/Situations.astro';
 import CaseCards from '../../components/CaseCards.astro';
 import { hub, balanceCardTitle, balanceTitle, balanceUrl, penaltyTitle, penaltyUrl } from '../../data/practice';
-import { casesUrl, leasingCases, libraryUrl, leasingArticles, articleUrl, prices } from '../../data/catalog';
+import { leasingCases, libraryUrl, leasingArticles, articleUrl, prices } from '../../data/catalog';
 const original = originals.pages.find(p=>p.route===hub)!;
 ---
 
@@ -58,15 +58,8 @@ const original = originals.pages.find(p=>p.route===hub)!;
       }
     </div>
   </section>
-  <section class="area" id="cases">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">Успешный опыт</h2><p>
-          Что потребовала другая сторона, какие доводы сработали и что решил суд.
-        </p>
-      </div><a class="text-link" href={casesUrl}>Судебная практика <Icon name="arrow" size={16} /></a>
-    </div><CaseCards items={leasingCases.slice(0, 3)} grid />
-  </section>
+  <CaseCards id="cases" items={leasingCases}
+    description="Что потребовала другая сторона, какие доводы сработали и что решил суд."/>
   <section class="area pale" id="approach">
     <div class="section-head"><h2 class="section-title">От документов к правовой позиции</h2></div><div
       class="steps"
