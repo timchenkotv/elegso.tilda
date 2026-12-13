@@ -22,7 +22,15 @@ const support = [
   { x: 696, width: 264, title: 'Генеральный директор', detail: 'Тимур Тимченко', work: 'Контроль на каждом этапе' },
   { x: 984, width: 236, title: 'Юридическая ERP', detail: 'Карточка дела', work: 'Документы, задачи и сроки' },
 ];
-const controls = 'Цель клиента, процессуальные сроки и правила проверки';
+const controls = 'Цель клиента, процессуальные сроки, правила проверки, законы и судебная практика';
+const clientMessages = {
+  progress: { label: 'Ход дела и план работы', detail: 'Что сделано и какие шаги впереди.' },
+  urgent: { label: 'Срочная процессуальная информация', detail: 'Что запросил суд и когда нужен ваш ответ.' },
+};
+const outcomes = [
+  'Взысканы деньги', 'Обращено взыскание на имущество', 'Снижена сумма взыскания',
+  'В иске отказано', 'Договор признан действующим', 'Имущество возвращено',
+];
 const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', feedback: '#804877', resource: '#267568' };
 ---
 <figure class="workflow">
@@ -32,7 +40,7 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   </figcaption>
   <div class="narrow-route">
     <dl class="mobile-boundary">
-      <div><dt>Вход</dt><dd>Обращение и документы клиента</dd></div>
+      <div><dt>От клиента</dt><dd>Обращение и документы поступают координатору. Цель клиента определяет работу на каждом этапе.</dd></div>
       <div><dt>Управление</dt><dd>{controls}</dd></div>
     </dl>
     {groups.map(({ department }) => <section class="mobile-unit">
@@ -42,14 +50,16 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
           <span class="mobile-icon"><Icon name={stage.icon} size={19}/></span>
           <span><strong>{stage.lines.join(' ')}</strong><small>{stage.people}</small></span><Icon name="arrow" size={16}/>
         </a>
+        {stage.id === 'analysis' && <p class="mobile-alert-return">Если вопрос срочный, аналитик сразу передаёт координатору процессуальную информацию для вас.</p>}
       </li>)}</ol>
     </section>)}
     <dl class="mobile-products">
       <div class="mobile-request"><dt>Запрос аналитика</dt><dd>Разработчикам — вопрос о правовых основаниях. Судебным юристам — о доказательствах, судебной практике или процедуре.</dd></div>
       <div class="mobile-feedback"><dt>Ответы в предварительный анализ</dt><dd>Разработчики возвращают правовое обоснование, судебные юристы — оценку доказательств и процессуальных рисков. Аналитик учитывает оба ответа.</dd></div>
       <div><dt>После анализа</dt><dd>Вы получаете предложение с объёмом работы и стоимостью. После согласования материалы и выводы передают разработчикам.</dd></div>
-      <div><dt>Исход дела</dt><dd>Судебный акт, в котором зафиксирован результат спора.</dd></div>
-      <div><dt>Связь с вами</dt><dd>Координатор сообщает о ходе дела, итогах заседаний и следующих шагах.</dd></div>
+      <div><dt>Координатор сообщает вам</dt><dd><ul class="message-list">{Object.values(clientMessages).map(message =>
+        <li><strong>{message.label}</strong><span>{message.detail}</span></li>)}</ul></dd></div>
+      <div><dt>Исход дела</dt><dd>Результат фиксируется в судебном акте. <strong>Примеры исходов</strong><ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul></dd></div>
       <div class="mobile-feedback"><dt>После заседания</dt><dd>Судебный юрист передаёт новые факты аналитику, вопросы к позиции — разработчикам, итог заседания — координатору.</dd></div>
     </dl>
     <div class="mobile-support">{support.map(item => <section><h3>{item.title}</h3><p>{item.detail}. {item.work}.</p></section>)}</div>
@@ -57,18 +67,27 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   <input class="map-toggle" id="full-workflow" type="checkbox" aria-controls="workflow-graphic"/>
   <label class="map-label" for="full-workflow"><Icon name="grid" size={17}/> Полная схема со стрелками <Icon name="chevron" size={15}/></label>
   <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Путь дела. Полная схема с горизонтальной прокруткой на узком экране">
-    <svg class="process-map" viewBox="0 0 1380 850" role="group" aria-labelledby="workflow-title workflow-desc">
+    <svg class="process-map" viewBox="-112 0 1608 850" role="group" aria-labelledby="workflow-title workflow-desc">
       <title id="workflow-title">Юридическая технология ЭЛЕГСО. Схема IDEF0</title>
-      <desc id="workflow-desc">Служба координации и аналитики принимает обращение и оценивает задачу. При особых обстоятельствах аналитик направляет запрос разработчикам позиции и судебным юристам. Ответы обоих отделов возвращаются в предварительный анализ. После согласования с клиентом разработчики готовят позицию, судебные юристы защищают интересы в заседаниях. Исход спора зафиксирован в судебном акте. Команда обсуждает дело, руководитель проекта проверяет работу на каждом этапе.</desc>
+      <desc id="workflow-desc">Обращение и документы поступают координатору. Цель клиента, процессуальные сроки, правила проверки, законы и судебная практика направляют работу всех четырёх этапов. При оценке задачи аналитик запрашивает мнение разработчиков и судебных юристов, получает их ответы и передаёт срочные сведения координатору. Координатор сообщает клиенту о ходе дела и плане работы, отдельно — о срочных процессуальных вопросах. После согласования разработчики готовят позицию, судебные юристы защищают интересы в заседаниях. Исход дела отражён в судебном акте. Руководитель проекта контролирует каждый этап.</desc>
       <defs>
         {Object.entries(colors).map(([kind,color]) => <marker id={'arrow-' + kind} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 9 5 0 10z" fill={color}/></marker>)}
       </defs>
       {groups.map(({ department, x, width }) => <g class="unit-frame" aria-label={department.name}>
         <rect x={x} y="159" width={width} height="545" rx="12"/>
       </g>)}
+      <g class="boundary-heading">
+        <rect class="boundary-frame" x="-96" y="188" width="222" height="184" rx="8"/>
+        <text x="-82" y="214">От клиента</text>
+        <rect class="boundary-row goal-row" x="-82" y="235" width="194" height="50" rx="5"/>
+        <text class="goal-label" x="-70" y="266">Цель клиента</text>
+        <rect class="boundary-row" x="-82" y="302" width="194" height="55" rx="5"/>
+        <text x="-70" y="325"><tspan x="-70">Обращение</tspan><tspan x="-70" dy="20">и документы</tspan></text>
+      </g>
       <g class="wires control">
-        <text x="20" y="27">{controls}</text>
-        <path class="tip" d="M0 47H128"/><path d="M128 47H1034"/>
+        <title>Цель клиента входит в общие условия работы на каждом этапе</title>
+        <text x="1034" y="27" text-anchor="end">{controls}</text>
+        <path class="tip" d="M112 260H140V47H166"/><path d="M166 47H1034"/>
         {functions.map(stage => <path class="tip" d={'M' + stage.controlX + ' 47V' + stage.y}/>)}
       </g>
       <g class="wires feedback">
@@ -88,6 +107,11 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
         <path class="tip" d="M1194 572H1230V144H878V468"/>
         <text x="976" y="138">Вопросы суда к позиции</text>
       </g>
+      <g class="wires feedback">
+        <title>Срочная процессуальная информация от аналитика координатору</title>
+        <path class="tip" d="M628 390H642V282H320V292"/>
+        <text x="493" y="305" text-anchor="middle">Срочные сведения координатору</text>
+      </g>
       <g class="wires request">
         <title>Аналитик запрашивает мнение разработчиков о правовых основаниях и судебных юристов о процедуре и доказательствах</title>
         <path d="M628 402H655V318"/>
@@ -104,19 +128,14 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
         {functions.map(stage => <path class="tip" d={'M' + stage.resourceX + ' 730V' + (stage.y + blockHeight)}/>)}
       </g>
       <g class="wires handoff">
-        <path class="tip" d="M0 330H174"/>
-        <text x="16" y="287">Обращение</text><text x="16" y="312">и документы</text>
+        <path class="tip" d="M112 330H174"/>
         <path class="tip" d="M350 330H402V426H452"/>
-        <text x="391" y="400" text-anchor="end">Карточка дела</text>
+        <text x="413" y="368">Карточка дела</text>
         <path class="tip" d="M628 426H684V506H746"/>
         <text x="707" y="456">Задача и материалы</text>
         <path class="tip" d="M922 506H969V586H1018"/>
         <text x="957" y="580" text-anchor="end">Комплект документов</text>
-        <path class="tip" d="M1194 586H1377"/>
-        <text class="outcome-title" x="1310" y="568" text-anchor="middle">Исход дела</text>
-        <text x="1310" y="609" text-anchor="middle">Судебный акт</text>
         <path class="tip" d="M628 446H666V569H649"/>
-        <path class="tip" d="M350 349H364V619H149"/>
       </g>
       {groups.map(({ department, x, width }) => <g class="unit-heading">
         <foreignObject x={x + 4} y="163" width={width - 8} height="112">
@@ -145,13 +164,31 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
         <text x="496" y="575">Коммерческое</text>
         <text x="496" y="599">предложение</text>
       </g>
-      <g class="client-output">
-        <rect x="10" y="577" width="139" height="109" rx="6"/>
-        <text class="recipient" x="21" y="597">Координатор</text>
-        <text class="recipient" x="21" y="618">сообщает вам</text>
-        <text x="21" y="646">Ход дела</text>
-        <text x="21" y="671">и план работы</text>
+      <g class="boundary-heading">
+        <rect class="boundary-frame" x="-96" y="437" width="234" height="267" rx="8"/>
+        <text x="-82" y="466"><tspan x="-82">Координатор</tspan><tspan x="-82" dy="21">сообщает вам</tspan></text>
+        <foreignObject x="-82" y="502" width="204" height="76"><div class="diagram-message">
+          <strong>{clientMessages.progress.label}</strong><span>{clientMessages.progress.detail}</span>
+        </div></foreignObject>
+        <foreignObject x="-82" y="587" width="204" height="105"><div class="diagram-message urgent-message">
+          <strong>{clientMessages.urgent.label}</strong><span>{clientMessages.urgent.detail}</span>
+        </div></foreignObject>
       </g>
+      <g class="wires handoff">
+        <title>Два сообщения от координатора клиенту</title>
+        <path class="tip" d="M350 345H358V540H122"/>
+        <path class="tip" d="M350 360H374V639H122"/>
+      </g>
+      <g class="boundary-heading">
+        <rect class="boundary-frame" x="1258" y="508" width="224" height="325" rx="8"/>
+        <text x="1272" y="536">Исход дела</text>
+        <rect class="boundary-row" x="1272" y="560" width="196" height="52" rx="5"/>
+        <text x="1284" y="592">Судебный акт</text>
+        <foreignObject x="1272" y="626" width="199" height="192"><div class="diagram-outcomes">
+          <strong>Примеры исходов</strong><ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul>
+        </div></foreignObject>
+      </g>
+      <g class="wires handoff"><title>Исход дела зафиксирован в судебном акте</title><path class="tip" d="M1194 586H1272"/></g>
       {support.map(item => <g class="support-card" transform={'translate(' + item.x + ' 752)'}>
         <rect width={item.width} height="81" rx="7"/>
         <text class="support-title" x="13" y="22">{item.title}</text>
@@ -173,7 +210,8 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   figcaption strong { display: block; color: var(--blue-dark); font: 500 1.13rem/1.4 var(--sans); }
   .notation { color: var(--blue); font: 500 .78rem/1.4 var(--sans); letter-spacing: .06em; border: 1px solid #bdcfe9; border-radius: 4px; padding: 3px 7px; }
   .map-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: radial-gradient(#d9e2ed .8px, transparent .9px) 0 0 / 16px 16px; }
-  .process-map { display: block; width: 100%; min-width: 1040px; max-width: 1500px; margin: auto; }
+  .process-map { display: block; width: 100%; min-width: 1060px; max-width: 1610px; margin: auto; }
+  @media (max-width: 1119px) { .process-map { min-width: 1200px; } }
   .process-map text { font: 500 16px var(--sans); }
   .unit-frame rect { fill: #f3f6fc; stroke: #a0b4d0; stroke-width: 1.5; }
   .unit-info { display: grid; align-content: center; gap: 6px; height: 100%; padding: 10px 13px; box-sizing: border-box;
@@ -187,7 +225,21 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   .resource { color: #267568; } .resource .tip { marker-end: url(#arrow-resource); }
   .handoff { color: #26559b; fill: #234b85; } .handoff .tip { marker-end: url(#arrow-handoff); }
   .wires text { paint-order: stroke; stroke: #fafcff; stroke-width: 5px; stroke-linejoin: round; }
-  .process-map .outcome-title { fill: #153774; font-size: 20px; }
+  .boundary-frame { fill: #f1f6fd; stroke: #91aacb; stroke-width: 1.5; }
+  .boundary-row { fill: white; stroke: #b1c4dd; }
+  .goal-row { fill: #fffbf3; stroke: #c6a36c; }
+  .boundary-heading text { fill: #193e73; }
+  .boundary-heading .goal-label { fill: #764b10; }
+  .boundary-heading > text:first-of-type { font-size: 17px; }
+  .diagram-message { display: grid; align-content: center; gap: 3px; height: 100%;
+    padding: 4px 10px; box-sizing: border-box; background: white; border: 1px solid #b1c4dd; border-radius: 5px; }
+  .diagram-message strong { color: #193e73; font: 500 16px/1.12 var(--sans); }
+  .diagram-message span { color: #425974; font: 400 14px/1.18 var(--sans); }
+  .urgent-message { background: #fbf6fa; border-color: #c8a9c0; }
+  .diagram-outcomes { color: #314b68; font: 400 14px/1.22 var(--sans); }
+  .diagram-outcomes strong { color: #193e73; font-weight: 500; }
+  .outcome-list { display: grid; gap: .2em; margin: .3em 0 0; padding-left: 1.1em; }
+  .outcome-list li::marker { color: #7894b7; }
   .block { fill: #fff; stroke: #6683ab; stroke-width: 1.8; }
   .process-map .block-action { fill: #153774; font-size: 21px; }
   .process-map .block-code, .process-map .recipient { font-size: 14px; }
@@ -206,7 +258,7 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   .map-key .key-request { color: #4556ae; border-top-style: dashed; }
   .map-key .key-control { color: #93621e; border-top-style: dashed; } .map-key .key-feedback { color: #804877; border-top-style: dotted; } .key-resource { color: #267568; }
   .map-toggle, .map-label, .narrow-route { display: none; }
-  @container (max-width: 1039px) {
+  @container (max-width: 1059px) {
     figcaption, .map-key { padding-inline: 14px; }
     .narrow-route { display: grid; gap: 12px; padding: 16px 14px 5px; }
     .narrow-route h3 { font: 500 1rem/1.35 var(--sans); color: #18385e; }
@@ -215,6 +267,13 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
     .mobile-boundary div:last-child { border-left: 3px dashed #93621e; }
     .mobile-products .mobile-request { border-left: 3px dashed #4556ae; }
     .mobile-products .mobile-feedback { border-left: 3px dotted #804877; }
+    .message-list { display: grid; gap: 6px; margin: 5px 0; padding: 0; list-style: none; }
+    .message-list li { padding: 7px 10px; border: 1px solid #c4d2e3; border-radius: 5px; }
+    .message-list strong, .message-list span, .mobile-products dd > strong { display: block; }
+    .message-list strong { color: #193e73; font-weight: 500; }
+    .mobile-products dd > strong { margin-top: .4em; }
+    .mobile-alert-return { margin: 0 12px 12px; padding-left: 9px; border-left: 3px dotted #804877;
+      color: #623958; font: 400 .9rem/1.4 var(--sans); }
     .narrow-route dt { color: #234774; font-weight: 500; }
     .narrow-route dd, .mobile-unit header p, .mobile-support p { margin: 2px 0 0; color: #485a6f; font: 400 .93rem/1.45 var(--sans); }
     .mobile-unit { border: 1px solid #acbfd9; border-radius: 8px; overflow: hidden; }
