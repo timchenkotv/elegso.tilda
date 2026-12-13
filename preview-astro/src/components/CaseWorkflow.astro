@@ -27,8 +27,12 @@ const clientMessages = {
   urgent: { label: 'Срочная процессуальная информация', detail: 'Что запросил суд и когда нужен ваш ответ.' },
 };
 const outcomes = [
-  'Взысканы деньги', 'Обращено взыскание на имущество', 'Снижена сумма взыскания',
-  'В иске отказано', 'Договор признан действующим', 'Имущество возвращено',
+  'С оппонента взысканы деньги в вашу пользу.',
+  'Суд обратил взыскание на имущество должника в счёт долга перед вами.',
+  'Вы добились снижения суммы взыскания по иску оппонента.',
+  'Суд отказал оппоненту в иске к вам.',
+  'Суд признал ваш договор действующим.',
+  'Вам вернули спорное имущество.',
 ];
 const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', feedback: '#804877', resource: '#267568' };
 ---
@@ -150,13 +154,15 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
         <path class="tip" d="M350 345H358V540H122"/>
         <path class="tip" d="M350 360H374V639H122"/>
       </g>
-      <g class="boundary-heading">
-        <rect class="boundary-frame" x="1258" y="508" width="224" height="325" rx="8"/>
-        <text x="1272" y="536">Исход дела</text>
-        <rect class="boundary-row" x="1272" y="560" width="196" height="52" rx="5"/>
-        <text x="1284" y="592">Судебный акт</text>
-        <foreignObject x="1272" y="626" width="199" height="192"><div class="diagram-outcomes">
-          <strong>Примеры исходов</strong><ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul>
+      <g class="boundary-heading" id="case-outcomes">
+        <rect class="boundary-frame" x="1258" y="334" width="224" height="499" rx="8"/>
+        <text x="1272" y="364">Исход дела</text>
+        <rect class="boundary-row" x="1272" y="380" width="196" height="438" rx="5"/>
+        <text x="1283" y="407">Судебный акт</text>
+        <foreignObject x="1283" y="422" width="174" height="384"><div class="diagram-outcomes">
+          <strong>Примеры исходов</strong>
+          <ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul>
+          <p>Возможны и другие исходы дела в вашу пользу.</p>
         </div></foreignObject>
       </g>
       <g class="wires handoff"><title>Исход дела зафиксирован в судебном акте</title><path class="tip" d="M1194 586H1272"/></g>
@@ -209,6 +215,7 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   .urgent-message { background: #fbf6fa; border-color: #c8a9c0; }
   .diagram-outcomes { color: #314b68; font: 400 14px/1.22 var(--sans); }
   .diagram-outcomes strong { color: #193e73; font-weight: 500; }
+  .diagram-outcomes p { margin: .6em 0 0; }
   .outcome-list { display: grid; gap: .2em; margin: .3em 0 0; padding-left: 1.1em; }
   .outcome-list li::marker { color: #7894b7; }
   .block { fill: #fff; stroke: #6683ab; stroke-width: 1.8; }
