@@ -1,6 +1,6 @@
 ---
 import { hub, groups, topics, pathFor, phone, dial, balanceUrl, penaltyUrl } from '../data/practice';
-import { practices, practiceFor, companyPage, missionPage, teamPage, technologyPage, researchPage, caseIndex, articleIndex, documentIndex } from '../data/navigation';
+import { practices, practicesPage, practiceFor, companyPage, missionPage, teamPage, technologyPage, researchPage, caseIndex, articleIndex, documentIndex } from '../data/navigation';
 import Icon from './Icon.astro';
 import Brand from './Brand.astro';
 const route = Astro.url.pathname;
@@ -13,7 +13,8 @@ const companyLinks = [companyPage, missionPage, teamPage, technologyPage];
   <form class="side-search" action="/search/" role="search"><button aria-label="Найти"><Icon name="search" size={18}/></button><input name="q" aria-label="Поиск по сайту" placeholder="Поиск по сайту" type="search" maxlength="120"/></form>
   <nav class="side-scroll" aria-label="Основные разделы">
     <a href="/" class="nav-main" title="Главная" aria-current={active('/')}><Icon name="home"/><span>Главная</span></a>
-    <a href="/practices/" class="nav-main" title="Все практики" aria-current={active('/practices/')}><Icon name="grid"/><span>Все практики</span></a>
+    <a href={practicesPage.url} class="nav-main" id="submenu:second" title="Все услуги" aria-current={active(practicesPage.url)}><Icon name="grid"/><span>Все услуги</span></a>
+    <a href={caseIndex.url} class="nav-main" title="Наш успешный опыт" aria-current={active(caseIndex.url)}><Icon name="scale"/><span>Наш успешный опыт</span></a>
     <div class="nav-rule"></div>
     {practices.map(p => <details class="nav-branch" open={inPractice === p}>
       <summary title={p.label}><Icon name={p.icon}/><span>{p.label}</span><Icon name="chevron" class="twist" size={16}/></summary>
@@ -32,13 +33,12 @@ const companyLinks = [companyPage, missionPage, teamPage, technologyPage];
         </> : p.children.map(s=><a href={s.url} aria-current={active(s.url)}>{s.label}</a>)}
       </div>
     </details>)}
-    <span class="source-bookmark" id="submenu:second" aria-hidden="true"></span>
     <div class="nav-rule"></div>
-    {[{...caseIndex,icon:'scale'},{...articleIndex,icon:'book'}].map(s=><a class="nav-main" href={s.url} title={s.label} aria-current={active(s.url)}><Icon name={s.icon}/><span>{s.label}</span></a>)}
     <span class="source-bookmark" id="submenu:aboutus" aria-hidden="true"></span>
     <details class="nav-branch" open={companyLinks.some(s=>s.url===route) || route===researchPage.url}><summary title="О компании"><Icon name="team"/><span>О компании</span><Icon name="chevron" class="twist" size={16}/></summary><div class="subnav">{companyLinks.map(s=><a href={s.url} aria-current={active(s.url)}>{s.url===companyPage.url?'Компания ЭЛЕГСО':s.label}</a>)}</div></details>
     <a class="nav-main" href="/contacts/" title="Контакты" aria-current={active('/contacts/')}><Icon name="pin"/><span>Контакты</span></a>
     <a class="nav-main" href={documentIndex.url} title={documentIndex.label} aria-current={active(documentIndex.url)}><Icon name="docs"/><span>{documentIndex.label}</span></a>
+    <a class="nav-main" href={articleIndex.url} title={articleIndex.label} aria-current={active(articleIndex.url)}><Icon name="book"/><span>{articleIndex.label}</span></a>
   </nav>
   <div class="side-bottom">
     <a href={dial} class="side-phone" title="Позвонить в ЭЛЕГСО"><Icon name="phone" size={20}/><strong>{phone}</strong></a>
