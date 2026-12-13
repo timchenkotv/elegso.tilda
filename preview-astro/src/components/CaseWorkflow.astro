@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro';
 import { departments, stages } from '../data/legal-technology';
 
 interface Props { detailsPath?: string }
@@ -33,39 +32,11 @@ const outcomes = [
 ];
 const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', feedback: '#804877', resource: '#267568' };
 ---
-<figure class="workflow">
+<figure class="workflow" id="full-workflow">
   <figcaption>
     <strong>От обращения до результата спора</strong>
     <span class="notation">IDEF0</span>
   </figcaption>
-  <div class="narrow-route">
-    <dl class="mobile-boundary">
-      <div><dt>От клиента</dt><dd>Обращение и документы поступают координатору. Цель клиента определяет работу на каждом этапе.</dd></div>
-      <div><dt>Управление</dt><dd>{controls}</dd></div>
-    </dl>
-    {groups.map(({ department }) => <section class="mobile-unit">
-      <header><h3>{department.name}</h3><p>Руководитель — <a href={'/team/#' + department.profile}>{department.person}</a></p></header>
-      <ol>{stages.filter(stage => stage.department === department).map(stage => <li>
-        <a class="mobile-stage" href={detailsPath + '#' + stage.id}>
-          <span class="mobile-icon"><Icon name={stage.icon} size={19}/></span>
-          <span><strong>{stage.lines.join(' ')}</strong><small>{stage.people}</small></span><Icon name="arrow" size={16}/>
-        </a>
-        {stage.id === 'analysis' && <p class="mobile-alert-return">Если вопрос срочный, аналитик сразу передаёт координатору процессуальную информацию для вас.</p>}
-      </li>)}</ol>
-    </section>)}
-    <dl class="mobile-products">
-      <div class="mobile-request"><dt>Запрос аналитика</dt><dd>Разработчикам — вопрос о правовых основаниях. Судебным юристам — о доказательствах, судебной практике или процедуре.</dd></div>
-      <div class="mobile-feedback"><dt>Ответы в предварительный анализ</dt><dd>Разработчики возвращают правовое обоснование, судебные юристы — оценку доказательств и процессуальных рисков. Аналитик учитывает оба ответа.</dd></div>
-      <div><dt>После анализа</dt><dd>Вы получаете предложение с объёмом работы и стоимостью. После согласования материалы и выводы передают разработчикам.</dd></div>
-      <div><dt>Координатор сообщает вам</dt><dd><ul class="message-list">{Object.values(clientMessages).map(message =>
-        <li><strong>{message.label}</strong><span>{message.detail}</span></li>)}</ul></dd></div>
-      <div><dt>Исход дела</dt><dd>Результат фиксируется в судебном акте. <strong>Примеры исходов</strong><ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul></dd></div>
-      <div class="mobile-feedback"><dt>После заседания</dt><dd>Судебный юрист передаёт новые факты аналитику, вопросы к позиции — разработчикам, итог заседания — координатору.</dd></div>
-    </dl>
-    <div class="mobile-support">{support.map(item => <section><h3>{item.title}</h3><p>{item.detail}. {item.work}.</p></section>)}</div>
-  </div>
-  <input class="map-toggle" id="full-workflow" type="checkbox" aria-controls="workflow-graphic"/>
-  <label class="map-label" for="full-workflow"><Icon name="grid" size={17}/> Полная схема со стрелками <Icon name="chevron" size={15}/></label>
   <div class="map-viewport" id="workflow-graphic" tabindex="0" role="region" aria-label="Путь дела. Полная схема с горизонтальной прокруткой на узком экране">
     <svg class="process-map" viewBox="-112 0 1608 850" role="group" aria-labelledby="workflow-title workflow-desc">
       <title id="workflow-title">Юридическая технология ЭЛЕГСО. Схема IDEF0</title>
@@ -210,8 +181,8 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   figcaption strong { display: block; color: var(--blue-dark); font: 500 1.13rem/1.4 var(--sans); }
   .notation { color: var(--blue); font: 500 .78rem/1.4 var(--sans); letter-spacing: .06em; border: 1px solid #bdcfe9; border-radius: 4px; padding: 3px 7px; }
   .map-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: radial-gradient(#d9e2ed .8px, transparent .9px) 0 0 / 16px 16px; }
+  .map-viewport:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
   .process-map { display: block; width: 100%; min-width: 1060px; max-width: 1610px; margin: auto; }
-  @media (max-width: 1119px) { .process-map { min-width: 1200px; } }
   .process-map text { font: 500 16px var(--sans); }
   .unit-frame rect { fill: #f3f6fc; stroke: #a0b4d0; stroke-width: 1.5; }
   .unit-info { display: grid; align-content: center; gap: 6px; height: 100%; padding: 10px 13px; box-sizing: border-box;
@@ -257,41 +228,8 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
   .map-key i { width: 17px; border-top: 3px solid; } .key-flow { color: #26559b; }
   .map-key .key-request { color: #4556ae; border-top-style: dashed; }
   .map-key .key-control { color: #93621e; border-top-style: dashed; } .map-key .key-feedback { color: #804877; border-top-style: dotted; } .key-resource { color: #267568; }
-  .map-toggle, .map-label, .narrow-route { display: none; }
   @container (max-width: 1059px) {
+    .process-map { min-width: 1440px; }
     figcaption, .map-key { padding-inline: 14px; }
-    .narrow-route { display: grid; gap: 12px; padding: 16px 14px 5px; }
-    .narrow-route h3 { font: 500 1rem/1.35 var(--sans); color: #18385e; }
-    .mobile-boundary, .mobile-products { display: grid; margin: 0; gap: 9px; }
-    .mobile-boundary div, .mobile-products div { padding-left: 11px; border-left: 3px solid #6b8bb6; }
-    .mobile-boundary div:last-child { border-left: 3px dashed #93621e; }
-    .mobile-products .mobile-request { border-left: 3px dashed #4556ae; }
-    .mobile-products .mobile-feedback { border-left: 3px dotted #804877; }
-    .message-list { display: grid; gap: 6px; margin: 5px 0; padding: 0; list-style: none; }
-    .message-list li { padding: 7px 10px; border: 1px solid #c4d2e3; border-radius: 5px; }
-    .message-list strong, .message-list span, .mobile-products dd > strong { display: block; }
-    .message-list strong { color: #193e73; font-weight: 500; }
-    .mobile-products dd > strong { margin-top: .4em; }
-    .mobile-alert-return { margin: 0 12px 12px; padding-left: 9px; border-left: 3px dotted #804877;
-      color: #623958; font: 400 .9rem/1.4 var(--sans); }
-    .narrow-route dt { color: #234774; font-weight: 500; }
-    .narrow-route dd, .mobile-unit header p, .mobile-support p { margin: 2px 0 0; color: #485a6f; font: 400 .93rem/1.45 var(--sans); }
-    .mobile-unit { border: 1px solid #acbfd9; border-radius: 8px; overflow: hidden; }
-    .mobile-unit header { padding: 10px 13px; background: #edf3fb; }
-    .mobile-unit header a { text-decoration: underline; text-underline-offset: 2px; }
-    .mobile-unit ol { list-style: none; padding: 0; margin: 0; }
-    .mobile-unit li + li { border-top: 1px solid var(--line); }
-    .mobile-stage { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 10px; min-height: 58px; padding: 9px 12px; color: var(--blue-dark); }
-    .mobile-stage small, .mobile-stage strong { display: block; line-height: 1.35; }
-    .mobile-stage small { font-size: .85rem; color: #46665f; }
-    .mobile-icon { width: 36px; height: 36px; display: grid; place-items: center; background: #f0f5fe; border-radius: 6px; }
-    .mobile-support { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 7px; }
-    .mobile-support section { background: #edf6f3; border: 1px solid #a9c9c0; padding: 9px 11px; border-radius: 7px; }
-    .mobile-support h3 { color: #174e44; }
-    .map-toggle { display: block; position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-    .map-label { display: flex; gap: 9px; align-items: center; min-height: 46px; width: fit-content; margin-inline: 14px; cursor: pointer; color: var(--blue); font-weight: 500; }
-    .map-toggle:focus-visible + .map-label { outline: 2px solid currentColor; outline-offset: 2px; }
-    .map-toggle:checked + .map-label svg:last-child { transform: rotate(180deg); }
-    .map-toggle:not(:checked) ~ .map-viewport, .map-toggle:not(:checked) ~ .map-key { display: none; }
   }
 </style>
