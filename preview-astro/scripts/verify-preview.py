@@ -75,6 +75,20 @@ def verify_team_contacts(body):
             assert not re.search(r"\d", text), "Profile exposes phone digits before activation"
 
 
+def verify_workflow(body, route):
+    figures = [node for node in body.nodes() if node.tag == "figure" and "workflow" in node.classes()]
+    assert len(figures) == 1, f"{route} needs one workflow diagram"
+    figure = figures[0]
+    diagrams = [node for node in figure.nodes() if node.tag == "svg" and "process-map" in node.classes()]
+    assert len(diagrams) == 1, f"{route} needs the full workflow SVG"
+    assert not any(node.tag in {"details", "input"} for node in figure.nodes()), "Workflow must open without a toggle"
+    prefix = "/legal-technology/" if route == "/team/" else ""
+    expected = [prefix + "#" + stage for stage in ("coordination", "analysis", "strategy", "litigation")]
+    links = [node.attrs.get("href") for node in diagrams[0].nodes() if node.tag == "a" and "func" in node.classes()]
+    assert links == expected, f"{route} has incorrect workflow stage links"
+    assert sum(node.tag == "a" and node.attrs.get("href") in expected for node in figure.nodes()) == len(expected), "Duplicate workflow stages"
+
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 ORIGIN = os.environ.get("ELEGSO_SITE_ORIGIN", "https://site.elegso.ru")
@@ -161,6 +175,8 @@ def check():
             body = verify_contacts(html)
             if route == "/team/":
                 verify_team_contacts(body)
+            if route in ("/team/", "/legal-technology/"):
+                verify_workflow(body, route)
             assert page.tracking_tags == [("https://one2click.ru/t.js", "o2c1a8c3307ca", True)], "One2Click installation missing or duplicated"
             assert page.privacy_configs == page.cms_configs == page.runtimes == 1, "Missing or duplicate privacy/analytics runtime"
             assert '"counterId":87831358' in html and 'id="demo-cookies"' not in html, "Incorrect counter or second banner"
@@ -235,11 +251,6 @@ def check():
     technology = "/legal-technology/"
     research = technology + "research/"
     assert {technology, research} <= indexed, "Missing public technology pages"
-    for route in ("/team/", technology):
-        prefix = technology if route == "/team/" else ""
-        for stage in ("coordination", "analysis", "strategy", "litigation"):
-            # The overview and the small-screen route must lead to the same explanation.
-            assert pages[route].links.count(prefix + "#" + stage) >= 2, (route, stage)
     assert research in pages[technology].links and technology + "#workflow" in pages[research].links
     assert {moves.get(p,p) for p in baseline}.issubset(indexed), "Missing indexed public page"
     for field in (0, 1):
