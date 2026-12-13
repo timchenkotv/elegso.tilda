@@ -76,6 +76,11 @@ for base in (source,snapshot/'legal',snapshot):
         else:
             shutil.copyfile(path,dest)
 
+# Include the same warning as the Astro catalog in the reference site's existing case stylesheet.
+notice_css = Path(__file__).resolve().parents[2] / "src/styles/case-notice.css"
+with (output / "assets/cases.css").open("a") as case_styles:
+    case_styles.write("\n" + notice_css.read_text())
+
 # The retired host only needs local preferences and the calculator session notice.
 shutil.copyfile(Path(__file__).with_name("reference-cookie.js"), output/"assets/cookie-notice.js")
 contact=output/'assets/contact-reveal.js'

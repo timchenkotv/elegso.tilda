@@ -1,3 +1,5 @@
+@import './case-notice.css';
+
 .case-library {
   --catalog-gap: clamp(14px, 1.45vw, 24px);
 }
@@ -62,9 +64,6 @@
 .catalog-author h2 svg { vertical-align: middle; }
 .catalog-author-role { color: var(--muted); font-size: .83rem; }
 .catalog-author-lead { margin: 15px 0; line-height: 1.5; }
-.catalog-notice { border-left: 3px solid #c48c3e; padding-left: 13px; font-size: .88rem; }
-.catalog-notice strong { display: block; margin-bottom: 3px; }
-.catalog-notice p { margin: 3px 0; color: #405069; }
 .catalog-author-story { margin: 12px 0; border-block: 1px solid var(--line); font-size: .92rem; }
 .catalog-author-story p { margin: .75em 0; }
 .catalog-author-story summary, #catalog-search summary {
