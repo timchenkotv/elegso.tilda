@@ -11,7 +11,7 @@ import favicon from '../../../www/favicon.ico?url';
 import { dial, siteHref } from '../data/practice';
 import { pageSchema, schemaText } from '../data/structured';
 import { publishedSeo } from '../data/seo';
-import scene from '../assets/studio/themis.webp';
+import { socialImage } from '../data/social-image';
 import { pageTrail } from '../data/navigation';
 interface Props {
   title: string;
@@ -29,7 +29,8 @@ const robots = !publicHost || ['/search/','/404.html'].includes(canonical.pathna
 const original = publishedSeo(canonical.pathname);
 const searchTitle = original?.title ?? (title.endsWith('ЭЛЕГСО') ? title : title + ' | ЭЛЕГСО');
 const descriptionText = original?.description ?? description;
-const image = new URL(original?.image ?? scene.src, canonical);
+const cover = await socialImage(original?.image);
+const image = new URL(cover.src, canonical);
 const trail = pageTrail(Astro.url.pathname, crumb, parent);
 ---
 
@@ -60,7 +61,13 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
     <meta property="og:description" content={original?.ogDescription ?? descriptionText}/>
     <meta property="og:url" content={canonical.href}/>
     <meta property="og:image" content={image.href}/>
+    <meta property="og:image:type" content={cover.type}/>
+    {cover.width && <meta property="og:image:width" content={String(cover.width)}/>}
+    {cover.height && <meta property="og:image:height" content={String(cover.height)}/>}
+    <meta property="og:image:alt" content={cover.alt}/>
     <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:image" content={image.href}/>
+    <meta name="twitter:image:alt" content={cover.alt}/>
     <meta name="theme-color" content="#191f29"/>
     <link rel="alternate" type="application/rss+xml" title="Публикации ЭЛЕГСО" href="/articles/rss.xml"/>
     <script async is:inline src="https://one2click.ru/t.js" data-site="o2c1a8c3307ca" data-elegso-privacy-asset></script>

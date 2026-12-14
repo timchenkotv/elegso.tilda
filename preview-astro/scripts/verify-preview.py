@@ -178,6 +178,8 @@ def check():
     }
     metadata = {}
     pages = {}
+    default_covers = set()
+    article_covers = {entry["image"] for entry in json.loads((ROOT.parent / "config/publications.json").read_text())["publications"]}
     for file in sorted(DIST.rglob("*.html")):
         route = "/" + file.relative_to(DIST).as_posix().removesuffix("index.html")
         try:
@@ -198,6 +200,17 @@ def check():
             assert head.meta.get("og:url") == page.canonical, "Social URL differs from canonical"
             image = urlparse(head.meta["og:image"])
             assert image.netloc == urlparse(ORIGIN).netloc and (DIST / image.path[1:]).is_file(), "Missing share image"
+            assert head.meta.get("twitter:image") == head.meta["og:image"], "Social cards disagree on the image"
+            assert head.meta.get("og:image:alt") and head.meta.get("twitter:image:alt") == head.meta["og:image:alt"], "Missing social image description"
+            previous_cover = original.get("image") if original else None
+            if previous_cover in article_covers or previous_cover == "/assets/redesign/recruitment-hero-v3.webp":
+                assert image.path == previous_cover and head.meta.get("og:image:type") == "image/webp", "Wrong editorial or recruitment cover"
+            else:
+                assert image.path.startswith("/_astro/themis.") and image.path.endswith((".jpg", ".jpeg")), "Generic cards need the current Themis"
+                assert head.meta.get("og:image:type") == "image/jpeg", "Wrong Themis image type"
+                width, height = int(head.meta.get("og:image:width", 0)), int(head.meta.get("og:image:height", 0))
+                assert width >= 600 and height >= 300 and 1.85 < width / height < 2, "Wrong Themis card dimensions"
+                default_covers.add(image.path)
             if original:
                 assert head.title == original["title"] and description == original["description"], "Published SEO fields changed"
                 assert head.h1 == calculator_headings.get(route, original["h1"]), "Published main heading changed"
@@ -217,6 +230,7 @@ def check():
             pages[route] = page
         except AssertionError as exc:
             raise ValueError(f"{route} {exc}") from exc
+    assert len(default_covers) == 1, "Generic pages must share one versioned cover"
     cases = json.loads((ROOT / "src/data/published-practice.json").read_text())
     materials = {doc["url"] for case in cases for doc in case["materials"]}
     materials.update(url for case in cases if case.get("illustration") for url in
