@@ -1,0 +1,80 @@
+---
+import CaseWorkflow from './CaseWorkflow.astro';
+import Icon from './Icon.astro';
+import { stages, workflowInput, workflowOutcome } from '../data/legal-technology';
+import { caseIndex, technologyPage } from '../data/navigation';
+
+interface Props { id?: string; class?: string }
+const { id = 'how-we-work', class: className = 'area' } = Astro.props;
+const nodes = [
+  { kind: 'input', icon: 'docs', title: workflowInput.documents.join(' '), note: workflowInput.goal },
+  ...stages.map(stage => ({kind: 'stage', icon: stage.icon, title: stage.lines.join(' '), note: ''})),
+  { kind: 'outcome', icon: 'file', title: workflowOutcome.title, note: workflowOutcome.document },
+];
+const casesHref = Astro.url.pathname === caseIndex.url ? '#cases-catalog-title' : caseIndex.url;
+---
+<section id={id} class:list={['workflow-summary', className]} aria-labelledby={id + '-title'}>
+  <h2 class="section-title" id={id + '-title'}>Как мы работаем</h2>
+  <p class="workflow-lead">Используем отлаженную юридическую технологию взаимодействия. На каждом этапе юристы сверяют выводы коллег, чтобы в суде каждый довод опирался на доказательства.</p>
+  <details class="workflow-switch">
+    <summary>
+      <Icon name="layers" size={18}/>
+      <span class="expand-label">Подробно посмотреть схему работы</span>
+      <span class="collapse-label">Свернуть до краткой схемы</span>
+      <Icon name="chevron" size={17}/>
+    </summary>
+    <CaseWorkflow detailsPath={technologyPage.url}/>
+  </details>
+  <ol class="workflow-mini" role="list" aria-label="Краткая схема ведения дела">
+    {nodes.map((node, i) => <li class={'flow-' + node.kind}>
+      <Icon name={node.icon} size={19}/>
+      <strong>{node.title}</strong>
+      {node.note && <small>{node.note}</small>}
+      {node.kind === 'outcome' && <a href={casesHref}>Примеры дел</a>}
+      {i < nodes.length - 1 && <span class="connector"><Icon name="arrow" size={16}/></span>}
+    </li>)}
+  </ol>
+  <a class="text-link workflow-page-link" href={technologyPage.url}>О юридической технологии ЭЛЕГСО <Icon name="arrow" size={15}/></a>
+</section>
+<style>
+  .workflow-summary { container-type: inline-size; min-width: 0; }
+  .workflow-lead { max-width: 72ch; margin: .55rem 0 1rem; color: var(--muted); }
+  .workflow-switch > summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+    max-width: 100%; padding: .5rem .8rem; border: 1px solid #adc2e0; border-radius: 7px;
+    background: #f4f7fd; color: var(--blue-dark); cursor: pointer; list-style: none; font: 500 .94rem/1.3 var(--sans); }
+  .workflow-switch > summary::-webkit-details-marker { display: none; }
+  .workflow-switch > summary:hover { border-color: #6689bb; background: #eaf1fb; }
+  .workflow-switch > summary svg { flex: none; }
+  .workflow-switch[open] > summary { margin-bottom: .85rem; }
+  .workflow-switch[open] > summary svg:last-child { transform: rotate(180deg); }
+  .workflow-switch .collapse-label, .workflow-switch[open] .expand-label,
+  .workflow-switch[open] + .workflow-mini { display: none; }
+  .workflow-switch[open] .collapse-label { display: inline; }
+  .workflow-mini { --arrow-gap: 1.2rem; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+    gap: var(--arrow-gap); list-style: none; padding: 0; margin: .85rem 0 0; }
+  .workflow-mini > li { position: relative; display: grid; align-content: center; justify-items: start; gap: .3rem;
+    padding: .7rem clamp(.5rem, 1.2cqi, 1rem); border-radius: 7px; border: 1px solid #c0cee1; background: #f4f7fd;
+    color: #244c83; overflow-wrap: anywhere; }
+  .workflow-mini strong { font: 500 clamp(.85rem, 1.45cqi, 1rem)/1.24 var(--sans); }
+  .workflow-mini small, .workflow-mini a { font: 400 .8rem/1.25 var(--sans); }
+  .workflow-mini .flow-input { background: #fffbf3; border-color: #cdb58a; color: #6c4d1e; }
+  .workflow-mini .flow-outcome { background: #edf6f3; border-color: #9ebeb6; color: #23594e; }
+  .flow-outcome a { display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+  .connector { position: absolute; left: 100%; top: 50%; width: var(--arrow-gap); height: var(--arrow-gap);
+    display: grid; place-items: center; transform: translateY(-50%); color: #526f99; pointer-events: none; }
+  .workflow-page-link { margin-top: .65rem; min-height: 44px; }
+  @container (max-width: 44rem) {
+    .workflow-mini { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row dense; }
+    .workflow-mini > li { grid-template-columns: auto 1fr; align-items: center; align-content: center; column-gap: .5rem; }
+    .workflow-mini small, .workflow-mini a { grid-column: 2; }
+    .workflow-mini > li:nth-child(4n+1), .workflow-mini > li:nth-child(4n) { grid-column: 1; }
+    .workflow-mini > li:nth-child(4n+2), .workflow-mini > li:nth-child(4n+3) { grid-column: 2; }
+    .workflow-mini > li:nth-child(even) .connector { left: 50%; top: 100%; transform: translateX(-50%) rotate(90deg); }
+    .workflow-mini > li:nth-child(4n+3) .connector { left: auto; right: 100%; transform: translateY(-50%) rotate(180deg); }
+  }
+  @container (max-width: 22rem) {
+    .workflow-mini > li { grid-template-columns: minmax(0,1fr); }
+    .workflow-mini small, .workflow-mini a { grid-column: 1; }
+  }
+  @media print { .workflow-summary { display: none; } }
+</style>

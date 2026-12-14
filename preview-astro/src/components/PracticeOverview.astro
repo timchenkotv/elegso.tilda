@@ -3,11 +3,12 @@ import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
 import Icon from './Icon.astro';
 import TechnologyLink from './TechnologyLink.astro';
+import CourtWorkflowSummary from './CourtWorkflowSummary.astro';
 import SourceSections from './SourceSections.astro';
 import base from '../../../content/site-pages.json';
 import expanded from '../../../content/new-service-pages.json';
 import { siteHref } from '../data/practice';
-import type { Practice, SiteLink } from '../data/navigation';
+import { isCourtService, type Practice, type SiteLink } from '../data/navigation';
 interface Props { page:SiteLink; practice:Practice }
 const {page, practice} = Astro.props;
 const original = base.pages.find(p=>p.route===page.url);
@@ -17,7 +18,8 @@ const title = service?.h1 || original!.heading;
 const seoTitle = (service?.title || original!.title).replace(/\s*\|\s*ЭЛЕГСО$/,'');
 const lead = service?.lead || original!.description;
 const siblings = practice.children.filter(p=>p.url!==page.url);
-const workflowSection = service?.sections.find(s => ['workflow', 'project', 'delivery'].includes(s.id));
+const court = isCourtService(page.url);
+const workflowSection = service?.sections.find(s => ['workflow', 'project', 'delivery', 'engagement', 'strategy'].includes(s.id));
 ---
 <Desk title={seoTitle} description={service?.description || original!.description} crumb={page.label}>
   <Hero title={title} eyebrow={practice.label} compact/>
@@ -30,16 +32,28 @@ const workflowSection = service?.sections.find(s => ['workflow', 'project', 'del
       {page.url===practice.url && siblings.length>0 && <section class="panel"><h2 class="panel-head">{service?'Другие задачи направления.':'Выберите вашу задачу.'}</h2><div class="link-list">
         {siblings.map(p=><a href={p.url}>{p.label}<Icon name="arrow" size={16}/></a>)}
       </div></section>}
-      {original && <SourceSections page={original}/>}
+      {original && <SourceSections page={original} showCourtWorkflow={court}/>}
       {service && <>
-        {service.sections.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><div class="body-copy" set:html={s.html.replace(/href="([^"]+)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>{s===workflowSection && <TechnologyLink/>}</section>)}
-        <section class="panel"><h2 class="panel-head">Сильная позиция начинается с деталей.</h2><dl class="fact-list">{service.utps.map(u=><div><dt><h3>{u.title}</h3></dt><dd>{u.text}</dd></div>)}</dl>{!workflowSection && <TechnologyLink/>}</section>
+        {service.sections.map(s=>{
+          const howWeWork = court && s === workflowSection;
+          const Content = howWeWork ? 'details' : 'div';
+          return <section class="panel" id={s.id}>
+            {howWeWork ? <CourtWorkflowSummary class=""/> : <h2 class="panel-head">{s.title}</h2>}
+            <Content class:list={{disclosure: howWeWork}}>
+              {howWeWork && <summary><h3>{s.title}</h3></summary>}
+              <div class="body-copy" set:html={s.html.replace(/href="([^"]+)"/g, (_,url)=>'href="'+siteHref(url)+'"')}/>
+            </Content>
+            {s===workflowSection && !court && <TechnologyLink/>}
+          </section>;
+        })}
+        {court && !workflowSection && <CourtWorkflowSummary class="panel"/>}
+        <section class="panel"><h2 class="panel-head">Сильная позиция начинается с деталей.</h2><dl class="fact-list">{service.utps.map(u=><div><dt><h3>{u.title}</h3></dt><dd>{u.text}</dd></div>)}</dl>{!workflowSection && !court && <TechnologyLink/>}</section>
         <section class="panel" id="questions"><h2 class="panel-head">Вопросы и ответы.</h2>{service.faq.map(f=><details class="disclosure"><summary>{f.question}</summary><div>{f.answer}</div></details>)}</section>
         <section class="panel"><h2 class="panel-head">Правовая основа</h2><div class="link-list">{service.sources.map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="external" size={15}/></a>)}</div></section>
       </>}
     </article>
     <aside class="stack">
-      {service && <nav class="panel" aria-label="Содержание страницы"><h2 class="panel-head">На этой странице</h2><div class="link-list">{service.sections.map(s=><a href={'#'+s.id}>{s.title}<Icon name="down" size={15}/></a>)}</div></nav>}
+      {service && <nav class="panel" aria-label="Содержание страницы"><h2 class="panel-head">На этой странице</h2><div class="link-list">{service.sections.map(s=><a href={'#'+s.id}>{s.title}<Icon name="down" size={15}/></a>)}{court && <a href="#how-we-work">Как мы работаем<Icon name="down" size={15}/></a>}</div></nav>}
       <nav class="panel" aria-label="Связанные разделы"><h2 class="panel-head">Связанные разделы</h2><div class="link-list">
         {page.url!==practice.url && <a href={practice.url}>{practice.label}<Icon name="arrow" size={16}/></a>}
         {(service ? service.relatedLinks.filter(s=>s.url!==page.url&&s.url!==practice.url && !(page.url===practice.url && siblings.some(p=>p.url===s.url))) : page.url===practice.url?[]:siblings.map(p=>({url:p.url,title:p.label}))).map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="arrow" size={16}/></a>)}

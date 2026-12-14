@@ -81,8 +81,19 @@ def verify_workflow(body, route):
     figure = figures[0]
     diagrams = [node for node in figure.nodes() if node.tag == "svg" and "process-map" in node.classes()]
     assert len(diagrams) == 1, f"{route} needs the full workflow SVG"
-    assert not any(node.tag in {"details", "input"} for node in figure.nodes()), "Workflow must open without a toggle"
-    prefix = "/legal-technology/" if route == "/team/" else ""
+    wrappers = [node for node in figure.parents() if node.tag == "details"]
+    if route in ("/team/", "/legal-technology/"):
+        assert not wrappers, "The approved full diagram must be open on the team and technology pages"
+    else:
+        assert len(wrappers) == 1 and "workflow-switch" in wrappers[0].classes() and "open" not in wrappers[0].attrs, "Full diagram must start collapsed behind the visible preview"
+        section = wrappers[0].parent
+        compact = [node for node in section.nodes() if "workflow-mini" in node.classes()]
+        assert len(compact) == 1 and compact[0].parent is section, "Missing compact overview alongside the disclosure"
+        labels = [node.plain() for node in compact[0].nodes() if node.tag == "strong" and "flow-stage" in node.parent.classes()]
+        stages = [node for node in diagrams[0].nodes() if "stage" in node.classes()]
+        assert labels == [" ".join(line.plain() for line in stage.nodes() if "block-action" in line.classes()) for stage in stages], "Overview and full diagram stages differ"
+        assert any(node.tag == "a" and node.attrs.get("href") == "/legal-technology/" for node in section.nodes()), "Missing link to the technology page"
+    prefix = "" if route == "/legal-technology/" else "/legal-technology/"
     expected = [prefix + "#" + stage for stage in ("coordination", "analysis", "strategy", "litigation")]
     links = [node.attrs.get("href") for node in diagrams[0].nodes() if node.tag == "a" and "func" in node.classes()]
     assert links == expected, f"{route} has incorrect workflow stage links"
@@ -175,7 +186,7 @@ def check():
             body = verify_contacts(html)
             if route == "/team/":
                 verify_team_contacts(body)
-            if route in ("/team/", "/legal-technology/"):
+            if "full-workflow" in page.ids or route in ("/team/", "/legal-technology/"):
                 verify_workflow(body, route)
             assert page.tracking_tags == [("https://one2click.ru/t.js", "o2c1a8c3307ca", True)], "One2Click installation missing or duplicated"
             assert page.privacy_configs == page.cms_configs == page.runtimes == 1, "Missing or duplicate privacy/analytics runtime"
@@ -240,8 +251,13 @@ def check():
     for case in cases:
         page = pages[f"/cases/{case['slug']}/"]
         assert case["sections"] and "part-0" in page.ids
+        assert "full-workflow" in page.ids, "Case stories must include the shared workflow"
         for material in case["materials"]:
             assert material["url"] in page.links
+    for route in ("/", HUB, HUB + "izyatie-predmeta/", "/arbitration_lawyer/", "/bankruptcy/", "/subsidiary_liability/", "/cases/"):
+        assert "full-workflow" in pages[route].ids, f"Missing court workflow on {route}"
+    for route in ("/contract_drafting_service/", "/drafting_an_agreement/", "/international_contracts/", "/recruitment/"):
+        assert "full-workflow" not in pages[route].ids, f"Unexpected court workflow on {route}"
     for path in ("praktika/", "materialy/", "stoimost/", "calculator-neustoyki/", "izyatie-predmeta/"):
         assert HUB + path in pages
     baseline = {urlparse(node.text).path for node in ET.parse(ROOT.parent / "www/sitemap.xml").iterfind(".//{*}loc")}

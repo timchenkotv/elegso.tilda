@@ -2,7 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
-import TechnologyLink from '../components/TechnologyLink.astro';
+import CourtWorkflowSummary from '../components/CourtWorkflowSummary.astro';
 import { companyMission, companyGoal, members } from '../data/company';
 import { Image } from 'astro:assets';
 const director = members[0];
@@ -13,7 +13,8 @@ const director = members[0];
     <div class="mission-note"><h2>{companyMission.title}</h2><p>{companyMission.text}</p><h3>{companyGoal.title}</h3><p>{companyGoal.text}</p><a class="text-link" href="/mission/">Миссия и принципы <Icon name="arrow" size={16}/></a></div></div>
   <section class="area pale"><h2 class="section-title">Кто ведёт дела</h2>
     <a class="person-preview" href="/team/#timchenko"><Image src={director.photo} width={108} height={108} alt="" loading="lazy"/><span><small>{director.role}</small><strong>{director.name}</strong><span>Эксперт по экономическим спорам</span></span><Icon name="arrow"/></a>
-    <div class="row-links more-link"><a class="btn secondary" href="/team/#leaders">Руководители отделов <Icon name="team" size={16}/></a><TechnologyLink/></div>
+    <div class="row-links more-link"><a class="btn secondary" href="/team/#leaders">Руководители отделов <Icon name="team" size={16}/></a></div>
     <a class="text-link more-link" href="/cases/">Посмотреть, как мы защищаем клиентов в суде <Icon name="arrow" size={16}/></a>
   </section>
+  <CourtWorkflowSummary/>
 </Desk>

@@ -1,6 +1,7 @@
 ---
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import Icon from '../../components/Icon.astro';
 import { technologyPage, researchPage } from '../../data/navigation';
 import '../../styles/technology.css';
@@ -13,9 +14,10 @@ import '../../styles/technology.css';
     <div><h2 class="section-title">Как понять, что дело действительно движется?</h2>
       <p>Представьте, что за день до заседания контрагент прислал новый расчёт. Кто сверит платежи? Кто решит, как это меняет позицию? Когда представитель получит пояснения и когда об этом узнаете вы?</p>
       <p>В ЭЛЕГСО координатор принимает новый расчёт и добавляет его в карточку дела. Юрист-аналитик сопоставляет суммы с платёжными документами, разработчик уточняет возражения, а судебный юрист готовит доводы для заседания. Координатор сообщает вам, какие расхождения нашла команда и как они повлияют на защиту ваших интересов.</p>
-      <a class="text-link" href={technologyPage.url+'#workflow'}>Посмотреть, как отделы передают дело <Icon name="arrow" size={16}/></a></div>
+      <a class="text-link" href="#how-we-work">Посмотреть, как отделы передают дело <Icon name="down" size={16}/></a></div>
     <aside class="tech-note"><h3>Три вопроса вашей команде</h3><ul><li>Кто готовит возражения на новый расчёт?</li><li>Каким документом подтверждается спорная сумма?</li><li>Что изменилось после последнего заседания и когда потребуется моё решение?</li></ul></aside>
   </section>
+  <CourtWorkflowSummary/>
   <section class="area pale tech-section" id="research">
     <div class="tech-heading"><h2 class="section-title">Что изучали исследователи</h2><p>Организацию работы можно оценивать по времени передачи документов, числу возвратов на доработку и содержанию проверки. У каждой из этих мер своя область применения.</p></div>
     <ul class="tech-studies">

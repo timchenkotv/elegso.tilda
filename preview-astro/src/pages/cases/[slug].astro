@@ -2,6 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import { cases, leasingCases, casesUrl } from '../../data/catalog';
 import { hub } from '../../data/practice';
 export const getStaticPaths = () => cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
@@ -111,6 +112,7 @@ function actLabel(filename: string) {
       </div>
     </aside>
   </div>
+  <CourtWorkflowSummary class="area pale"/>
 </Desk>
 <script>
   const viewer = document.querySelector<HTMLDetailsElement>('.case-pdf');

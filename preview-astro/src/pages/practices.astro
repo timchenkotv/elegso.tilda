@@ -2,7 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import PracticeCards from '../components/PracticeCards.astro';
-import TechnologyLink from '../components/TechnologyLink.astro';
+import CourtWorkflowSummary from '../components/CourtWorkflowSummary.astro';
 ---
 
 <Desk
@@ -16,6 +16,7 @@ import TechnologyLink from '../components/TechnologyLink.astro';
     compact
   />
   <section class="area">
-    <h2 class="section-title panel-head">Направления работы</h2><PracticeCards /><TechnologyLink/>
-  </section></Desk
->
+    <h2 class="section-title panel-head">Направления работы</h2><PracticeCards />
+  </section>
+  <CourtWorkflowSummary class="area pale"/>
+</Desk>

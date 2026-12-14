@@ -2,7 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
-import TechnologyLink from '../../components/TechnologyLink.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import SourceSections from '../../components/SourceSections.astro';
 import originals from '../../../../content/site-pages.json';
 import Situations from '../../components/Situations.astro';
@@ -60,27 +60,7 @@ const original = originals.pages.find(p=>p.route===hub)!;
   </section>
   <CaseCards id="cases" items={leasingCases}
     description="Что потребовала другая сторона, какие доводы сработали и что решил суд."/>
-  <section class="area pale" id="approach">
-    <div class="section-head"><h2 class="section-title">От документов к правовой позиции</h2></div><div
-      class="steps"
-    >
-      {
-        [
-          ['layers', 'Анализ', 'Сверяем договор, уведомления и реальные платежи.'],
-          ['target', 'Стратегия', 'Сравниваем варианты для денег и работающей техники.'],
-          ['shield', 'Защита', 'Ведём переговоры, судебный спор и исполнение.'],
-        ].map(([icon, title, p]) => (
-          <div class="step">
-            <>
-              <Icon name={icon} />
-              <h3>{title}</h3>
-              <p>{p}</p>
-            </>
-          </div>
-        ))
-      }
-    </div><TechnologyLink/>
-  </section>
+  <CourtWorkflowSummary id="approach" class="area pale"/>
   <section class="area" id="prices">
     <div class="content-columns">
       <div>

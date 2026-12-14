@@ -2,6 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import { articles, leasingArticles, articleUrl } from '../../data/catalog';
 const general = Astro.url.pathname === '/articles/';
 const entries = general ? articles : leasingArticles;
@@ -35,8 +36,8 @@ const entries = general ? articles : leasingArticles;
     </div>
   </section>
   {general && <section class="area pale"><h2 class="section-title">Сначала факты. Затем выводы.</h2><p class="body-copy more-link">Опираемся на документы, разъяснения Верховного суда и официальные источники. В конце каждого разбора приведены документы для проверки и ссылки на правовые источники.</p><a class="text-link more-link" href="/team/">Наша команда <Icon name="arrow" size={16}/></a></section>}
-  </Desk
->
+  <CourtWorkflowSummary/>
+</Desk>
 
 <script>
   const filter = document.querySelector<HTMLElement>('.article-filter')!;

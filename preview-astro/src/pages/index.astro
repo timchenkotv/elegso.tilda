@@ -2,7 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
-import TechnologyLink from '../components/TechnologyLink.astro';
+import CourtWorkflowSummary from '../components/CourtWorkflowSummary.astro';
 import CaseCards from '../components/CaseCards.astro';
 import PracticeCards from '../components/PracticeCards.astro';
 import SourceSections from '../components/SourceSections.astro';
@@ -17,7 +17,8 @@ import { homeSource, companyMission } from '../data/company';
     secondary={{url:'#practices',label:'Выбрать практику'}}/></div>
   <section class="area" id="practices"><div class="section-head"><h2 class="section-title">Выберите вашу задачу.</h2><a class="text-link" href={practicesPage.url}>Все практики <Icon name="arrow" size={16}/></a></div><PracticeCards/></section>
   <CaseCards id="experience" items={cases} pale/>
-  <section class="area company-split" id="company"><div><p class="label">О компании</p><h2 class="section-title">Опора для тех, кто ведёт бизнес в сложной реальности</h2><div class="row-links more-link"><a class="btn secondary" href="/about/">О компании</a><a class="text-link" href="/team/#timchenko">Руководитель и команда <Icon name="arrow" size={16}/></a></div><TechnologyLink/></div><div class="mission-note"><h3>{companyMission.title}</h3><p>{companyMission.text}</p><a href={missionPage.url} class="text-link">{missionPage.label} <Icon name="arrow" size={16}/></a></div></section>
+  <CourtWorkflowSummary/>
+  <section class="area company-split" id="company"><div><p class="label">О компании</p><h2 class="section-title">Опора для тех, кто ведёт бизнес в сложной реальности</h2><div class="row-links more-link"><a class="btn secondary" href="/about/">О компании</a><a class="text-link" href="/team/#timchenko">Руководитель и команда <Icon name="arrow" size={16}/></a></div></div><div class="mission-note"><h3>{companyMission.title}</h3><p>{companyMission.text}</p><a href={missionPage.url} class="text-link">{missionPage.label} <Icon name="arrow" size={16}/></a></div></section>
   <section class="area pale" id="publications"><div class="section-head"><h2 class="section-title">Статьи и практика</h2><a class="text-link" href={articleIndex.url}>Все публикации <Icon name="arrow" size={16}/></a></div><div class="case-cards">{articles.filter(a => ['customer-refuses-to-sign-act','leasing-lawyer-when-to-contact','messenger-correspondence-preservation'].includes(a.slug)).map(a=><a class="case-card" href={articleUrl(a.slug)}><small>{a.category}</small><h3>{a.title}</h3><Icon name="arrow" size={16}/><p>{a.description}</p></a>)}</div></section>
   <section class="area stack"><details class="panel disclosure"><summary>Услуги, этапы работы и стоимость</summary><div class="stack"><SourceSections page={homeSource}/></div></details></section>
 </Desk>

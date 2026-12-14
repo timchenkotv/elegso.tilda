@@ -1,5 +1,5 @@
 ---
-import { departments, stages } from '../data/legal-technology';
+import { departments, stages, workflowInput, workflowOutcome } from '../data/legal-technology';
 
 interface Props { detailsPath?: string }
 const { detailsPath = '' } = Astro.props;
@@ -53,11 +53,11 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
       </g>)}
       <g class="boundary-heading">
         <rect class="boundary-frame" x="-96" y="188" width="222" height="184" rx="8"/>
-        <text x="-82" y="214">От клиента</text>
+        <text x="-82" y="214">{workflowInput.sender}</text>
         <rect class="boundary-row goal-row" x="-82" y="235" width="194" height="50" rx="5"/>
-        <text class="goal-label" x="-70" y="266">Цель клиента</text>
+        <text class="goal-label" x="-70" y="266">{workflowInput.goal}</text>
         <rect class="boundary-row" x="-82" y="302" width="194" height="55" rx="5"/>
-        <text x="-70" y="325"><tspan x="-70">Обращение</tspan><tspan x="-70" dy="20">и документы</tspan></text>
+        <text x="-70" y="325"><tspan x="-70">{workflowInput.documents[0]}</tspan><tspan x="-70" dy="20">{workflowInput.documents[1]}</tspan></text>
       </g>
       <g class="wires control">
         <title>Цель клиента входит в общие условия работы на каждом этапе</title>
@@ -156,9 +156,9 @@ const colors = { handoff: '#26559b', control: '#93621e', request: '#4556ae', fee
       </g>
       <g class="boundary-heading" id="case-outcomes">
         <rect class="boundary-frame" x="1258" y="334" width="224" height="499" rx="8"/>
-        <text x="1272" y="364">Исход дела</text>
+        <text x="1272" y="364">{workflowOutcome.title}</text>
         <rect class="boundary-row" x="1272" y="380" width="196" height="438" rx="5"/>
-        <text x="1283" y="407">Судебный акт</text>
+        <text x="1283" y="407">{workflowOutcome.document}</text>
         <foreignObject x="1283" y="422" width="174" height="384"><div class="diagram-outcomes">
           <strong>Примеры исходов</strong>
           <ul class="outcome-list">{outcomes.map(item => <li>{item}</li>)}</ul>

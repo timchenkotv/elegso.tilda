@@ -4,6 +4,11 @@ export const departments = {
   litigation: { name: 'Отдел судебного процессинга', person: 'Юлия Присягина', profile: 'prisyagina' },
 };
 
+export const workflowInput = {
+  sender: 'От клиента', goal: 'Цель клиента', documents: ['Обращение', 'и документы'],
+} as const;
+export const workflowOutcome = { title: 'Исход дела', document: 'Судебный акт' };
+
 export const stages = [
   {
     id: 'coordination', code: 'A1', short: 'Координация', lines: ['Обработать', 'обращение'], icon: 'team',

@@ -1,6 +1,7 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
+import CourtWorkflowSummary from '../components/CourtWorkflowSummary.astro';
 import SourceSections from '../components/SourceSections.astro';
 import originals from '../../../content/site-pages.json';
 import { balanceTitle } from '../data/practice';
@@ -20,6 +21,7 @@ const original = originals.pages.find(p=>p.route===Astro.url.pathname)!;
     <noscript><p>Включите JavaScript, чтобы пересчитать введённые значения.</p></noscript>
   </section>
   <section class="area"><details class="panel disclosure"><summary>Калькулятор сальдо лизинга — пояснения к расчёту</summary><div class="stack"><h2 class="panel-head">Калькулятор сальдо встречных обязательств</h2><SourceSections page={original} occupied={["rec1164640016"]}/></div></details></section>
+  <CourtWorkflowSummary class="area pale"/>
 </Desk>
 <script>
   import '../../../www/assets/lease-balance-calculator.js';

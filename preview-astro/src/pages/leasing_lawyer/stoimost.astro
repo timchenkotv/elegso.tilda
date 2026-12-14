@@ -2,6 +2,7 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import { prices } from '../../data/catalog';
 ---
 
@@ -33,5 +34,6 @@ import { prices } from '../../data/catalog';
         Расскажите о споре. Поможем выбрать нужный формат работы.
       </p><a class="btn" href="#contact">Обсудить задачу <Icon name="external" size={16} /></a>
     </aside>
-  </div></Desk
->
+  </div>
+  <CourtWorkflowSummary class="area pale"/>
+</Desk>

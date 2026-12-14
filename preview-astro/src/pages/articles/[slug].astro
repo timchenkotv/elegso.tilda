@@ -2,6 +2,8 @@
 import Desk from '../../layouts/Desk.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
+import { isCourtService } from '../../data/navigation';
 import publicationList from '../../../../config/publications.json';
 import { articles, leasingArticles, libraryUrl, articleUrl } from '../../data/catalog';
 import { balanceTitle, balanceUrl, siteHref } from '../../data/practice';
@@ -100,6 +102,7 @@ function adjust(html: string) {
       <section class="panel"><h2 class="panel-head">Связанные материалы</h2><div class="link-list">{relatedArticles.map(item => <a href={articleUrl(item.slug)}><span>{item.title}<small class="source-note">{item.description}</small></span><Icon name="arrow" size={16}/></a>)}</div></section>
     </aside>
   </div>
+  {a.relatedServices.some(service => isCourtService(service.url)) && <CourtWorkflowSummary class="area pale"/>}
 </Desk>
 
 <script>

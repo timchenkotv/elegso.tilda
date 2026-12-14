@@ -2,6 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Icon from './Icon.astro';
 import TechnologyLink from './TechnologyLink.astro';
+import CourtWorkflowSummary from './CourtWorkflowSummary.astro';
 import Hero from './Hero.astro';
 import SourceSections from './SourceSections.astro';
 import originals from '../../../content/site-pages.json';
@@ -18,10 +19,13 @@ import {
   type Topic,
 } from '../data/practice';
 import { matchesFor, articleUrl, articles } from '../data/catalog';
+import { isCourtService } from '../data/navigation';
 interface Props {
   topic: Topic;
 }
 const { topic: t } = Astro.props;
+const court = isCourtService(pathFor(t));
+const Actions = court ? 'details' : 'div';
 const indexedHeading = t.old ? ({
   '/contract_modification/': ['Изменение договора', 'лизинга'],
   '/reduction_of_the_penalty_amount/': ['Снижение неустойки', 'и начисленных штрафов'],
@@ -70,7 +74,10 @@ const reading = articles.filter(a => a.slug === t.article || (t.slug==='rastorzh
         </ul>
       </section>
       <section class="panel" id="steps">
-        <h2 class="panel-head">Как проходит работа</h2><ul class="detail-list">
+        {court ? <CourtWorkflowSummary class=""/> : <h2 class="panel-head">Как проходит работа</h2>}
+        <Actions class:list={{disclosure: court}}>
+          {court && <summary>Что делаем в вашей ситуации</summary>}
+          <ul class="detail-list">
           {
             t.actions.map(([label, desc], i) => (
               <li>
@@ -86,7 +93,9 @@ const reading = articles.filter(a => a.slug === t.article || (t.slug==='rastorzh
               </li>
             ))
           }
-        </ul><TechnologyLink/>
+          </ul>
+        </Actions>
+        {!court && <TechnologyLink/>}
       </section>
     </div><aside class="stack">
       <div class="callout">

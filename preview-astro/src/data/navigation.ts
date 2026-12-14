@@ -51,6 +51,18 @@ export const practices: Practice[] = [
   ]},
 ];
 
+// Routine transaction work has its own process. Disputed contract termination can reach court.
+const nonCourtServices = new Set([
+  '/contract_drafting_service/', '/drafting_an_agreement/', '/international_contracts/',
+  hub + 'pereustupka/', hub + 'izmenenie-grafika/',
+]);
+
+export function isCourtService(url: string) {
+  const route = siteHref(url);
+  const practice = practiceFor(route);
+  return !!practice && practice.url !== '/recruitment/' && !nonCourtServices.has(route);
+}
+
 export function practiceFor(url: string) {
   return practices.find(p => p.url === url || p.children.some(c => c.url === url)) ||
     (url.startsWith(hub) || url === balanceUrl || url.startsWith('/calc_nst/') || topics.some(t => t.old === url) ? practices[0] : undefined);

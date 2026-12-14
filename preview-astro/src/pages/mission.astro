@@ -2,7 +2,7 @@
 import Desk from '../layouts/Desk.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
-import TechnologyLink from '../components/TechnologyLink.astro';
+import CourtWorkflowSummary from '../components/CourtWorkflowSummary.astro';
 import { missionSource, missionSections, companyGoal, companyMission } from '../data/company';
 const other = missionSections.filter(s=>s!==companyMission && s!==companyGoal);
 ---
@@ -10,6 +10,7 @@ const other = missionSections.filter(s=>s!==companyMission && s!==companyGoal);
   <Hero title="Глобальная цель" accent="компании" eyebrow="О компании" compact/>
   <section class="area company-split"><div id={companyGoal.id}><p class="label">{companyGoal.title}</p><h2 class="section-title">Реальные намерения и действия сторон важнее формальностей</h2><p class="body-copy">{companyGoal.text}</p></div><div class="mission-note" id={companyMission.id}><h2>{companyMission.title}</h2><p>{companyMission.text}</p></div></section>
   <div class="area pale stack"><h2 class="section-title" id="approach">Принципы нашей работы.</h2>{other.map(s=><section class="panel" id={s.id}><h2 class="panel-head">{s.title}</h2><p class="body-copy">{s.text}</p></section>)}
-    <div class="row-links"><a href="/cases/" class="btn primary">Успешный опыт <Icon name="arrow" size={16}/></a><a href="/team/" class="btn secondary">Команда ЭЛЕГСО</a><TechnologyLink/></div>
+    <div class="row-links"><a href="/cases/" class="btn primary">Успешный опыт <Icon name="arrow" size={16}/></a><a href="/team/" class="btn secondary">Команда ЭЛЕГСО</a></div>
   </div>
+  <CourtWorkflowSummary/>
 </Desk>

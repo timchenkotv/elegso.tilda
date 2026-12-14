@@ -2,8 +2,9 @@
 import originals from '../../../content/site-pages.json';
 import { siteHref } from '../data/practice';
 import TechnologyLink from './TechnologyLink.astro';
-interface Props { page: (typeof originals.pages)[number]; occupied?: string[] }
-const {page, occupied = []} = Astro.props;
+import CourtWorkflowSummary from './CourtWorkflowSummary.astro';
+interface Props { page: (typeof originals.pages)[number]; occupied?: string[]; showCourtWorkflow?: boolean; }
+const {page, occupied = [], showCourtWorkflow = false} = Astro.props;
 function target(value: string) {
   if (value.startsWith('#popup:')) return '#' + value.slice(7);
   if (value === '#send_a_request') return '#contact';
@@ -19,11 +20,17 @@ const sections = page.records.flatMap((record,index) => {
   const title = record.type==='997' ? (page.route==='/leasing_lawyer/' ? 'Знаем логику спора. Видим экономику сделки.' : 'Правовая позиция начинается с анализа.') : before?.type==='795' ? before.title : record.title;
   return [{record, title, anchor:record.popupHook ? target(record.popupHook).slice(1) : record.id}];
 });
+const workflowRecord = showCourtWorkflow ? sections.find(s => s.record.type === '576')?.record : undefined;
 ---
-{sections.map(({record:r,title,anchor})=><section class="panel source-section" id={occupied.includes(anchor) ? anchor+"-details" : anchor}>
-  <h2 class="panel-head">{title}</h2>
+{sections.map(({record:r,title,anchor})=>{
+  const isWorkflow = r === workflowRecord;
+  const Items = isWorkflow ? 'details' : 'div';
+  return <section class="panel source-section" id={occupied.includes(anchor) ? anchor+"-details" : anchor}>
+  {isWorkflow ? <CourtWorkflowSummary class=""/> : <h2 class="panel-head">{title}</h2>}
   {r.type==='997' && <div class="body-copy" set:html={rich(page.hero.intro.html)}/>}
-  {r.items?.length ? <div class="source-items">{r.items.map(item=>{
+  {r.items?.length ? <Items class:list={['source-items', {disclosure: isWorkflow}]}>
+    {isWorkflow && <summary><h3>{title}</h3></summary>}
+    {r.items.map(item=>{
     const heading = item.fields.find(f=>f.kind==='subheading'||f.kind==='heading');
     const question = r.type==='665' ? item.fields.find(f=>f.kind==='body') : undefined;
     const price = item.fields.find(f=>f.kind==='price');
@@ -35,6 +42,8 @@ const sections = page.records.flatMap((record,index) => {
         {destination && <a class="text-link" href={destination}>{item.title} →</a>}
       </div>
     </details>;
-  })}</div> : r.fields.filter(f=>f.kind==='body').map(f=><div class="body-copy" set:html={rich(f.html)}/>)}
-  {/этапы (нашей )?работы/i.test(title) && <TechnologyLink/>}
-</section>)}
+  })}</Items> : r.fields.filter(f=>f.kind==='body').map(f=><div class="body-copy" set:html={rich(f.html)}/>)}
+  {!showCourtWorkflow && /этапы (нашей )?работы/i.test(title) && <TechnologyLink/>}
+</section>;
+})}
+{showCourtWorkflow && !workflowRecord && <CourtWorkflowSummary class="panel"/>}

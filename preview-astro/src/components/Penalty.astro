@@ -1,6 +1,7 @@
 ---
 import Desk from '../layouts/Desk.astro';
 import Hero from './Hero.astro';
+import CourtWorkflowSummary from './CourtWorkflowSummary.astro';
 import Grid from './LedgerGrid.astro';
 import Icon from './Icon.astro';
 import { dial, penaltyTitle, phone } from '../data/practice';
@@ -79,4 +80,5 @@ import '../styles/penalty.css';
     else if (window.ELEGSO?.getSessionId) start();
     else document.addEventListener('DOMContentLoaded', start, {once:true});
   </script>
+  <CourtWorkflowSummary class="area pale"/>
 </Desk>
