@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
 import TaxSituations from '../../components/TaxSituations.astro';
 import { cases, caseUrl } from '../../data/catalog';
-import { taxLinks, taxTopics, type TaxTopic } from '../../data/tax-links';
+import { taxLinks, taxTopics, vatCase, type TaxTopic } from '../../data/tax-links';
 import { services } from '../../data/tax-services';
 
 export const getStaticPaths = () => taxTopics.map(key => ({
@@ -16,6 +16,7 @@ export const getStaticPaths = () => taxTopics.map(key => ({
 interface Props { topic: TaxTopic }
 const { topic } = Astro.props;
 const service = services[topic];
+const precedent = service.precedent;
 const current = taxLinks[topic];
 const isVat = topic === 'vat';
 const overview = isVat || topic === 'practice';
@@ -61,8 +62,14 @@ const entities = [
         <p class="label">Для разбора с юристом</p>
         <h2>Что подготовить</h2>
         <ul>{service.kit.map(text => <li><Icon name="check" size={17}/><span>{text}</span></li>)}</ul>
-        <p>Если срок истекает, позвоните нам до сбора всех документов. По дате получения требования или решения юрист определит, какие действия нужны сейчас, чтобы сохранить возможность судебной защиты.</p>
+        <p>Если срок истекает или уже прошёл, позвоните нам, даже если собраны не все документы. Проверим даты, определим, что можно сделать сейчас, и при наличии оснований попросим восстановить срок обжалования.</p>
         <a href="#contact" class="btn">Обсудить дело с юристом <Icon name="external" size={16}/></a>
+      </section>
+      <section class="panel court-finding">
+        <p class="label"><Icon name="scale" size={18}/> Судебная практика</p>
+        <h2 class="panel-head">{precedent.title}</h2>
+        <p>{precedent.text}</p>
+        <a class="source" href={precedent.source[1]} target="_blank" rel="noopener noreferrer">{precedent.source[0]} <Icon name="external" size={13}/></a>
       </section>
       <nav class="panel" aria-label="Связанные налоговые вопросы">
         <h2 class="panel-head">По теме спора</h2>
@@ -73,6 +80,14 @@ const entities = [
       </nav>
     </aside>
   </div>
+  {(overview || topic === 'assessment' || topic === 'court') && <section class="area tax-example tax-case-link">
+    <div>
+      <p class="label">Обзор Верховного Суда РФ · Дело № А40-32793/2017</p>
+      <h2 class="section-title">Две инспекции, один посредник и 79,47 млн ₽ НДС</h2>
+      <a class="text-link" href={vatCase.url}>Читать разбор дела <Icon name="arrow" size={17}/></a>
+    </div>
+    <p>Инспекции по-разному определили, кто контролировал посредника. Суд изучил условия оплаты, переписку и материалы обеих проверок. Доначисления по этому эпизоду удалось оспорить. Разбираем, какие доказательства изменили исход дела.</p>
+  </section>}
   {example && <section class="area tax-example">
     <div>
       <p class="label">Из практики ЭЛЕГСО · Дело № {example.case_number}</p>
@@ -106,6 +121,10 @@ const entities = [
   .analysis-list span { color: var(--blue); font: 400 1.25rem/1.45 var(--serif); }
   .analysis-list h3 { font: 500 1.12rem/1.4 var(--sans); margin-bottom: .35rem; }
   .analysis-list p, .tax-example > p { color: var(--muted); }
+  .court-finding { border-top: 3px solid var(--blue); font-size: .94rem; }
+  .court-finding .label { display: flex; align-items: center; gap: .5rem; }
+  .court-finding .source { display: inline-block; margin-top: .8rem; color: var(--blue-dark); font-size: .86rem; text-decoration: underline; text-underline-offset: .18em; }
+  .tax-case-link { border-bottom: 1px solid var(--line); }
   .callout ul { margin: 1.15rem 0; display: grid; gap: .8rem; }
   .callout li { display: flex; gap: .6rem; line-height: 1.4; }
   .callout li :global(svg) { margin-top: .17rem; color: #ffdc97; }

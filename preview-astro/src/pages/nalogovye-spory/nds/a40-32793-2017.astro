@@ -1,0 +1,108 @@
+---
+import Desk from '../../../layouts/Desk.astro';
+import Hero from '../../../components/Hero.astro';
+import Icon from '../../../components/Icon.astro';
+import CourtWorkflowSummary from '../../../components/CourtWorkflowSummary.astro';
+import { taxLinks, vatCase } from '../../../data/tax-links';
+import { reviewPoint } from '../../../data/tax-services';
+
+const title = 'Как компания оспорила 79,47 млн ₽ НДС по делу № А40-32793/2017';
+const description = 'Две инспекции по-разному оценили роль посредника. Разбираем, как суд проверил цену сделки, условия оплаты и основания доначисления НДС компании «Технохим».';
+const url = new URL(vatCase.url, Astro.site).href;
+const sources = [
+  ['Определение ВС РФ от 27.09.2018 № 305-КГ18-7133', 'https://legalacts.ru/sud/opredelenie-verkhovnogo-suda-rf-ot-27092018-n-305-kg18-7133-po-delu-n-a40-327932017/'],
+  ['Постановление Арбитражного суда Московского округа от 27.09.2019 № Ф05-360/2018', 'https://sudact.ru/arbitral/doc/TdtAaQP2tq5r/'],
+  reviewPoint(7, 15),
+];
+const article = {
+  '@type': 'Article', '@id': url + '#article', url, headline: title, description, inLanguage: 'ru-RU',
+  author: { '@id': new URL('/#organization', Astro.site).href }, mainEntityOfPage: { '@id': url + '#page' },
+  citation: sources.map(([,href]) => href),
+};
+const timeline = [
+  ['2017–2018', 'Первые три инстанции поддержали инспекцию. Компания обратилась в Верховный Суд РФ.'],
+  ['27 сентября 2018', 'Верховный Суд отменил судебные акты в части сделок с «ПромХимСнаб» и направил этот эпизод на новое рассмотрение.'],
+  ['21 марта 2019', 'Суд первой инстанции вновь отказал компании. Она подала апелляционную жалобу.'],
+  ['11 июня 2019', 'Апелляция признала решение ИФНС недействительным в части налогов, пеней и штрафа по спорному эпизоду.'],
+  ['27 сентября 2019', 'Суд округа оставил постановление апелляции в силе.'],
+];
+---
+<Desk title={title} description={description} crumb="Дело № А40-32793/2017" entities={[article]}>
+  <Hero title="Спор о НДС" accent="на 79,47 млн ₽" eyebrow="Судебная практика"
+    intro="Две инспекции проверяли одни и те же сделки. Почему их выводы разошлись и что помогло компании оспорить доначисления?">
+    <div slot="actions" class="hero-actions">
+      <a class="btn primary" href="#evidence">Что убедило суд <Icon name="down" size={16}/></a>
+      <a class="btn secondary" href="#contact">Обсудить свой спор <Icon name="external" size={16}/></a>
+    </div>
+  </Hero>
+  <article class="area pale content-columns case-analysis">
+    <div class="panel narrative">
+      <p class="label">Дело № А40-32793/2017 · НПФ «Технохим»</p>
+      <h2 class="section-title">Чью выручку обложили налогом?</h2>
+      <p>«Технохим» продавал присадку к бензину компании «ПромХимСнаб». Та перепродавала её конечному покупателю, «Электроснабсбыту», по более высокой цене. Инспекция № 27 по Москве сочла, что продавец контролировал посредника и оставлял у него часть своей выручки.</p>
+      <p>Из-за этого инспекция пересчитала налоги продавца с учётом наценки посредника. Главный вопрос спора состоял в том, мог ли «Технохим» распоряжаться этой выручкой и определять условия перепродажи.</p>
+      <div class="amounts">
+        <div><strong>79 473 043,06 ₽</strong><span>Доначисленный НДС</span></div>
+        <div><strong>88 303 381 ₽</strong><span>Налог на прибыль</span></div>
+      </div>
+      <p class="caption">Суммы по эпизоду с «ПромХимСнаб» без пеней и штрафа. В проверке были и другие эпизоды.</p>
+      <h2 id="evidence">Что изменило ход дела</h2>
+      <p>Инспекция № 10 по Москве проверяла конечного покупателя. По её материалам именно покупатель контролировал посредника. Верховный Суд указал, что суды оставили это противоречие без оценки. При повторном рассмотрении предстояло проверить, кто в действительности принимал коммерческие решения.</p>
+      <h3>Цена и условия оплаты</h3>
+      <p>«Технохим» предложил конечному покупателю цену 114 750 ₽ за тонну. Посредник предложил 114 500 ₽ и выиграл конкурс. В итоге покупатель заплатил посреднику 120 092 ₽ за тонну, причём авансом. Суд сопоставил предложения с реальными расчётами и увидел признаки согласованных действий покупателя и посредника.</p>
+      <h3>Деловая цель продавца</h3>
+      <p>После проигрыша в конкурсе у «Технохима» оставалась продукция для конкретного потребителя с ограниченным сроком годности. Посредник предложил увеличить объём закупки и платить в течение трёх–пяти дней. Продажа на этих условиях позволяла сократить расходы на хранение и риск потери выручки.</p>
+      <h3>Кто контролировал деньги</h3>
+      <p>Суд изучил переписку, банковские выписки, показания свидетелей и материалы второй проверки. Инспекция не доказала, что «Технохим» управлял счетами посредника, распоряжался его деньгами или участвовал в схеме покупателей.</p>
+      <div class="outcome">
+        <h2>Чем закончился спор</h2>
+        <p>Компания добилась отмены доначислений НДС и налога на прибыль, соответствующих пеней и штрафа по сделкам с «ПромХимСнаб». Решающим стало то, что суд проверил экономические интересы каждого участника и сопоставил результаты обеих проверок.</p>
+      </div>
+    </div>
+    <aside class="stack">
+      <section class="panel">
+        <h2 class="panel-head">Как менялись решения</h2>
+        <ol class="timeline">{timeline.map(([date,text]) => <li><strong>{date}</strong><p>{text}</p></li>)}</ol>
+      </section>
+      <section class="panel" id="sources">
+        <h2 class="panel-head">Судебные акты и обзор</h2>
+        <p>ЭЛЕГСО подготовила этот разбор по открытым материалам судебной практики.</p>
+        <div class="link-list">{sources.map(([label,href]) => <a href={href} target="_blank" rel="noopener noreferrer">{label} <Icon name="external" size={15}/></a>)}</div>
+      </section>
+    </aside>
+  </article>
+  <section class="area content-columns next">
+    <div>
+      <h2 class="section-title">Что проверить в вашем деле</h2>
+      <p>Если инспекция связывает вашу компанию с нарушениями контрагента, выясните, чем она подтверждает эту связь. Кто согласовал цену и сроки? Кто нёс расходы и коммерческие риски? Кому поступили деньги и кто мог ими распоряжаться?</p>
+      <p>Для договора подряда это могут показать сметы, переписка о дополнительных работах и акты приёмки. Для услуг — задания, отчёты и решения, которые вы приняли по результатам работы исполнителя.</p>
+    </div>
+    <nav class="panel" aria-label="Помощь в налоговом споре">
+      <h2 class="panel-head">Защита в арбитражном суде</h2>
+      <div class="link-list">{[taxLinks.vat,taxLinks.assessment,taxLinks.court].map(link => <a href={link.url}>{link.label}<Icon name="arrow" size={16}/></a>)}</div>
+    </nav>
+  </section>
+  <CourtWorkflowSummary class="area pale"/>
+</Desk>
+<style>
+  .case-analysis :is(p,li), .next p { line-height: 1.6; }
+  .narrative h2, .next h2 { font: 400 clamp(1.5rem,2.1vw,2.1rem)/1.2 var(--serif); letter-spacing: -.03em; }
+  .narrative > h2 { margin-top: 1.6rem; }
+  .narrative .label + h2 { margin-top: .65rem; }
+  .narrative h3 { margin-top: 1.25rem; font: 500 1.12rem/1.35 var(--sans); }
+  .narrative p:not(.label), .next p { color: var(--muted); margin-top: .7rem; }
+  .amounts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .7rem; margin-top: 1.3rem; }
+  .amounts div, .outcome { border-radius: 8px; padding: 1rem; background: #eff5ff; }
+  .amounts strong, .timeline strong { color: var(--blue-dark); font-weight: 500; }
+  .amounts strong { display: block; font-size: clamp(1.07rem,1.65vw,1.6rem); font-variant-numeric: tabular-nums; }
+  .amounts span, .caption { font-size: .87rem; }
+  .outcome { margin-top: 1.35rem; border-left: 3px solid var(--blue); }
+  .timeline { padding-left: .5rem; list-style: none; }
+  .timeline li { position: relative; padding: 0 0 1rem 1rem; border-left: 1px solid #a9bfde; font-size: .93rem; }
+  .timeline li:last-child { border: 0; padding-bottom: 0; }
+  .timeline li::before { content: ''; position: absolute; top: .5rem; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .timeline li:last-child::before { background: #208068; }
+  .next .panel-head { font: 500 1.2rem/1.3 var(--sans); }
+  .case-analysis :is(h2,h3,strong,a) { overflow-wrap: anywhere; }
+  #sources { font-size: .93rem; }
+</style>

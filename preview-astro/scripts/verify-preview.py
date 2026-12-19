@@ -89,6 +89,8 @@ def verify_workflow(body, route):
         section = wrappers[0].parent
         compact = [node for node in section.nodes() if "workflow-mini" in node.classes()]
         assert len(compact) == 1 and compact[0].parent is section, "Missing compact overview alongside the disclosure"
+        buttons = [node for node in compact[0].nodes() if node.tag == "button" and "workflow-open" in node.classes()]
+        assert len(buttons) == 6 and all(button.attrs["aria-controls"] == wrappers[0].attrs["id"] for button in buttons), "Every summary card must open the same diagram"
         labels = [node.plain() for node in compact[0].nodes() if node.tag == "strong" and "flow-stage" in node.parent.classes()]
         stages = [node for node in diagrams[0].nodes() if "stage" in node.classes()]
         assert labels == [" ".join(line.plain() for line in stage.nodes() if "block-action" in line.classes()) for stage in stages], "Overview and full diagram stages differ"
@@ -168,10 +170,11 @@ class Page(HTMLParser):
 
 TAX_ROOT = "/nalogovye-spory/"
 VAT = TAX_ROOT + "nds/"
+VAT_CASE = VAT + "a40-32793-2017/"
 
 
 def verify_tax_page(body, head, page, route):
-    assert "full-workflow" in page.ids and "documents" in page.ids, route
+    assert "full-workflow" in page.ids, route
     if route != TAX_ROOT:
         assert TAX_ROOT in page.ancestors
     if route.startswith(VAT) and route != VAT:
@@ -179,8 +182,19 @@ def verify_tax_page(body, head, page, route):
     main = next(node for node in body.nodes() if node.tag == "main")
     links = {node.attrs.get("href") for node in main.nodes() if node.tag == "a"}
     assert "#contact" in links, "Missing primary contact action"
+    if route == VAT_CASE:
+        article, = [entity for entity in head.entities if entity["@type"] == "Article"]
+        assert article["url"] == page.canonical and len(article["citation"]) >= 3
+        assert set(article["citation"]) <= links and VAT in links and "evidence" in page.ids
+        return
+    assert "documents" in page.ids, route
+    steps = next(node for node in main.nodes() if "analysis-list" in node.classes())
+    stages = [node.plain() for node in steps.nodes() if node.tag == "h3"]
+    assert len(stages) == 4 and "арбитражном суде" in stages[-1], "Missing court representation stage"
+    finding = next(node for node in main.nodes() if "court-finding" in node.classes())
+    assert any(n.tag == "a" and n.attrs["href"].startswith("https://") for n in finding.nodes()), "Missing court source"
     if route == VAT:
-        assert {VAT + p + "/" for p in ("trebovanie", "donachislenie", "vychet", "vozmeshchenie")} <= links
+        assert {VAT_CASE, *(VAT + p + "/" for p in ("trebovanie", "donachislenie", "vychet", "vozmeshchenie"))} <= links
     service, = [entity for entity in head.entities if entity["@type"] == "Service"]
     assert service["url"] == page.canonical
     faq, = [entity for entity in head.entities if entity["@type"] == "FAQPage"]
