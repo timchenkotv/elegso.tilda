@@ -18,6 +18,7 @@ interface Props {
   description: string;
   crumb?: string;
   parent?: { url: string; label: string };
+  entities?: Record<string, unknown>[];
 }
 const { title, description, crumb = title, parent } = Astro.props;
 const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : siteHref(Astro.url.pathname), Astro.site);
@@ -75,7 +76,7 @@ const trail = pageTrail(Astro.url.pathname, crumb, parent);
     <script is:inline defer src="/assets/legal-privacy-config.js" data-elegso-privacy-asset></script>
     <script is:inline defer src={privacyScript} data-elegso-privacy-asset></script>
     <link rel="icon" href={favicon}/>
-    <script type="application/ld+json" set:html={schemaText(pageSchema(canonical, searchTitle, descriptionText, trail, image, original?.entities))}/>
+    <script type="application/ld+json" set:html={schemaText(pageSchema(canonical, searchTitle, descriptionText, trail, image, original?.entities ?? Astro.props.entities))}/>
   </head>
   <body
     ><a class="skip" href="#main">Перейти к содержанию</a><Sidebar />

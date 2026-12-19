@@ -69,6 +69,7 @@ const { title, accent, intro, home = false, compact = false, eyebrow, scene = ar
       )
     }
     {intro && <p class="hero-intro">{intro}</p>}
+    <slot name="actions" />
     {
       home && (
         <div class="hero-actions">

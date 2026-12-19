@@ -1,0 +1,131 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import CourtWorkflowSummary from '../../components/CourtWorkflowSummary.astro';
+import TaxSituations from '../../components/TaxSituations.astro';
+import { cases, caseUrl } from '../../data/catalog';
+import { taxLinks, taxTopics, type TaxTopic } from '../../data/tax-links';
+import { services } from '../../data/tax-services';
+
+export const getStaticPaths = () => taxTopics.map(key => ({
+  params: { topic: taxLinks[key].url.slice(taxLinks.practice.url.length, -1) || undefined },
+  props: { topic: key },
+}));
+
+interface Props { topic: TaxTopic }
+const { topic } = Astro.props;
+const service = services[topic];
+const current = taxLinks[topic];
+const isVat = topic === 'vat';
+const overview = isVat || topic === 'practice';
+const related: Record<TaxTopic, TaxTopic[]> = {
+  practice: ['assessment', 'refund'], vat: ['collection', 'practice'],
+  request: ['deduction', 'act', 'assessment'], deduction: ['request', 'act', 'court'],
+  assessment: ['act', 'court', 'collection'], refund: ['deduction', 'court', 'collection'],
+  act: ['assessment', 'court', 'collection'], court: ['act', 'assessment', 'collection'],
+  collection: ['court', 'assessment', 'practice'],
+};
+const example = (overview || topic === 'deduction') && cases.find(item => item.case_number === 'А78-5051/2025');
+const url = new URL(current.url, Astro.site).href;
+const entities = [
+  { '@type': 'Service', '@id': url + '#service', url, name: service.title, description: service.description,
+    provider: { '@id': new URL('/#organization', Astro.site).href }, areaServed: 'Россия' },
+  { '@type': 'FAQPage', '@id': url + '#questions', mainEntity: service.faq.map(([name,text]) =>
+    ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+];
+---
+<Desk title={service.title} description={service.description} crumb={current.label} entities={entities}>
+  <div class="tax-cover">
+    <Hero title={service.heading} accent={service.accent} intro={service.intro}
+      eyebrow={isVat ? 'Налоговый юрист по НДС' : topic === 'practice' ? 'Защита компаний и ИП' : 'Налоговый юрист для бизнеса'}>
+      <div slot="actions" class="hero-actions">
+        <a class="btn primary" href="#contact">{service.cta} <Icon name="external" size={16}/></a>
+        <a class="btn secondary" href={overview ? '#situations' : '#documents'}>{overview ? 'Выбрать ситуацию' : 'Что подготовить'} <Icon name="down" size={16}/></a>
+      </div>
+    </Hero>
+  </div>
+  {overview && <TaxSituations vat={isVat}/>}
+  <div class="area pale content-columns tax-analysis">
+    <section class="panel" id="service">
+      <h2 class="section-title">{service.focus}</h2>
+      <p class="lead">{service.lead}</p>
+      <ol class="analysis-list">
+        {service.steps.map(([title, text], i) =>
+          <li><span aria-hidden="true">0{i+1}</span><div><h3>{title}</h3><p>{text}</p></div></li>
+        )}
+      </ol>
+    </section>
+    <aside class="stack">
+      <section class="callout" id="documents">
+        <p class="label">Для разбора с юристом</p>
+        <h2>Что подготовить</h2>
+        <ul>{service.kit.map(text => <li><Icon name="check" size={17}/><span>{text}</span></li>)}</ul>
+        <p>Если срок близко, позвоните нам уже сейчас. Назовите документ и дату получения. Юрист подскажет, что сделать в первую очередь.</p>
+        <a href="#contact" class="btn">Связаться с нами <Icon name="external" size={16}/></a>
+      </section>
+      <nav class="panel" aria-label="Связанные налоговые вопросы">
+        <h2 class="panel-head">По теме спора</h2>
+        <div class="link-list">
+          {related[topic].map(key => <a href={taxLinks[key].url}>{taxLinks[key].label}<Icon name="arrow" size={16}/></a>)}
+          {!overview && <a href={taxLinks.vat.url}>Все ситуации по НДС <Icon name="arrow" size={16}/></a>}
+        </div>
+      </nav>
+    </aside>
+  </div>
+  {example && <section class="area tax-example">
+    <div>
+      <p class="label">Из практики ЭЛЕГСО · Дело № {example.case_number}</p>
+      <h2 class="section-title">{example.title}</h2>
+      <a class="text-link" href={caseUrl(example.slug)}>Посмотреть дело и судебные акты <Icon name="arrow" size={17}/></a>
+    </div>
+    <p>{example.excerpt}</p>
+  </section>}
+  <CourtWorkflowSummary class="area pale"/>
+  <div class="area content-columns">
+    <section id="questions">
+      <h2 class="section-title panel-head">Вопросы и ответы</h2>
+      {service.faq.map(([question, answer]) => <details class="disclosure"><summary>{question}</summary><div>{answer}</div></details>)}
+    </section>
+    <aside class="panel">
+      <h2 class="panel-head">Правовая основа</h2>
+      <div class="link-list">
+        {service.sources.map(([name,href]) => <a href={href} target="_blank" rel="noopener noreferrer">{name} <Icon name="external" size={15}/></a>)}
+      </div>
+    </aside>
+  </div>
+</Desk>
+<style>
+  .tax-cover :global(.hero-copy h1) { text-wrap: balance; }
+  .tax-cover :global(.hero-intro) { font-size: clamp(1rem,1.22vw,1.22rem); line-height: 1.48; }
+  .tax-analysis .section-title, .tax-example .section-title { font: 400 clamp(1.48rem,2.05vw,2.2rem)/1.25 var(--serif); letter-spacing: -.035em; }
+  .lead { margin: 1rem 0 1.35rem; }
+  .analysis-list, .callout ul { list-style: none; padding: 0; }
+  .analysis-list li { border-top: 1px solid var(--line); display: flex; gap: 1rem; padding: 1.15rem 0; }
+  .analysis-list li:last-child { padding-bottom: 0; }
+  .analysis-list span { color: var(--blue); font: 400 1.25rem/1.45 var(--serif); }
+  .analysis-list h3 { font: 500 1.12rem/1.4 var(--sans); margin-bottom: .35rem; }
+  .analysis-list p, .tax-example > p { color: var(--muted); }
+  .callout ul { margin: 1.15rem 0; display: grid; gap: .8rem; }
+  .callout li { display: flex; gap: .6rem; line-height: 1.4; }
+  .callout li :global(svg) { margin-top: .17rem; color: #ffdc97; }
+  .tax-example { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(20px, 4vw, 64px); align-items: center; }
+  .tax-example h2 { margin: .8rem 0; }
+  @media (min-width:621px) and (max-width:1150px) {
+    .tax-cover :global(.page-hero) { --portrait-size: 85px; }
+    .tax-cover :global(.hero-copy h1) { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+  }
+  @media (max-width: 780px) {
+    .tax-example { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .tax-cover :global(.hero-copy h1) { font-size: clamp(1.4rem, 6.65vw, 2.3rem); max-width: 92%; }
+    .tax-cover :global(.hero-intro) { font-size: .91rem; max-width: 72%; }
+    .tax-cover :global(.eyebrow) { max-width: 68%; }
+    .tax-cover :global(.hero-scene) { height: 65%; }
+    .tax-cover :global(.hero-scene img) { mask-image: linear-gradient(#000 58%,transparent); }
+    .tax-cover .btn { flex: 1 1 9rem; text-align: center; }
+    .analysis-list li { gap: .7rem; }
+    .analysis-list span { font-size: 1.04rem; }
+  }
+</style>

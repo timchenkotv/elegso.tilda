@@ -166,6 +166,31 @@ class Page(HTMLParser):
             self.card_titles.append(data.strip())
 
 
+TAX_ROOT = "/nalogovye-spory/"
+VAT = TAX_ROOT + "nds/"
+
+
+def verify_tax_page(body, head, page, route):
+    assert "full-workflow" in page.ids and "documents" in page.ids, route
+    if route != TAX_ROOT:
+        assert TAX_ROOT in page.ancestors
+    if route.startswith(VAT) and route != VAT:
+        assert VAT in page.ancestors
+    main = next(node for node in body.nodes() if node.tag == "main")
+    links = {node.attrs.get("href") for node in main.nodes() if node.tag == "a"}
+    assert "#contact" in links, "Missing primary contact action"
+    if route == VAT:
+        assert {VAT + p + "/" for p in ("trebovanie", "donachislenie", "vychet", "vozmeshchenie")} <= links
+    service, = [entity for entity in head.entities if entity["@type"] == "Service"]
+    assert service["url"] == page.canonical
+    faq, = [entity for entity in head.entities if entity["@type"] == "FAQPage"]
+    questions = next(node for node in main.nodes() if node.attrs.get("id") == "questions")
+    visible = [node.plain() for node in questions.nodes() if node.tag == "details"]
+    assert len(visible) >= 3 and visible == [
+        item["name"] + " " + item["acceptedAnswer"]["text"] for item in faq["mainEntity"]
+    ], "Visible questions and FAQ data differ"
+
+
 def check():
     moves = json.loads((ROOT / "src/data/route-moves.json").read_text())
     originals = json.loads((ROOT / "src/data/published-seo.json").read_text())
@@ -222,6 +247,8 @@ def check():
             assert page.h1 == 1, "Page must have one main heading"
             assert page.canonical == ORIGIN + moves.get(route, route), "Incorrect canonical URL"
             assert page.current == 1, "Missing or repeated current breadcrumb"
+            if route.startswith(TAX_ROOT):
+                verify_tax_page(body, head, page, route)
             if route != "/":
                 assert page.ancestors and page.ancestors[0] == "/", "Breadcrumb must begin at home"
             assert len(set(page.ancestors)) == len(page.ancestors) and route not in page.ancestors
@@ -278,6 +305,10 @@ def check():
     urls = {node.text for node in ET.parse(DIST / "sitemap.xml").iterfind(".//{*}loc")}
     assert all(url.startswith(ORIGIN + "/") for url in urls), "Sitemap host mismatch"
     indexed = {urlparse(url).path for url in urls}
+    tax_pages = {path for path in pages if path.startswith(TAX_ROOT)}
+    assert {TAX_ROOT, VAT, TAX_ROOT + "vozrazheniya-na-akt/", TAX_ROOT + "obzhalovanie-resheniya-ifns/",
+            TAX_ROOT + "vzyskanie/"} <= tax_pages <= indexed
+    assert tax_pages <= set(pages["/search/"].links), "Missing tax search pages"
     technology = "/legal-technology/"
     research = technology + "research/"
     assert {technology, research} <= indexed, "Missing public technology pages"

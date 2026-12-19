@@ -45,7 +45,7 @@ export const searchPages = [
   { label:'Главная ЭЛЕГСО', url:'/', scope:'Компания', hint:'юридическое сопровождение бизнеса' },
   ...[companyPage, missionPage, articleIndex].map(p => ({...p, scope:'Компания', hint:p.label})),
   ...practices.filter(p => p.url !== hub).flatMap(p => [p,...p.children].map(item => ({
-    label:item.label, url:item.url, scope:p.label, hint:p.description,
+    label:item.label, url:item.url, scope:p.label, hint:item.hint ?? p.description,
   }))),
   { label: 'Юрист по лизингу', url: hub, scope: 'Практика', hint: 'лизинговые споры главная' },
   ...topics.map((t) => ({ label: t.question, url: pathFor(t), scope: t.menu, hint: t.intro })),

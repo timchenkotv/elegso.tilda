@@ -2,8 +2,9 @@
 import PracticeOverview from '../components/PracticeOverview.astro';
 import { practices } from '../data/navigation';
 import { hub } from '../data/practice';
+import { taxPractice } from '../data/tax-links';
 export const getStaticPaths = () => practices
-  .filter(p => p.url !== hub && p.url !== '/recruitment/')
+  .filter(p => p.url !== hub && p.url !== '/recruitment/' && p !== taxPractice)
   .flatMap(p => [p,...p.children].map(page => ({ params:{legacy:page.url.split('/')[1]}, props:{page, practice:p} })));
 const { page, practice } = Astro.props;
 ---

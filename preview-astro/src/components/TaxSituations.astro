@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import { taxLinks, type TaxTopic } from '../data/tax-links';
+
+interface Props { vat: boolean }
+const { vat } = Astro.props;
+const choices: [TaxTopic, string, string, string][] = vat ? [
+  ['request', 'file', 'Ответ на требование по НДС', 'Сверим декларацию с приложением к требованию и подготовим пояснения по каждой строке.'],
+  ['deduction', 'split', 'Снимают вычет из-за поставщика', 'Проверим разрыв по НДС и соберём доказательства поставки или выполнения работ.'],
+  ['assessment', 'calc', 'Доначислили НДС, пени и штраф', 'Пересчитаем сумму по кварталам и определим, что можно оспорить.'],
+  ['act', 'docs', 'Получили акт проверки', 'Подготовим возражения и представим доказательства до решения инспекции.'],
+  ['refund', 'wallet', 'Отказали в возмещении НДС', 'Проверим оба решения по камеральной проверке и сумму к возмещению.'],
+  ['court', 'scale', 'Нужно оспорить решение ИФНС', 'Подадим жалобу в УФНС и защитим ваши интересы в арбитражном суде.'],
+] : [
+  ['vat', 'percent', 'Требования и доначисления НДС', 'От первых расхождений в декларации до спора о сумме налога.'],
+  ['request', 'file', 'Запросили пояснения по НДС', 'Срок ответа, коды расхождений и документы по сделкам.'],
+  ['deduction', 'split', 'Оспаривают вычет НДС', 'Претензии к поставщику и разрывы в цепочке сделок.'],
+  ['act', 'docs', 'Составили акт проверки', 'Возражения на акт камеральной или выездной проверки.'],
+  ['court', 'scale', 'Вынесли решение по проверке', 'Обжалование в УФНС и представительство в арбитражном суде.'],
+  ['collection', 'wallet', 'Взыскивают задолженность', 'Сальдо ЕНС, списание денег со счёта и обеспечительные меры.'],
+];
+---
+<section class="area" id="situations" aria-labelledby="tax-situations-title">
+  <div class="section-head">
+    <h2 class="section-title" id="tax-situations-title">{vat ? 'В чём нужна помощь по НДС?' : 'С чем столкнулась ваша компания?'}</h2>
+  </div>
+  <div class="card-grid tax-choices">
+    {choices.map(([key, icon, title, summary]) =>
+      <a href={taxLinks[key].url} class="resource-card">
+        <Icon name={icon}/><span><strong>{title}</strong><small>{summary}</small></span><Icon name="arrow" size={16}/>
+      </a>
+    )}
+  </div>
+  {vat && <div class="timing">
+    <div><Icon name="calendar" size={26}/><strong>5 рабочих дней</strong></div>
+    <p>Таков общий срок для пояснений по пункту 3 статьи 88 НК РФ. Отсчёт начинается на следующий день после получения требования.
+      Для документов действуют другие сроки. Если инспекция требует уплатить долг, <a href={taxLinks.collection.url}>проверьте основания взыскания</a>.</p>
+  </div>}
+</section>
+<style>
+  .tax-choices .resource-card { padding: clamp(14px, 1.5vw, 24px); grid-template-columns: 30px 1fr 16px; align-items: start; }
+  .tax-choices .resource-card:first-child { background: linear-gradient(120deg,#f4f8ff,#eaf1ff); border-color: #91abe0; }
+  .tax-choices .resource-card:hover { border-color: var(--blue); }
+  .tax-choices small { font-size: .89rem; margin-top: .45rem; }
+  .timing { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; padding: 1rem 1.25rem;
+    border-radius: 8px; background: #fff8ec; color: #57431e; font-size: .93rem; }
+  .timing div { display: flex; align-items: center; gap: .65rem; flex: none; font-size: 1.13rem; }
+  .timing a { text-decoration: underline; text-underline-offset: .15em; }
+  @media (max-width: 720px) {
+    .timing { display: grid; gap: .55rem; padding: 1rem; }
+    .tax-choices { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+    .tax-choices small { font-size: .84rem; margin-top: .28rem; }
+  }
+</style>

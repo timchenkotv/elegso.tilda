@@ -9,6 +9,7 @@ import base from '../../../content/site-pages.json';
 import expanded from '../../../content/new-service-pages.json';
 import { siteHref } from '../data/practice';
 import { isCourtService, type Practice, type SiteLink } from '../data/navigation';
+import { taxLinks } from '../data/tax-links';
 interface Props { page:SiteLink; practice:Practice }
 const {page, practice} = Astro.props;
 const original = base.pages.find(p=>p.route===page.url);
@@ -55,6 +56,7 @@ const workflowSection = service?.sections.find(s => ['workflow', 'project', 'del
     <aside class="stack">
       {service && <nav class="panel" aria-label="Содержание страницы"><h2 class="panel-head">На этой странице</h2><div class="link-list">{service.sections.map(s=><a href={'#'+s.id}>{s.title}<Icon name="down" size={15}/></a>)}{court && <a href="#how-we-work">Как мы работаем<Icon name="down" size={15}/></a>}</div></nav>}
       <nav class="panel" aria-label="Связанные разделы"><h2 class="panel-head">Связанные разделы</h2><div class="link-list">
+        {page.url === '/arbitration_lawyer/' && <a href={taxLinks.practice.url}>Споры с налоговой инспекцией<Icon name="arrow" size={16}/></a>}
         {page.url!==practice.url && <a href={practice.url}>{practice.label}<Icon name="arrow" size={16}/></a>}
         {(service ? service.relatedLinks.filter(s=>s.url!==page.url&&s.url!==practice.url && !(page.url===practice.url && siblings.some(p=>p.url===s.url))) : page.url===practice.url?[]:siblings.map(p=>({url:p.url,title:p.label}))).map(s=><a href={siteHref(s.url)}>{s.title}<Icon name="arrow" size={16}/></a>)}
         <a href="/practices/">Все практики<Icon name="arrow" size={16}/></a>

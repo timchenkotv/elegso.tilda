@@ -1,7 +1,8 @@
 import { balanceTitle, balanceUrl, hub, siteHref, penaltyTitle, penaltyUrl, topics } from './practice';
 import legal from './published-documents.json';
+import { taxLinks, taxPractice } from './tax-links';
 
-export interface SiteLink { url: string; label: string }
+export interface SiteLink { url: string; label: string; hint?: string }
 export interface Practice extends SiteLink {
   icon: string;
   description: string;
@@ -27,6 +28,7 @@ export const practices: Practice[] = [
     link('/appeal_of_judicial_acts/', 'Обжалование судебных актов'), link('/cancellation_of_the_court_order/', 'Отмена судебного приказа'),
     link('/judicial_protection/', 'Судебная защита'), link('/trial_lawyer/', 'Юрист в арбитражный суд'),
   ]},
+  taxPractice,
   {...link('/contract_drafting_service/', 'Договорная работа'), icon:'file', description:'Составить договор, проверить условия сделки или прекратить обязательства.', children:[
     link('/drafting_an_agreement/', 'Составление договора'), link('/termination_and_restoration_of_contracts/', 'Расторжение и восстановление договоров'),
   ]},
@@ -76,6 +78,7 @@ export function pageTrail(url: string, label: string, parent?: SiteLink): SiteLi
     const trail = [homePage, practicesPage];
     if (url === practice.url) return [...trail, practice];
     trail.push(practice);
+    if (url.startsWith(taxLinks.vat.url) && url !== taxLinks.vat.url) trail.push(taxLinks.vat);
     if (url === '/calc_nst/instruction/') trail.push(link(penaltyUrl, penaltyTitle));
     if (url === balanceUrl) last.label = balanceTitle;
     if (url === penaltyUrl || url === '/calc_nst/') last.label = penaltyTitle;
