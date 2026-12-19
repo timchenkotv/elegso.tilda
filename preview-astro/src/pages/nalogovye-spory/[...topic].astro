@@ -21,7 +21,7 @@ const isVat = topic === 'vat';
 const overview = isVat || topic === 'practice';
 const related: Record<TaxTopic, TaxTopic[]> = {
   practice: ['assessment', 'refund'], vat: ['collection', 'practice'],
-  request: ['deduction', 'act', 'assessment'], deduction: ['request', 'act', 'court'],
+  request: ['deduction', 'assessment', 'court'], deduction: ['request', 'act', 'court'],
   assessment: ['act', 'court', 'collection'], refund: ['deduction', 'court', 'collection'],
   act: ['assessment', 'court', 'collection'], court: ['act', 'assessment', 'collection'],
   collection: ['court', 'assessment', 'practice'],
@@ -38,7 +38,7 @@ const entities = [
 <Desk title={service.title} description={service.description} crumb={current.label} entities={entities}>
   <div class="tax-cover">
     <Hero title={service.heading} accent={service.accent} intro={service.intro}
-      eyebrow={isVat ? 'Налоговый юрист по НДС' : topic === 'practice' ? 'Защита компаний и ИП' : 'Налоговый юрист для бизнеса'}>
+      eyebrow={isVat ? 'Налоговый юрист по НДС' : topic === 'practice' ? 'Защита компаний и ИП' : 'Судебная защита бизнеса'}>
       <div slot="actions" class="hero-actions">
         <a class="btn primary" href="#contact">{service.cta} <Icon name="external" size={16}/></a>
         <a class="btn secondary" href={overview ? '#situations' : '#documents'}>{overview ? 'Выбрать ситуацию' : 'Что подготовить'} <Icon name="down" size={16}/></a>
@@ -61,8 +61,8 @@ const entities = [
         <p class="label">Для разбора с юристом</p>
         <h2>Что подготовить</h2>
         <ul>{service.kit.map(text => <li><Icon name="check" size={17}/><span>{text}</span></li>)}</ul>
-        <p>Если срок близко, позвоните нам уже сейчас. Назовите документ и дату получения. Юрист подскажет, что сделать в первую очередь.</p>
-        <a href="#contact" class="btn">Связаться с нами <Icon name="external" size={16}/></a>
+        <p>Если срок истекает, позвоните нам до сбора всех документов. По дате получения требования или решения юрист определит, какие действия нужны сейчас, чтобы сохранить возможность судебной защиты.</p>
+        <a href="#contact" class="btn">Обсудить дело с юристом <Icon name="external" size={16}/></a>
       </section>
       <nav class="panel" aria-label="Связанные налоговые вопросы">
         <h2 class="panel-head">По теме спора</h2>

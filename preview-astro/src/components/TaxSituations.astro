@@ -5,19 +5,19 @@ import { taxLinks, type TaxTopic } from '../data/tax-links';
 interface Props { vat: boolean }
 const { vat } = Astro.props;
 const choices: [TaxTopic, string, string, string][] = vat ? [
-  ['request', 'file', 'Ответ на требование по НДС', 'Сверим декларацию с приложением к требованию и подготовим пояснения по каждой строке.'],
-  ['deduction', 'split', 'Снимают вычет из-за поставщика', 'Проверим разрыв по НДС и соберём доказательства поставки или выполнения работ.'],
-  ['assessment', 'calc', 'Доначислили НДС, пени и штраф', 'Пересчитаем сумму по кварталам и определим, что можно оспорить.'],
-  ['act', 'docs', 'Получили акт проверки', 'Подготовим возражения и представим доказательства до решения инспекции.'],
-  ['refund', 'wallet', 'Отказали в возмещении НДС', 'Проверим оба решения по камеральной проверке и сумму к возмещению.'],
-  ['court', 'scale', 'Нужно оспорить решение ИФНС', 'Подадим жалобу в УФНС и защитим ваши интересы в арбитражном суде.'],
+  ['request', 'file', 'Ответ на требование по НДС', 'Уже при подготовке пояснений соберём доказательства для защиты вычета в суде.'],
+  ['deduction', 'split', 'Снимают вычет из-за поставщика', 'Покажем суду, кто исполнил договор и почему компания вправе принять НДС к вычету.'],
+  ['assessment', 'calc', 'Доначислили НДС, пени и штраф', 'Оспорим решение ИФНС в суде и обоснуем, на какую сумму следует снизить начисления.'],
+  ['act', 'docs', 'Получили акт проверки', 'Выявим слабые места в доводах инспекции и зафиксируем возражения для дальнейшей защиты.'],
+  ['refund', 'wallet', 'Отказали в возмещении НДС', 'Оспорим отказ в арбитражном суде и подтвердим расчёт суммы к возмещению.'],
+  ['court', 'scale', 'УФНС отклонило жалобу', 'Подадим заявление в арбитражный суд и представим ваши интересы в заседаниях.'],
 ] : [
-  ['vat', 'percent', 'Требования и доначисления НДС', 'От первых расхождений в декларации до спора о сумме налога.'],
-  ['request', 'file', 'Запросили пояснения по НДС', 'Срок ответа, коды расхождений и документы по сделкам.'],
-  ['deduction', 'split', 'Оспаривают вычет НДС', 'Претензии к поставщику и разрывы в цепочке сделок.'],
-  ['act', 'docs', 'Составили акт проверки', 'Возражения на акт камеральной или выездной проверки.'],
-  ['court', 'scale', 'Вынесли решение по проверке', 'Обжалование в УФНС и представительство в арбитражном суде.'],
-  ['collection', 'wallet', 'Взыскивают задолженность', 'Сальдо ЕНС, списание денег со счёта и обеспечительные меры.'],
+  ['vat', 'percent', 'Требования и доначисления НДС', 'Оспорим в арбитражном суде необоснованные доначисления налога и штрафы.'],
+  ['request', 'file', 'Запросили пояснения по НДС', 'Подготовим ответ и сохраним доказательства, которые могут понадобиться в суде.'],
+  ['deduction', 'split', 'Оспаривают вычет НДС', 'Защитим право на вычет, если инспекция предъявляет претензии к поставщику.'],
+  ['act', 'docs', 'Составили акт проверки', 'Проверим, подтверждают ли материалы проверки выводы инспекции по каждой сделке.'],
+  ['court', 'scale', 'Вынесли решение по проверке', 'Возьмём на себя обязательное обжалование и представим компанию в арбитражном суде.'],
+  ['collection', 'wallet', 'Взыскивают задолженность', 'Оспорим незаконное взыскание и оценим основания для обеспечительных мер.'],
 ];
 ---
 <section class="area" id="situations" aria-labelledby="tax-situations-title">
@@ -31,10 +31,10 @@ const choices: [TaxTopic, string, string, string][] = vat ? [
       </a>
     )}
   </div>
-  {vat && <div class="timing">
-    <div><Icon name="calendar" size={26}/><strong>5 рабочих дней</strong></div>
-    <p>Таков общий срок для пояснений по пункту 3 статьи 88 НК РФ. Отсчёт начинается на следующий день после получения требования.
-      Для документов действуют другие сроки. Если инспекция требует уплатить долг, <a href={taxLinks.collection.url}>проверьте основания взыскания</a>.</p>
+  {vat && <div class="court-note">
+    <div><Icon name="scale" size={26}/><strong>Когда идти в суд</strong></div>
+    <p>Если документы подтверждают вычет, а вышестоящий налоговый орган оставил доначисления в силе,
+      рекомендуем <a href={taxLinks.court.url}>оспорить решение ИФНС в арбитражном суде</a>. Суд самостоятельно оценит доказательства обеих сторон.</p>
   </div>}
 </section>
 <style>
@@ -42,12 +42,12 @@ const choices: [TaxTopic, string, string, string][] = vat ? [
   .tax-choices .resource-card:first-child { background: linear-gradient(120deg,#f4f8ff,#eaf1ff); border-color: #91abe0; }
   .tax-choices .resource-card:hover { border-color: var(--blue); }
   .tax-choices small { font-size: .89rem; margin-top: .45rem; }
-  .timing { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; padding: 1rem 1.25rem;
+  .court-note { display: flex; align-items: center; gap: 1.5rem; margin-top: 1rem; padding: 1rem 1.25rem;
     border-radius: 8px; background: #fff8ec; color: #57431e; font-size: .93rem; }
-  .timing div { display: flex; align-items: center; gap: .65rem; flex: none; font-size: 1.13rem; }
-  .timing a { text-decoration: underline; text-underline-offset: .15em; }
+  .court-note div { display: flex; align-items: center; gap: .65rem; flex: none; font-size: 1.13rem; }
+  .court-note a { text-decoration: underline; text-underline-offset: .15em; }
   @media (max-width: 720px) {
-    .timing { display: grid; gap: .55rem; padding: 1rem; }
+    .court-note { display: grid; gap: .55rem; padding: 1rem; }
     .tax-choices { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .tax-choices small { font-size: .84rem; margin-top: .28rem; }
   }

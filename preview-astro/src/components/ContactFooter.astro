@@ -9,7 +9,7 @@ const catalog = ["/cases/", hub+"praktika/"].includes(Astro.url.pathname);
 const historicalCaseLink = ['/contacts/','/mission/','/team/','/calculator_of_the_balance_of_counter_obligations_in_leasing/'].includes(Astro.url.pathname);
 const recruiting = Astro.url.pathname.startsWith('/recruitment/');
 const tax = Astro.url.pathname.startsWith(taxPractice.url);
-const contactHeading = tax ? 'Обсудим ваш вопрос с налоговой.' : recruiting ? 'Обсудим вашу вакансию.' : Astro.url.pathname.startsWith('/articles/') ? 'Нужна правовая оценка документов?' : catalog ? caseEditorial.contact.title : 'Обсудим вашу задачу.';
+const contactHeading = tax ? 'Обсудим перспективы спора в суде' : recruiting ? 'Обсудим вашу вакансию.' : Astro.url.pathname.startsWith('/articles/') ? 'Нужна правовая оценка документов?' : catalog ? caseEditorial.contact.title : 'Обсудим вашу задачу.';
 ---
 
 <footer>
@@ -20,7 +20,7 @@ const contactHeading = tax ? 'Обсудим ваш вопрос с налого
         <p class="eyebrow">{catalog ? caseEditorial.contact.label : 'Связаться с юристом'}</p>
         <h2 id="contact-title">{contactHeading}</h2>
         <p class="summary">
-          {tax ? 'Позвоните или напишите нам. Уточните, какой документ прислала инспекция, когда вы его получили и о какой сумме идёт речь. Юрист подскажет, что проверить прежде всего и как подготовиться к ответу.' : catalog ? caseEditorial.contact.intro : recruiting ? 'Расскажите, кого ищете, какие задачи предстоит решать и в какой срок нужен сотрудник.' : leasing ? 'Расскажите, из-за чего возник спор с лизингодателем. Если у вас есть договор или расчёт спорной суммы, приложите их к письму. Юрист подскажет, с чего начать.' : 'Позвоните или напишите нам. Расскажите, что произошло и чего вы хотите добиться. Мы подскажем, с чего начать и какие документы пригодятся.'}
+          {tax ? 'Позвоните или напишите нам. Расскажите, что оспаривает инспекция, когда вы получили документ и какая сумма под угрозой. Юрист по экономическим спорам поможет оценить основания для обращения в арбитражный суд и сроки защиты ваших прав.' : catalog ? caseEditorial.contact.intro : recruiting ? 'Расскажите, кого ищете, какие задачи предстоит решать и в какой срок нужен сотрудник.' : leasing ? 'Расскажите, из-за чего возник спор с лизингодателем. Если у вас есть договор или расчёт спорной суммы, приложите их к письму. Юрист подскажет, с чего начать.' : 'Позвоните или напишите нам. Расскажите, что произошло и чего вы хотите добиться. Мы подскажем, с чего начать и какие документы пригодятся.'}
         </p>
       </div>
       <div class="actions">
